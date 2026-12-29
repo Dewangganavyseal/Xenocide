@@ -1,0 +1,3177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hybrid Pixel Art 3D Jeep &amp; Shock Breaker</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: rgba(15, 23, 42, 0.86);
+    --panel-border: rgba(148, 163, 184, 0.24);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.16);
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --radius: 13px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 13px;
+  }
+  #glCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    touch-action: none; cursor: grab;
+  }
+  #glCanvas:active { cursor: grabbing; }
+
+  /* Floating Left Studio Panel */
+  .studio-panel {
+    position: fixed; top: 14px; left: 14px; width: 282px; max-height: calc(100vh - 96px);
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: column; z-index: 20;
+    transition: width 0.2s ease;
+  }
+  .studio-panel.collapsed { width: 205px; }
+  .studio-panel.collapsed .panel-body { display: none; }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 13px; border-bottom: 1px solid var(--panel-border);
+  }
+  .panel-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .btn-icon {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--panel-border); color: var(--text);
+    border-radius: 8px; width: 26px; height: 26px; cursor: pointer; display: grid; place-items: center;
+    font-size: 14px; transition: background 0.15s;
+  }
+  .btn-icon:hover { background: rgba(255,255,255,0.14); }
+  .panel-body {
+    padding: 11px 13px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+  }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 4px; }
+
+  .section-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+    font-weight: 700; margin-bottom: 5px;
+  }
+  .control-group { display: flex; flex-direction: column; gap: 7px; }
+  .slider-row { display: flex; flex-direction: column; gap: 3px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 11.5px; }
+  .slider-val { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    background: rgba(148, 163, 184, 0.25); border-radius: 99px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 15px; height: 15px;
+    border-radius: 50%; background: var(--accent); border: 2px solid #0f172a;
+    box-shadow: 0 0 0 2px rgba(56,189,248,0.25); cursor: pointer;
+  }
+
+  .seg-control {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    background: rgba(0,0,0,0.28); padding: 4px; border-radius: 9px; border: 1px solid var(--panel-border);
+  }
+  .seg-btn {
+    padding: 6px 4px; border: none; border-radius: 6px; background: transparent;
+    color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+  }
+  .seg-btn.active { background: var(--accent); color: #082f49; box-shadow: 0 2px 8px rgba(56,189,248,0.35); }
+
+  .swatch-row { display: flex; gap: 8px; }
+  .swatch {
+    flex: 1; height: 24px; border-radius: 7px; border: 2px solid transparent; cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+  .swatch:hover { transform: scale(1.06); }
+  .swatch.active { border-color: #ffffff; box-shadow: 0 0 0 2px rgba(56,189,248,0.45); }
+
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .toggle-btn {
+    padding: 7px 6px; border-radius: 8px; border: 1px solid var(--panel-border);
+    background: rgba(255,255,255,0.04); color: var(--text); font-size: 11px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+    transition: all 0.15s;
+  }
+  .toggle-btn:hover { background: rgba(255,255,255,0.10); }
+  .toggle-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .toggle-btn.active.amber { background: rgba(245,158,11,0.18); border-color: var(--amber); color: var(--amber); }
+  .toggle-btn.active.emerald { background: rgba(16,185,129,0.18); border-color: var(--emerald); color: #6ee7b7; }
+
+  /* Top-Right Live Telemetry HUD */
+  .hud-card {
+    position: fixed; top: 14px; right: 14px; width: 238px;
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: var(--radius);
+    padding: 11px 13px; z-index: 20; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+  }
+  .speed-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .speed-num { font-size: 26px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
+  .speed-unit { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+  .gear-pill {
+    padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7;
+  }
+  .shock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+  .shock-item { display: flex; flex-direction: column; gap: 3px; }
+  .shock-head { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-weight: 700; }
+  .shock-bar { height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+  .shock-fill { height: 100%; width: 30%; background: linear-gradient(90deg, #10b981, #f59e0b, #f43f5e); border-radius: 99px; }
+  .tilt-row {
+    display: flex; justify-content: space-between; padding-top: 7px;
+    border-top: 1px solid var(--panel-border); font-size: 10.5px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .tilt-val { color: var(--text); font-weight: 700; }
+
+  /* Bottom Quick Track Teleport Bar */
+  .track-bar {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: 99px;
+    padding: 5px 7px; display: flex; gap: 5px; z-index: 20;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45); max-width: calc(100vw - 24px); overflow-x: auto;
+  }
+  .track-bar::-webkit-scrollbar { display: none; }
+  .track-btn {
+    white-space: nowrap; padding: 6px 11px; border-radius: 99px; border: 1px solid transparent;
+    background: rgba(255,255,255,0.05); color: var(--text); font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .track-btn:hover { background: rgba(255,255,255,0.13); }
+  .track-btn.active { background: var(--accent); color: #082f49; }
+
+  /* On-Screen Touch Driving Controls */
+  .touch-controls {
+    position: fixed; bottom: 68px; left: 16px; right: 16px;
+    display: none; justify-content: space-between; align-items: flex-end;
+    pointer-events: none; z-index: 25;
+  }
+  .touch-pad { display: flex; gap: 10px; pointer-events: auto; }
+  .touch-btn {
+    width: 58px; height: 58px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px); color: #f8fafc;
+    font-size: 20px; font-weight: 800; display: grid; place-items: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45); touch-action: none;
+  }
+  .touch-btn:active, .touch-btn.pressed {
+    background: rgba(56, 189, 248, 0.45); border-color: var(--accent); transform: scale(0.95);
+  }
+  .touch-btn.brake { background: rgba(244, 63, 94, 0.25); border-color: rgba(244, 63, 94, 0.5); }
+
+  .hint-bar {
+    position: fixed; bottom: 60px; right: 14px; font-size: 11px; color: rgba(241,245,249,0.65);
+    background: rgba(15,23,42,0.55); padding: 5px 10px; border-radius: 8px;
+    border: 1px solid rgba(148,163,184,0.18); pointer-events: none;
+  }
+  .toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-16px);
+    background: #0f172a; border: 1px solid var(--accent); color: #e0f2fe;
+    padding: 8px 15px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 780px) {
+    .studio-panel { width: 236px; top: 10px; left: 10px; }
+    .hud-card { width: 170px; top: 10px; right: 10px; padding: 9px 10px; }
+    .speed-num { font-size: 21px; }
+    .hint-bar { display: none; }
+    .touch-controls { display: flex; }
+  }
+  @media (pointer: coarse) {
+    .touch-controls { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="glCanvas"></canvas>
+
+<!-- Left Floating Suspension & Visuals Studio -->
+<aside class="studio-panel" id="studioPanel">
+  <div class="panel-header">
+    <div class="panel-title"><span class="badge-dot"></span> Jeep 4x4 Shock Studio</div>
+    <button class="btn-icon" id="btnCollapse" title="Lipat / Buka Panel">−</button>
+  </div>
+  <div class="panel-body">
+    <div class="control-group">
+      <div class="section-label">Mode Kamera</div>
+      <div class="seg-control">
+        <button class="seg-btn active" data-cam="chase">Chase</button>
+        <button class="seg-btn" data-cam="shock">Shock Cam</button>
+        <button class="seg-btn" data-cam="orbit">Orbit</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">Tuning Shock Breaker</div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Kekerasan Per</span><span class="slider-val" id="valStiff">Empuk (34)</span></div>
+        <input type="range" id="slStiff" min="22" max="58" step="1" value="34">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Redaman (Ayun)</span><span class="slider-val" id="valDamp">Ayun (3.4)</span></div>
+        <input type="range" id="slDamp" min="2.0" max="6.5" step="0.1" value="3.4">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Tinggi Lift Kit</span><span class="slider-val" id="valLift">0.62 m</span></div>
+        <input type="range" id="slLift" min="0.48" max="0.82" step="0.02" value="0.62">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">Warna Bodi Jeep</div>
+      <div class="swatch-row" id="swatchRow">
+        <button class="swatch active" data-col="0x4e6344" style="background:#4e6344;" title="Olive Military"></button>
+        <button class="swatch" data-col="0xc88a36" style="background:#c88a36;" title="Desert Ochre"></button>
+        <button class="swatch" data-col="0xb8382c" style="background:#b8382c;" title="Crimson Trail"></button>
+        <button class="swatch" data-col="0x2f6084" style="background:#2f6084;" title="Alpine Blue"></button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">Hybrid Pixel Art 3D &amp; Terrain</div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Resolusi Pixelation</span><span class="slider-val" id="valPixel">2x Hybrid</span></div>
+        <input type="range" id="slPixel" min="1" max="4" step="1" value="2">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Pudar Bekas Ban</span><span class="slider-val" id="valFade">14 dtk</span></div>
+        <input type="range" id="slFade" min="5" max="35" step="1" value="14">
+      </div>
+      <div class="toggle-grid">
+        <button class="toggle-btn active" id="btnPbr">✨ PBR</button>
+        <button class="toggle-btn active emerald" id="btnGrass">🌿 Rumput</button>
+        <button class="toggle-btn" id="btnSnow">❄️ Salju Penuh</button>
+        <button class="toggle-btn" id="btnDusk">🌙 Senja</button>
+        <button class="toggle-btn" id="btnAudio">🔊 Mesin</button>
+        <button class="toggle-btn" id="btnReset">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Top-Right Live Telemetry HUD -->
+<section class="hud-card">
+  <div class="speed-row">
+    <div><span class="speed-num" id="hudSpeed">0</span><span class="speed-unit">km/h</span></div>
+    <span class="gear-pill" id="hudGear">4H · N</span>
+  </div>
+  <div class="shock-grid">
+    <div class="shock-item">
+      <div class="shock-head"><span>FL</span><span id="valFL">25%</span></div>
+      <div class="shock-bar"><div class="shock-fill" id="barFL"></div></div>
+    </div>
+    <div class="shock-item">
+      <div class="shock-head"><span>FR</span><span id="valFR">25%</span></div>
+      <div class="shock-bar"><div class="shock-fill" id="barFR"></div></div>
+    </div>
+    <div class="shock-item">
+      <div class="shock-head"><span>RL</span><span id="valRL">25%</span></div>
+      <div class="shock-bar"><div class="shock-fill" id="barRL"></div></div>
+    </div>
+    <div class="shock-item">
+      <div class="shock-head"><span>RR</span><span id="valRR">25%</span></div>
+      <div class="shock-bar"><div class="shock-fill" id="barRR"></div></div>
+    </div>
+  </div>
+  <div class="tilt-row">
+    <span>Pitch: <span class="tilt-val" id="hudPitch">0.0°</span></span>
+    <span>Roll: <span class="tilt-val" id="hudRoll">0.0°</span></span>
+  </div>
+</section>
+
+<!-- Quick Track Teleport Bar -->
+<nav class="track-bar" id="trackBar">
+  <button class="track-btn active" data-spot="pad">🏁 Start</button>
+  <button class="track-btn" data-spot="meadow">🌿 Padang Rumput</button>
+  <button class="track-btn" data-spot="snow">❄️ Zona Salju</button>
+  <button class="track-btn" data-spot="bumps">〰 Polisi Tidur</button>
+  <button class="track-btn" data-spot="moguls">⛰ Zig-Zag Shock</button>
+  <button class="track-btn" data-spot="ramp">🚀 Ramp Lompat</button>
+  <button class="track-btn" data-spot="trail">🌲 Trail Off-Road</button>
+</nav>
+
+<!-- Mobile Touch Driving Controls -->
+<div class="touch-controls">
+  <div class="touch-pad">
+    <button class="touch-btn" data-key="left">◀</button>
+    <button class="touch-btn" data-key="right">▶</button>
+  </div>
+  <div class="touch-pad">
+    <button class="touch-btn brake" data-key="down">▼</button>
+    <button class="touch-btn" data-key="up">▲</button>
+  </div>
+</div>
+
+<div class="hint-bar">WASD / Panah: Gas, Rem, Belok · Spasi: Handbrake · C: Ganti Kamera · R: Reset</div>
+<div class="toast" id="toast">Siap meluncur!</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. 3D MATRIX MATH (Column-Major Float32Array for WebGL2)
+  // =========================================================================
+  const Mat4 = {
+    identity() {
+      return new Float32Array([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1
+      ]);
+    },
+    perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad * 0.5);
+      const nf = 1.0 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    },
+    lookAt(eye, center, up) {
+      let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
+
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
+
+      const yx = zy * xz - zz * xy;
+      const yy = zz * xx - zx * xz;
+      const yz = zx * xy - zy * xx;
+
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+      ]);
+    },
+    multiply(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c * 4 + r] =
+            a[0 * 4 + r] * b[c * 4 + 0] +
+            a[1 * 4 + r] * b[c * 4 + 1] +
+            a[2 * 4 + r] * b[c * 4 + 2] +
+            a[3 * 4 + r] * b[c * 4 + 3];
+        }
+      }
+      return out;
+    },
+    translate(x, y, z) {
+      return new Float32Array([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        x, y, z, 1
+      ]);
+    },
+    scale(x, y, z) {
+      return new Float32Array([
+        x, 0, 0, 0,
+        0, y, 0, 0,
+        0, 0, z, 0,
+        0, 0, 0, 1
+      ]);
+    },
+    rotateX(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([
+        1, 0, 0, 0,
+        0, c, s, 0,
+        0, -s, c, 0,
+        0, 0, 0, 1
+      ]);
+    },
+    rotateY(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([
+        c, 0, -s, 0,
+        0, 1, 0, 0,
+        s, 0, c, 0,
+        0, 0, 0, 1
+      ]);
+    },
+    rotateZ(rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return new Float32Array([
+        c, s, 0, 0,
+        -s, c, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1
+      ]);
+    },
+    transformPoint(m, x, y, z) {
+      return [
+        m[0] * x + m[4] * y + m[8] * z + m[12],
+        m[1] * x + m[5] * y + m[9] * z + m[13],
+        m[2] * x + m[6] * y + m[10] * z + m[14]
+      ];
+    },
+    // Build orthonormal basis aligning local +Y from point A to point B (scaled along Y by length)
+    alignY(ax, ay, az, bx, by, bz, scaleXZ = 1.0, scaleYOverride = null) {
+      let ux = bx - ax, uy = by - ay, uz = bz - az;
+      const dist = Math.hypot(ux, uy, uz) || 0.001;
+      ux /= dist; uy /= dist; uz /= dist;
+
+      // Pick stable reference axis for cross product
+      let rx = 1, ry = 0, rz = 0;
+      if (Math.abs(ux) > 0.9) { rx = 0; ry = 0; rz = 1; }
+      let zx = rx * uy - ry * ux;
+      let zy = ry * uz - rz * uy;
+      let zz = rz * ux - rx * uz;
+      // Actually compute right = cross(ref, up), fwd = cross(up, right)
+      zx = uy * rz - uz * ry;
+      zy = uz * rx - ux * rz;
+      zz = ux * ry - uy * rx;
+      const zLen = Math.hypot(zx, zy, zz) || 1;
+      zx /= zLen; zy /= zLen; zz /= zLen;
+
+      const xx = uy * zz - uz * zy;
+      const xy = uz * zx - ux * zz;
+      const xz = ux * zy - uy * zx;
+
+      const sy = scaleYOverride !== null ? scaleYOverride : dist;
+      return new Float32Array([
+        xx * scaleXZ, xy * scaleXZ, xz * scaleXZ, 0,
+        ux * sy,      uy * sy,      uz * sy,      0,
+        zx * scaleXZ, zy * scaleXZ, zz * scaleXZ, 0,
+        ax,           ay,           az,           1
+      ]);
+    },
+    normalMat3(m) {
+      const a00 = m[0], a01 = m[1], a02 = m[2];
+      const a10 = m[4], a11 = m[5], a12 = m[6];
+      const a20 = m[8], a21 = m[9], a22 = m[10];
+
+      const b01 = a22 * a11 - a12 * a21;
+      const b11 = -a22 * a10 + a12 * a20;
+      const b21 = a21 * a10 - a11 * a20;
+      let det = a00 * b01 + a01 * b11 + a02 * b21;
+      if (Math.abs(det) < 1e-8) return new Float32Array([1,0,0, 0,1,0, 0,0,1]);
+      det = 1.0 / det;
+
+      // Inverse transpose of upper-left 3x3
+      return new Float32Array([
+        b01 * det,
+        b11 * det,
+        b21 * det,
+        (-a22 * a01 + a02 * a21) * det,
+        (a22 * a00 - a02 * a20) * det,
+        (-a21 * a00 + a01 * a20) * det,
+        (a12 * a01 - a02 * a11) * det,
+        (-a12 * a00 + a02 * a10) * det,
+        (a11 * a00 - a01 * a10) * det
+      ]);
+    }
+  };
+
+  // =========================================================================
+  // 2. PROCEDURAL PIXEL ART 3D PBR TEXTURES (18 Layers x 32x32)
+  //    Albedo + Height-Derived Tangent-Space Normal Map + ORM (Rough/Metal/AO/Height)
+  // =========================================================================
+  function createPBRTextureArrays(gl) {
+    const SIZE = 32;
+    const LAYERS = 18;
+    const canvas = document.createElement('canvas');
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+    const ctx = canvas.getContext('2d');
+
+    const albedoData = new Uint8Array(SIZE * SIZE * 4 * LAYERS);
+    const normalData = new Uint8Array(SIZE * SIZE * 4 * LAYERS);
+    const pbrData    = new Uint8Array(SIZE * SIZE * 4 * LAYERS); // R: Rough, G: Metal, B: AO, A: Height
+
+    const hMap  = new Float32Array(SIZE * SIZE);
+    const rMap  = new Float32Array(SIZE * SIZE);
+    const mMap  = new Float32Array(SIZE * SIZE);
+    const aoMap = new Float32Array(SIZE * SIZE);
+
+    let seed = 4207;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+
+    const fillBase = (hex, h = 0.5, rough = 0.7, metal = 0.0, ao = 1.0) => {
+      ctx.fillStyle = hex;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      hMap.fill(h);
+      rMap.fill(rough);
+      mMap.fill(metal);
+      aoMap.fill(ao);
+    };
+
+    const px = (x, y, w, h, color, hVal = null, roughVal = null, metalVal = null, aoVal = null) => {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const iw = Math.floor(w), ih = Math.floor(h);
+      ctx.fillStyle = color;
+      for (let dy = 0; dy < ih; dy++) {
+        const wy = ((iy + dy) % SIZE + SIZE) % SIZE;
+        for (let dx = 0; dx < iw; dx++) {
+          const wx = ((ix + dx) % SIZE + SIZE) % SIZE;
+          ctx.fillRect(wx, wy, 1, 1);
+          const idx = wy * SIZE + wx;
+          if (hVal !== null) hMap[idx] = clamp01(hVal);
+          if (roughVal !== null) rMap[idx] = clamp01(roughVal);
+          if (metalVal !== null) mMap[idx] = clamp01(metalVal);
+          if (aoVal !== null) aoMap[idx] = clamp01(aoVal);
+        }
+      }
+    };
+
+    const normalStrength = [
+      1.8, 2.8, 5.2, 3.6, 0.4, 1.5, 3.5, 2.2,
+      2.2, 2.4, 3.8, 3.6, 2.6, 3.6, 4.4, 2.2,
+      3.0, 4.0
+    ];
+
+    for (let layer = 0; layer < LAYERS; layer++) {
+      ctx.clearRect(0, 0, SIZE, SIZE);
+
+      if (layer === 0) {
+        // 0: Painted Off-Road Jeep Steel (neutral white base tinted live by uBodyTint)
+        fillBase('#f0f2f4', 0.56, 0.34, 0.42, 0.98);
+        // Subtle panel seam & rivets
+        px(0, 0, SIZE, 1, '#c8ced6', 0.25, 0.52, 0.35, 0.72);
+        px(0, 0, 1, SIZE, '#c8ced6', 0.25, 0.52, 0.35, 0.72);
+        for (let i = 4; i < SIZE; i += 8) {
+          px(i, 2, 1, 1, '#ffffff', 0.85, 0.22, 0.75, 1.0);
+          px(2, i, 1, 1, '#ffffff', 0.85, 0.22, 0.75, 1.0);
+        }
+        for (let i = 0; i < 40; i++) {
+          const hi = rand() > 0.5;
+          px(rand() * SIZE, rand() * SIZE, 1, 1, hi ? '#f7f9fb' : '#e1e5ea', hi ? 0.60 : 0.50, 0.36, 0.40, 0.96);
+        }
+      } else if (layer === 1) {
+        // 1: Matte Textured Black Off-Road Armor / Fenders / Bumpers
+        fillBase('#252930', 0.50, 0.68, 0.22, 0.92);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.22) px(x, y, 1, 1, '#1b1f25', 0.36, 0.76, 0.18, 0.82);
+            else if (r > 0.82) px(x, y, 1, 1, '#323842', 0.66, 0.58, 0.28, 1.0);
+          }
+        }
+      } else if (layer === 2) {
+        // 2: Deep Knobby Mud-Terrain Rubber Tire Tread
+        fillBase('#1c1f24', 0.24, 0.88, 0.02, 0.66);
+        for (let y = 0; y < SIZE; y += 8) {
+          px(2, y, 11, 5, '#2b3038', 0.86, 0.78, 0.04, 1.0);
+          px(18, (y + 4) % SIZE, 11, 5, '#2b3038', 0.86, 0.78, 0.04, 1.0);
+          px(14, y + 2, 3, 4, '#242930', 0.72, 0.82, 0.03, 0.92);
+        }
+      } else if (layer === 3) {
+        // 3: Metallic Gunmetal Off-Road Alloy Rim
+        fillBase('#7c8594', 0.62, 0.28, 0.86, 0.96);
+        px(0, 0, SIZE, 3, '#4c5461', 0.32, 0.40, 0.82, 0.72);
+        px(0, SIZE - 3, SIZE, 3, '#4c5461', 0.32, 0.40, 0.82, 0.72);
+        for (let x = 2; x < SIZE; x += 6) {
+          px(x, 6, 3, 20, '#9aa4b4', 0.84, 0.22, 0.90, 1.0);
+          px(x + 3, 6, 2, 20, '#363d48', 0.22, 0.48, 0.75, 0.60);
+        }
+      } else if (layer === 4) {
+        // 4: Tinted Reflective Windshield Glass
+        fillBase('#3c586b', 0.50, 0.07, 0.08, 1.0);
+        for (let i = 0; i < SIZE; i++) {
+          px(i, (i + 5) % SIZE, 3, 1, '#79acc9', 0.50, 0.05, 0.10, 1.0);
+          px(i, (i + 17) % SIZE, 2, 1, '#a9d3ea', 0.50, 0.05, 0.10, 1.0);
+        }
+      } else if (layer === 5) {
+        // 5: Automotive Lamp Lens (Headlights / Brake Lights)
+        fillBase('#f8fafc', 0.62, 0.14, 0.10, 1.0);
+        for (let y = 0; y < SIZE; y += 4) px(0, y, SIZE, 1, '#cbd5e1', 0.42, 0.20, 0.10, 0.88);
+        for (let x = 0; x < SIZE; x += 4) px(x, 0, 1, SIZE, '#cbd5e1', 0.42, 0.20, 0.10, 0.88);
+      } else if (layer === 6) {
+        // 6: Powder-Coated Bright Orange Coil Spring
+        fillBase('#f97316', 0.65, 0.26, 0.38, 0.98);
+        for (let y = 0; y < SIZE; y += 4) {
+          px(0, y, SIZE, 2, '#fb923c', 0.82, 0.22, 0.42, 1.0);
+          px(0, y + 2, SIZE, 1, '#c2410c', 0.35, 0.36, 0.30, 0.76);
+        }
+      } else if (layer === 7) {
+        // 7: Polished Chrome Shock Piston Rod
+        fillBase('#e2e8f0', 0.65, 0.10, 0.96, 1.0);
+        for (let x = 0; x < SIZE; x += 4) {
+          px(x, 0, 2, SIZE, '#ffffff', 0.78, 0.07, 0.98, 1.0);
+          px(x + 2, 0, 1, SIZE, '#94a3b8', 0.52, 0.14, 0.92, 0.90);
+        }
+      } else if (layer === 8) {
+        // 8: Anodized Charcoal-Blue Shock Absorber Cylinder
+        fillBase('#1e3a5f', 0.56, 0.30, 0.78, 0.95);
+        px(0, 6, SIZE, 3, '#f59e0b', 0.75, 0.34, 0.45, 1.0);
+        px(0, 22, SIZE, 2, '#38bdf8', 0.72, 0.30, 0.60, 1.0);
+      } else if (layer === 9) {
+        // 9: Interior Tan Leather / Fuel Jerrycan Ribs
+        fillBase('#8c5830', 0.58, 0.58, 0.06, 0.94);
+        for (let y = 0; y < SIZE; y += 8) {
+          px(0, y, SIZE, 1, '#5e381c', 0.26, 0.72, 0.04, 0.72);
+          px(0, y + 1, SIZE, 1, '#a66d40', 0.72, 0.52, 0.06, 1.0);
+        }
+      } else if (layer === 10) {
+        // 10: Off-Road Dirt & Trail Soil (Rich PBR micro-pebbles + heightmap)
+        fillBase('#8a6646', 0.52, 0.90, 0.0, 0.92);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.22) px(x, y, 1, 1, '#6d4e34', 0.28, 0.95, 0.0, 0.76);
+            else if (r < 0.36) px(x, y, 2, 1, '#7c5b3e', 0.42, 0.92, 0.0, 0.86);
+            else if (r > 0.84) px(x, y, 1, 1, '#a88462', 0.80, 0.84, 0.0, 1.0);
+          }
+        }
+      } else if (layer === 11) {
+        // 11: Alpine Meadow Grass Turf
+        fillBase('#4c8532', 0.50, 0.82, 0.0, 0.90);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.24) px(x, y, 1, 1, '#3b6b25', 0.28, 0.88, 0.0, 0.74);
+            else if (r > 0.76) px(x, y, 1, 1, '#63a142', 0.78, 0.74, 0.0, 1.0);
+            else if (r > 0.72 && r <= 0.76) px(x, y, 1, 1, '#84b848', 0.86, 0.70, 0.0, 1.0);
+          }
+        }
+      } else if (layer === 12) {
+        // 12: Weathered Asphalt Proving Pad
+        fillBase('#424954', 0.50, 0.84, 0.02, 0.94);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.22) px(x, y, 1, 1, '#333942', 0.34, 0.90, 0.02, 0.82);
+            else if (r > 0.84) px(x, y, 1, 1, '#58606e', 0.68, 0.76, 0.04, 1.0);
+          }
+        }
+      } else if (layer === 13) {
+        // 13: Heavy Timber Wooden Ramp Planks
+        fillBase('#8c613b', 0.60, 0.80, 0.0, 0.94);
+        for (let y = 0; y < SIZE; y += 8) {
+          px(0, y, SIZE, 1, '#4f331d', 0.16, 0.94, 0.0, 0.54);
+          px(0, y + 1, SIZE, 1, '#a4754b', 0.76, 0.74, 0.0, 1.0);
+        }
+        for (let i = 0; i < 45; i++) {
+          px(rand() * SIZE, rand() * SIZE, 3, 1, rand() > 0.5 ? '#9c6e45' : '#744e2e', 0.56, 0.82, 0.0, 0.90);
+        }
+      } else if (layer === 14) {
+        // 14: Rugged Granite Rock
+        fillBase('#707782', 0.56, 0.88, 0.02, 0.92);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.25) px(x, y, 2, 2, '#535963', 0.26, 0.94, 0.02, 0.72);
+            else if (r > 0.76) px(x, y, 2, 1, '#8c94a1', 0.82, 0.80, 0.03, 1.0);
+          }
+        }
+      } else if (layer === 15) {
+        // 15: Hazard Yellow/Black Curb (Speed bumps & ramp markers)
+        fillBase('#eab308', 0.62, 0.52, 0.05, 0.96);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            if (((x + y) >> 3) & 1) {
+              px(x, y, 1, 1, '#1e242b', 0.52, 0.62, 0.05, 0.88);
+            }
+          }
+        }
+      } else if (layer === 16) {
+        // 16: Deep Alpine Powder Snow (sparkling ice crystals + soft drift heightmap)
+        fillBase('#e8f1fa', 0.55, 0.52, 0.02, 0.98);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const drift = Math.sin((x * 0.42) + Math.cos(y * 0.32) * 1.4) * 0.16;
+            const r = rand();
+            if (r < 0.18) px(x, y, 1, 1, '#d2e4f5', 0.36 + drift, 0.60, 0.02, 0.90);
+            else if (r > 0.88) px(x, y, 1, 1, '#ffffff', 0.82 + drift, 0.16, 0.08, 1.0);
+            else if (r > 0.70) px(x, y, 1, 1, '#f4f9ff', 0.68 + drift, 0.44, 0.03, 0.99);
+            else hMap[y * SIZE + x] = clamp01(0.55 + drift);
+          }
+        }
+      } else if (layer === 17) {
+        // 17: Frosted Alpine Rock & Packed Ice (for snowy outcrops & ridges)
+        fillBase('#7c8c9c', 0.56, 0.68, 0.04, 0.92);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.25) px(x, y, 1, 1, '#5d6b7a', 0.28, 0.82, 0.02, 0.76);
+            else if (r > 0.68) px(x, y, 1, 1, '#dcebf7', 0.84, 0.32, 0.05, 1.0);
+          }
+        }
+      }
+
+      const layerOffset = layer * SIZE * SIZE * 4;
+      const img = ctx.getImageData(0, 0, SIZE, SIZE).data;
+      albedoData.set(img, layerOffset);
+
+      const strength = normalStrength[layer] || 2.5;
+      for (let y = 0; y < SIZE; y++) {
+        const yU = (y - 1 + SIZE) % SIZE;
+        const yD = (y + 1) % SIZE;
+        for (let x = 0; x < SIZE; x++) {
+          const xL = (x - 1 + SIZE) % SIZE;
+          const xR = (x + 1) % SIZE;
+          const idx = y * SIZE + x;
+
+          const hTL = hMap[yU * SIZE + xL], hT = hMap[yU * SIZE + x], hTR = hMap[yU * SIZE + xR];
+          const hL  = hMap[y  * SIZE + xL],                          hR  = hMap[y  * SIZE + xR];
+          const hBL = hMap[yD * SIZE + xL], hB = hMap[yD * SIZE + x], hBR = hMap[yD * SIZE + xR];
+
+          const dX = (hTR + 2.0 * hR + hBR) - (hTL + 2.0 * hL + hBL);
+          const dY = (hBL + 2.0 * hB + hBR) - (hTL + 2.0 * hT + hTR);
+
+          let nx = -dX * strength * 0.25;
+          let ny = -dY * strength * 0.25;
+          let nz = 1.0;
+          const invLen = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= invLen; ny *= invLen; nz *= invLen;
+
+          const pOff = layerOffset + idx * 4;
+          normalData[pOff + 0] = Math.round((nx * 0.5 + 0.5) * 255);
+          normalData[pOff + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          normalData[pOff + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          normalData[pOff + 3] = 255;
+
+          pbrData[pOff + 0] = Math.round(clamp01(rMap[idx]) * 255);
+          pbrData[pOff + 1] = Math.round(clamp01(mMap[idx]) * 255);
+          pbrData[pOff + 2] = Math.round(clamp01(aoMap[idx]) * 255);
+          pbrData[pOff + 3] = Math.round(clamp01(hMap[idx]) * 255);
+        }
+      }
+    }
+
+    const uploadArrayTex = (rawData) => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+      gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA, SIZE, SIZE, LAYERS, 0, gl.RGBA, gl.UNSIGNED_BYTE, rawData);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
+      return tex;
+    };
+
+    return {
+      albedoTex: uploadArrayTex(albedoData),
+      normalTex: uploadArrayTex(normalData),
+      pbrTex:    uploadArrayTex(pbrData)
+    };
+  }
+
+  // =========================================================================
+  // 3. MESHBUILDER (Boxes, Cylinders, Helical 3D Coil Springs, VAO Upload)
+  // =========================================================================
+  class MeshBuilder {
+    constructor() {
+      this.positions = [];
+      this.normals = [];
+      this.uvs = [];
+      this.colors = [];
+      this.texLayers = [];
+      this.emissives = [];
+      this.indices = [];
+      this.vCount = 0;
+    }
+
+    _rgb(hex) {
+      return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+    }
+
+    addQuad(p0, p1, p2, p3, n, hex, layer = 0, emis = 0, uv0 = [0,0], uv1 = [1,0], uv2 = [1,1], uv3 = [0,1]) {
+      const [r, g, b] = this._rgb(hex);
+      const base = this.vCount;
+      const pts = [p0, p1, p2, p3];
+      const uvs = [uv0, uv1, uv2, uv3];
+      for (let i = 0; i < 4; i++) {
+        this.positions.push(pts[i][0], pts[i][1], pts[i][2]);
+        this.normals.push(n[0], n[1], n[2]);
+        this.uvs.push(uvs[i][0], uvs[i][1]);
+        this.colors.push(r, g, b);
+        this.texLayers.push(layer);
+        this.emissives.push(emis);
+      }
+      this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      this.vCount += 4;
+    }
+
+    addBox(x, y, z, w, h, d, hex = 0xffffff, layer = 0, emis = 0, uvScale = 0.8) {
+      const hx = w * 0.5, hy = h * 0.5, hz = d * 0.5;
+      const x0 = x - hx, x1 = x + hx;
+      const y0 = y - hy, y1 = y + hy;
+      const z0 = z - hz, z1 = z + hz;
+      const uw = w * uvScale, uh = h * uvScale, ud = d * uvScale;
+
+      this.addQuad([x0,y0,z1], [x1,y0,z1], [x1,y1,z1], [x0,y1,z1], [0,0,1], hex, layer, emis, [0,uh], [uw,uh], [uw,0], [0,0]);
+      this.addQuad([x1,y0,z0], [x0,y0,z0], [x0,y1,z0], [x1,y1,z0], [0,0,-1], hex, layer, emis, [0,uh], [uw,uh], [uw,0], [0,0]);
+      this.addQuad([x1,y0,z1], [x1,y0,z0], [x1,y1,z0], [x1,y1,z1], [1,0,0], hex, layer, emis, [0,uh], [ud,uh], [ud,0], [0,0]);
+      this.addQuad([x0,y0,z0], [x0,y0,z1], [x0,y1,z1], [x0,y1,z0], [-1,0,0], hex, layer, emis, [0,uh], [ud,uh], [ud,0], [0,0]);
+      this.addQuad([x0,y1,z1], [x1,y1,z1], [x1,y1,z0], [x0,y1,z0], [0,1,0], hex, layer, emis, [0,ud], [uw,ud], [uw,0], [0,0]);
+      this.addQuad([x0,y0,z0], [x1,y0,z0], [x1,y0,z1], [x0,y0,z1], [0,-1,0], hex, layer, emis, [0,ud], [uw,ud], [uw,0], [0,0]);
+    }
+
+    // Cylinder along axis ('x' for wheels, 'y' for shock tubes/pistons)
+    addCylinder(cx, cy, cz, r, len, segs, axis = 'y', hex = 0xffffff, sideLayer = 2, capLayer = 3, emis = 0) {
+      const half = len * 0.5;
+      const pt = (ang, hOff, rad = r) => {
+        const ca = Math.cos(ang) * rad, sa = Math.sin(ang) * rad;
+        if (axis === 'x') return [cx + hOff, cy + sa, cz + ca];
+        if (axis === 'z') return [cx + ca, cy + sa, cz + hOff];
+        return [cx + ca, cy + hOff, cz + sa];
+      };
+      const norm = (ang) => {
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        if (axis === 'x') return [0, sa, ca];
+        if (axis === 'z') return [ca, sa, 0];
+        return [ca, 0, sa];
+      };
+
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        const am = (a0 + a1) * 0.5;
+        const n = norm(am);
+        const u0 = (i / segs) * 2.0, u1 = ((i + 1) / segs) * 2.0;
+
+        if (axis === 'x') {
+          this.addQuad(pt(a0, -half), pt(a0, half), pt(a1, half), pt(a1, -half), n, hex, sideLayer, emis, [0, u0], [1, u0], [1, u1], [0, u1]);
+        } else {
+          this.addQuad(pt(a0, -half), pt(a1, -half), pt(a1, half), pt(a0, half), n, hex, sideLayer, emis, [u0, 0], [u1, 0], [u1, 1], [u0, 1]);
+        }
+
+        // Caps using degenerate quad triangles
+        const cPos = axis === 'x' ? [cx + half, cy, cz] : (axis === 'z' ? [cx, cy, cz + half] : [cx, cy + half, cz]);
+        const cNeg = axis === 'x' ? [cx - half, cy, cz] : (axis === 'z' ? [cx, cy, cz - half] : [cx, cy - half, cz]);
+        const nPos = axis === 'x' ? [1, 0, 0] : (axis === 'z' ? [0, 0, 1] : [0, 1, 0]);
+        const nNeg = axis === 'x' ? [-1, 0, 0] : (axis === 'z' ? [0, 0, -1] : [0, -1, 0]);
+
+        if (axis === 'x') {
+          this.addQuad(cPos, pt(a1, half), pt(a0, half), cPos, nPos, hex, capLayer, emis, [0.5,0.5], [1,0], [0,0], [0.5,0.5]);
+          this.addQuad(cNeg, pt(a0, -half), pt(a1, -half), cNeg, nNeg, hex, capLayer, emis, [0.5,0.5], [0,0], [1,0], [0.5,0.5]);
+        } else {
+          this.addQuad(cPos, pt(a0, half), pt(a1, half), cPos, nPos, hex, capLayer, emis, [0.5,0.5], [0,0], [1,0], [0.5,0.5]);
+          this.addQuad(cNeg, pt(a1, -half), pt(a0, -half), cNeg, nNeg, hex, capLayer, emis, [0.5,0.5], [1,0], [0,0], [0.5,0.5]);
+        }
+      }
+    }
+
+    // 3D Helical Coil Spring spanning Y from 0.0 to 1.0 (scales cleanly with real shock compression!)
+    addCoilSpring(coilR = 0.095, wireR = 0.024, turns = 5.5, steps = 56, hex = 0xffffff, layer = 6) {
+      const ring = (t) => {
+        const ang = t * turns * Math.PI * 2;
+        const y = t;
+        const cx = Math.cos(ang) * coilR;
+        const cz = Math.sin(ang) * coilR;
+        const rx = Math.cos(ang), rz = Math.sin(ang);
+        // 4-sided chunky pixel wire cross-section
+        return [
+          [cx + rx * wireR, y, cz + rz * wireR],
+          [cx, y + wireR, cz],
+          [cx - rx * wireR, y, cz - rz * wireR],
+          [cx, y - wireR, cz]
+        ];
+      };
+      const norms = (ang) => {
+        const rx = Math.cos(ang), rz = Math.sin(ang);
+        return [
+          [rx, 0.3, rz],
+          [-rx * 0.2, 1.0, -rz * 0.2],
+          [-rx, -0.3, -rz],
+          [rx * 0.2, -1.0, rz * 0.2]
+        ];
+      };
+
+      for (let i = 0; i < steps; i++) {
+        const t0 = i / steps;
+        const t1 = (i + 1) / steps;
+        const r0 = ring(t0);
+        const r1 = ring(t1);
+        const nList = norms(((t0 + t1) * 0.5) * turns * Math.PI * 2);
+        for (let s = 0; s < 4; s++) {
+          const sn = (s + 1) % 4;
+          const nn = nList[s];
+          const nl = Math.hypot(nn[0], nn[1], nn[2]) || 1;
+          this.addQuad(
+            r0[s], r1[s], r1[sn], r0[sn],
+            [nn[0] / nl, nn[1] / nl, nn[2] / nl],
+            hex, layer, 0,
+            [0, 0], [1, 0], [1, 1], [0, 1]
+          );
+        }
+      }
+    }
+
+    upload(gl) {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      const bind = (loc, data, size) => {
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      };
+      bind(0, this.positions, 3);
+      bind(1, this.normals, 3);
+      bind(2, this.uvs, 2);
+      bind(3, this.colors, 3);
+      bind(4, this.texLayers, 1);
+      bind(5, this.emissives, 1);
+
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(this.indices), gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      return { vao, count: this.indices.length };
+    }
+  }
+
+  // =========================================================================
+  // 4. PROCEDURAL OFF-ROAD PROVING GROUND + PERMANENT SOUTH SNOW ZONE
+  // =========================================================================
+  const WORLD_HALF = 56.0;
+
+  function getTerrainInfo(x, z) {
+    let h = 0.0;
+    let layer = 11; // Default meadow grass
+    const distCenter = Math.hypot(x, z);
+
+    // Central paved test pad
+    if (distCenter < 11.5) {
+      layer = 12; // Asphalt
+      return { h: 0.0, layer };
+    }
+
+    // 1. Speed Bumps (Polisi Tidur) on East (+X): x in [12, 31], z in [-5, 5]
+    if (x > 11.5 && x < 31.5 && Math.abs(z) < 5.0) {
+      layer = 12;
+      const spacing = 3.4;
+      const localX = ((x - 12.5) % spacing + spacing) % spacing;
+      if (localX < 1.15) {
+        const t = localX / 1.15;
+        h = Math.max(h, Math.sin(t * Math.PI) * 0.34);
+        layer = 15; // Hazard yellow/black curb
+      }
+    }
+
+    // 2. Alternating Left/Right Moguls (Zig-Zag Shock Articulation) on West (-X)
+    if (x < -11.5 && x > -34.0 && Math.abs(z) < 6.0) {
+      layer = 10; // Off-road dirt
+      const phase = (x + 12.0) * 0.72;
+      const leftBump  = Math.max(0, Math.sin(phase)) * Math.exp(-Math.pow((z - 1.55) / 1.45, 2));
+      const rightBump = Math.max(0, Math.sin(phase + Math.PI)) * Math.exp(-Math.pow((z + 1.55) / 1.45, 2));
+      h = Math.max(h, (leftBump + rightBump) * 0.68);
+    }
+
+    // 3. Wooden Jump Ramp on North (+Z): z in [12.5, 23.5], x in [-4.5, 4.5]
+    if (Math.abs(x) < 4.5 && z > 12.5 && z < 23.5) {
+      layer = 13; // Wood plank ramp
+      if (z < 20.5) {
+        const t = (z - 12.5) / 8.0;
+        h = Math.max(h, t * t * 1.45);
+      } else {
+        const t = Math.max(0, 1.0 - (z - 20.5) / 1.4);
+        h = Math.max(h, t * 1.45);
+      }
+    }
+
+    // 4. Alpine Deep Snow Zone on South (-Z): z < -10.5
+    const isSnowZone = z < -10.5 && (Math.abs(x) < 36.0 || z < -20.0);
+    if (isSnowZone && distCenter >= 11.5) {
+      layer = 16; // Deep deformable powder snow
+      const snowFade = Math.min(1, (-10.5 - z) / 4.5);
+      const drifts =
+        Math.sin(x * 0.22 + z * 0.16) * 0.58 +
+        Math.cos(x * 0.11 - z * 0.24) * 0.42 +
+        Math.sin(x * 0.45) * Math.cos(z * 0.45) * 0.16;
+      h += (0.28 + Math.max(-0.22, drifts)) * snowFade;
+    }
+
+    // 5. Outer Rolling Off-Road Hills & Dirt Oval Track
+    const hillMask = Math.max(0, Math.min(1, (distCenter - 22.0) / 10.0));
+    if (hillMask > 0.01) {
+      const hills =
+        Math.sin(x * 0.11) * Math.cos(z * 0.11) * 1.45 +
+        Math.sin(x * 0.24 + z * 0.19) * 0.52 +
+        Math.cos(x * 0.06 - z * 0.08) * 0.95;
+      h += hills * hillMask;
+    }
+
+    // Dirt ring trail around radius 35m
+    if (Math.abs(distCenter - 35.0) < 4.2 && layer === 11) {
+      layer = 10;
+    }
+    // Rocky terrain on steep hill tops
+    if (h > 1.75 && layer === 11) {
+      layer = 14;
+    } else if (h > 1.85 && layer === 16) {
+      layer = 17;
+    }
+
+    return { h, layer };
+  }
+
+  function getTerrainHeight(x, z) {
+    return getTerrainInfo(x, z).h;
+  }
+
+  function buildTerrainMesh(gl) {
+    const mb = new MeshBuilder();
+    const props = new MeshBuilder();
+    const GRID = 180; // ~0.62m cells for crisp real-time 3D tire rut displacement
+    const step = (WORLD_HALF * 2) / GRID;
+
+    const getNormal = (x, z) => {
+      const e = 0.35;
+      const hL = getTerrainHeight(x - e, z);
+      const hR = getTerrainHeight(x + e, z);
+      const hD = getTerrainHeight(x, z - e);
+      const hU = getTerrainHeight(x, z + e);
+      let nx = hL - hR, ny = 2 * e, nz = hD - hU;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      return [nx / l, ny / l, nz / l];
+    };
+
+    for (let gz = 0; gz < GRID; gz++) {
+      const z0 = -WORLD_HALF + gz * step;
+      const z1 = z0 + step;
+      for (let gx = 0; gx < GRID; gx++) {
+        const x0 = -WORLD_HALF + gx * step;
+        const x1 = x0 + step;
+        const cx = (x0 + x1) * 0.5, cz = (z0 + z1) * 0.5;
+        const info = getTerrainInfo(cx, cz);
+
+        const h00 = getTerrainHeight(x0, z0);
+        const h10 = getTerrainHeight(x1, z0);
+        const h11 = getTerrainHeight(x1, z1);
+        const h01 = getTerrainHeight(x0, z1);
+        const n = getNormal(cx, cz);
+        const uvScale = 0.45;
+
+        // Neutral white vertex tint so shader biome gradients blend smoothly without quad seams
+        mb.addQuad(
+          [x0, h00, z0], [x0, h01, z1], [x1, h11, z1], [x1, h10, z0],
+          n, 0xffffff, info.layer, 0,
+          [x0 * uvScale, z0 * uvScale], [x0 * uvScale, z1 * uvScale],
+          [x1 * uvScale, z1 * uvScale], [x1 * uvScale, z0 * uvScale]
+        );
+      }
+    }
+
+    const addPineTree = (tx, tz, s = 1.0) => {
+      const ty = getTerrainHeight(tx, tz);
+      const snowy = tz < -10.5;
+      const leafCol1 = snowy ? 0x2f5b48 : 0x3b7032;
+      const leafCol2 = snowy ? 0x3b6e58 : 0x4b8739;
+      props.addBox(tx, ty + 0.9 * s, tz, 0.36 * s, 1.8 * s, 0.36 * s, 0x6b4423, 13, 0, 0.6);
+      props.addBox(tx, ty + 2.3 * s, tz, 2.0 * s, 1.2 * s, 2.0 * s, leafCol1, 11, 0, 0.5);
+      props.addBox(tx, ty + 3.4 * s, tz, 1.45 * s, 1.1 * s, 1.45 * s, leafCol2, 11, 0, 0.5);
+      props.addBox(tx, ty + 4.3 * s, tz, 0.85 * s, 0.9 * s, 0.85 * s, snowy ? 0xe8f4ff : 0x5d9c44, snowy ? 16 : 11, 0, 0.5);
+      if (snowy) {
+        props.addBox(tx, ty + 2.95 * s, tz, 2.06 * s, 0.24 * s, 2.06 * s, 0xf4f9ff, 16, 0, 0.5);
+        props.addBox(tx, ty + 4.0 * s, tz, 1.50 * s, 0.22 * s, 1.50 * s, 0xffffff, 16, 0, 0.5);
+      }
+    };
+
+    const addBoulder = (bx, bz, s = 1.0) => {
+      const by = getTerrainHeight(bx, bz);
+      const snowy = bz < -10.5;
+      const rLayer = snowy ? 17 : 14;
+      props.addBox(bx, by + 0.38 * s, bz, 1.3 * s, 0.85 * s, 1.1 * s, 0xd4d8dc, rLayer, 0, 0.6);
+      props.addBox(bx + 0.35 * s, by + 0.65 * s, bz - 0.15 * s, 0.75 * s, 0.55 * s, 0.7 * s, 0xbec4ca, rLayer, 0, 0.6);
+    };
+
+    let pSeed = 9187;
+    const pRand = () => { pSeed = (pSeed * 16807) % 2147483647; return (pSeed - 1) / 2147483646; };
+    for (let i = 0; i < 48; i++) {
+      const ang = (i / 48) * Math.PI * 2 + (pRand() - 0.5) * 0.12;
+      const rad = 42 + pRand() * 11;
+      addPineTree(Math.cos(ang) * rad, Math.sin(ang) * rad, 0.85 + pRand() * 0.65);
+    }
+    for (const [tx, tz, sc] of [[-14, -22, 1.1], [14, -21, 1.05], [-21, -31, 1.25], [19, -30, 1.15], [0, -39, 1.3]]) {
+      addPineTree(tx, tz, sc);
+    }
+    for (let i = 0; i < 20; i++) {
+      const ang = pRand() * Math.PI * 2;
+      const rad = 22 + pRand() * 24;
+      const rx = Math.cos(ang) * rad, rz = Math.sin(ang) * rad;
+      if (Math.abs(rz) < 7.5 && Math.abs(rx) < 34) continue;
+      if (Math.abs(rx) < 7.5 && rz > 10 && rz < 28) continue;
+      if (Math.abs(rx) < 9.0 && rz < -10 && rz > -32) continue;
+      if (Math.abs(rad - 35.0) < 5.0) continue;
+      addBoulder(rx, rz, 0.7 + pRand() * 0.9);
+    }
+
+    // Ramp guardrails & South Snow Zone entry markers
+    for (const sx of [-4.6, 4.6]) {
+      props.addBox(sx, 0.9, 12.6, 0.24, 1.8, 0.24, 0xeab308, 15, 0, 0.8);
+      props.addBox(sx, 1.6, 20.5, 0.24, 2.8, 0.24, 0xeab308, 15, 0, 0.8);
+    }
+    for (const sx of [-5.5, 5.5]) {
+      const sy = getTerrainHeight(sx, -11.5);
+      props.addBox(sx, sy + 0.85, -11.5, 0.22, 1.7, 0.22, 0x38bdf8, 17, 0, 0.8);
+    }
+
+    return {
+      ground: mb.upload(gl),
+      props:  props.upload(gl)
+    };
+  }
+
+  // =========================================================================
+  // 4B. INSTANCED STYLIZED SHORT CRUSHABLE GRASS (22,000 3-Blade Tufts)
+  // =========================================================================
+  function buildGrassMesh(gl) {
+    // 1 tuft = 3 angled, tapered stylized short blades with mid-bend joint (15 verts, 9 tris)
+    const positions = [];
+    const normals = [];
+    const bladeHs = [];
+    const indices = [];
+
+    const bladeSpecs = [
+      { ang: 0.0,            hMul: 1.00, w: 0.092, lean: 0.09, ox:  0.00, oz:  0.00 },
+      { ang: 2.0943951,      hMul: 0.86, w: 0.084, lean: 0.11, ox:  0.04, oz: -0.03 },
+      { ang: 4.1887902,      hMul: 0.78, w: 0.080, lean: 0.10, ox: -0.04, oz:  0.03 }
+    ];
+
+    let vBase = 0;
+    for (const b of bladeSpecs) {
+      const ca = Math.cos(b.ang), sa = Math.sin(b.ang);
+      const rx = ca, rz = -sa;      // Blade width axis
+      const fx = sa, fz = ca;       // Outward lean axis
+      const hw0 = b.w * 0.5;
+      const hw1 = b.w * 0.34;
+      const h1 = 0.54 * b.hMul;
+      const h2 = 1.00 * b.hMul;
+      const l1 = b.lean * 0.42;
+      const l2 = b.lean;
+
+      const verts = [
+        [b.ox - rx * hw0,          0.0, b.oz - rz * hw0,          0.0],
+        [b.ox + rx * hw0,          0.0, b.oz + rz * hw0,          0.0],
+        [b.ox - rx * hw1 + fx * l1, h1, b.oz - rz * hw1 + fz * l1, 0.55],
+        [b.ox + rx * hw1 + fx * l1, h1, b.oz + rz * hw1 + fz * l1, 0.55],
+        [b.ox + fx * l2,            h2, b.oz + fz * l2,            1.0]
+      ];
+      const nX = fx * 0.25, nY = 0.94, nZ = fz * 0.25;
+      for (const v of verts) {
+        positions.push(v[0], v[1], v[2]);
+        normals.push(nX, nY, nZ);
+        bladeHs.push(v[3]);
+      }
+      indices.push(
+        vBase + 0, vBase + 1, vBase + 2,
+        vBase + 1, vBase + 3, vBase + 2,
+        vBase + 2, vBase + 3, vBase + 4
+      );
+      vBase += 5;
+    }
+
+    // Deterministic scatter of stylized short grass tufts across meadow & smooth verge zones
+    const MAX_TUFTS = 22000;
+    const instPosScale = new Float32Array(MAX_TUFTS * 4);
+    const instMeta     = new Float32Array(MAX_TUFTS * 4);
+    let count = 0;
+
+    let gSeed = 7731;
+    const gRand = () => {
+      gSeed = (gSeed * 16807) % 2147483647;
+      return (gSeed - 1) / 2147483646;
+    };
+
+    let attempts = 0;
+    while (count < MAX_TUFTS && attempts < MAX_TUFTS * 4) {
+      attempts++;
+      const gx = (gRand() * 2.0 - 1.0) * (WORLD_HALF - 4.5);
+      const gz = (gRand() * 2.0 - 1.0) * (WORLD_HALF - 4.5);
+      const dist = Math.hypot(gx, gz);
+      if (dist > WORLD_HALF - 3.5) continue;
+
+      // Exclude hard man-made surfaces (central pad, speed bumps, wooden ramp)
+      if (dist < 11.45) continue;
+      if (gx > 11.2 && gx < 31.8 && Math.abs(gz) < 5.35) continue;
+      if (Math.abs(gx) < 4.9 && gz > 12.1 && gz < 23.9) continue;
+
+      // Taper smoothly into west moguls, dirt oval trail, and south snow zone
+      if (gx < -11.4 && gx > -34.2 && Math.abs(gz) < 5.2 && gRand() > 0.14) continue;
+      const ovalDist = Math.abs(dist - 35.0);
+      if (ovalDist < 2.8) continue;
+      if (ovalDist < 4.6 && gRand() > (ovalDist - 2.8) / 1.8) continue;
+      if (gz < -13.2 && Math.abs(gx) < 35.0) continue;
+      if (gz < -9.5 && Math.abs(gx) < 35.0 && gRand() > (-13.2 - gz) / -3.7) continue;
+
+      const gh = getTerrainHeight(gx, gz);
+      if (gh > 1.72) continue;
+      if (gh > 1.25 && gRand() > (1.72 - gh) / 0.47) continue;
+
+      // Shorter tufts along dirt/pad borders for organic smooth height gradient
+      let borderScale = 1.0;
+      if (dist < 13.8) borderScale = Math.min(borderScale, 0.55 + ((dist - 11.45) / 2.35) * 0.45);
+      if (ovalDist < 5.4) borderScale = Math.min(borderScale, 0.52 + ((ovalDist - 2.8) / 2.6) * 0.48);
+      if (gz < -8.5) borderScale = Math.min(borderScale, 0.55 + Math.max(0, (gz + 13.2) / 4.7) * 0.45);
+
+      const hScale = (0.24 + gRand() * 0.18) * borderScale;
+      const i4 = count * 4;
+      instPosScale[i4 + 0] = gx;
+      instPosScale[i4 + 1] = gh - 0.015;
+      instPosScale[i4 + 2] = gz;
+      instPosScale[i4 + 3] = hScale;
+
+      instMeta[i4 + 0] = gRand() * Math.PI * 2.0; // yaw
+      instMeta[i4 + 1] = gRand();                 // subtle stylized tint shift
+      instMeta[i4 + 2] = gRand() * Math.PI * 2.0; // wind phase
+      instMeta[i4 + 3] = gRand() * Math.PI * 2.0; // natural crush fallback direction
+      count++;
+    }
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+
+    const bindStatic = (loc, data, size) => {
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    bindStatic(0, positions, 3);
+    bindStatic(1, normals, 3);
+    bindStatic(2, bladeHs, 1);
+
+    const bindInst = (loc, data) => {
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, count * 4), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribDivisor(loc, 1);
+    };
+    bindInst(3, instPosScale);
+    bindInst(4, instMeta);
+
+    const idxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+
+    return { vao, indexCount: indices.length, instanceCount: count };
+  }
+
+  // =========================================================================
+  // 5. ARTICULATED HYBRID PIXEL ART 3D JEEP + SHOCK BREAKER MESHES
+  // =========================================================================
+  const WHEEL_RADIUS = 0.48;
+  const WHEEL_WIDTH  = 0.36;
+
+  function buildJeepMeshes(gl) {
+    // 1. Main Jeep Chassis Body (origin at lower chassis frame center, facing +Z)
+    const ch = new MeshBuilder();
+    // Underbody steel ladder frame & skid plates
+    ch.addBox(0, 0.04, 0.0, 0.96, 0.16, 3.62, 0x262c34, 1);
+    ch.addBox(0, 0.02, 1.55, 0.84, 0.14, 0.50, 0x475569, 3); // Front steel skid plate
+    // Main lower tub (narrower around wheel wells so shocks & springs are clearly visible!)
+    ch.addBox(0, 0.36, -0.15, 1.52, 0.48, 2.15, 0xffffff, 0);
+    // Engine Hood (+Z front)
+    ch.addBox(0, 0.44, 1.24, 1.38, 0.46, 1.32, 0xffffff, 0);
+    ch.addBox(0, 0.68, 1.22, 1.18, 0.06, 1.12, 0xffffff, 0);
+    ch.addBox(0, 0.72, 1.32, 0.56, 0.04, 0.32, 0x1e242b, 1); // Hood air intake vent
+    // Iconic 7-slot front grille
+    ch.addBox(0, 0.42, 1.91, 1.36, 0.44, 0.08, 0xffffff, 0);
+    for (let i = -3; i <= 3; i++) {
+      ch.addBox(i * 0.12, 0.42, 1.95, 0.06, 0.28, 0.04, 0x11151b, 1);
+    }
+    // Heavy steel off-road front bumper + bull bar + tow hooks
+    ch.addBox(0, 0.15, 2.04, 1.88, 0.20, 0.24, 0x20252c, 1);
+    ch.addBox(0, 0.36, 2.08, 0.92, 0.07, 0.07, 0x20252c, 1);
+    ch.addBox(-0.42, 0.26, 2.08, 0.07, 0.22, 0.07, 0x20252c, 1);
+    ch.addBox(0.42, 0.26, 2.08, 0.07, 0.22, 0.07, 0x20252c, 1);
+    ch.addBox(-0.56, 0.18, 2.17, 0.09, 0.08, 0.10, 0xe11d48, 6); // Red recovery hooks
+    ch.addBox(0.56, 0.18, 2.17, 0.09, 0.08, 0.10, 0xe11d48, 6);
+    // Rear steel bumper & rear tub
+    ch.addBox(0, 0.38, -1.48, 1.56, 0.50, 0.62, 0xffffff, 0);
+    ch.addBox(0, 0.14, -1.86, 1.82, 0.20, 0.22, 0x20252c, 1);
+
+    // High-clearance flat off-road fenders (arched nicely above wheel hubs)
+    for (const side of [-1, 1]) {
+      // Front fender flare
+      ch.addBox(side * 0.90, 0.58, 1.24, 0.38, 0.08, 0.98, 0x22272f, 1);
+      ch.addBox(side * 0.90, 0.45, 1.76, 0.36, 0.24, 0.12, 0x22272f, 1);
+      // Rear fender flare
+      ch.addBox(side * 0.90, 0.58, -1.16, 0.38, 0.08, 0.98, 0x22272f, 1);
+      // Rock slider side steps between wheels
+      ch.addBox(side * 0.86, 0.09, 0.02, 0.22, 0.10, 1.48, 0x262c34, 1);
+      // Side mirrors
+      ch.addBox(side * 0.94, 0.86, 0.52, 0.16, 0.18, 0.10, 0x1e242b, 1);
+      // Door handles
+      ch.addBox(side * 0.78, 0.52, -0.04, 0.04, 0.06, 0.16, 0x181c22, 1);
+      // Shock upper tower brackets inside wheel wells
+      ch.addBox(side * 0.66, 0.36, 1.24, 0.16, 0.22, 0.18, 0x334155, 1);
+      ch.addBox(side * 0.66, 0.36, -1.16, 0.16, 0.22, 0.18, 0x334155, 1);
+    }
+
+    // Windshield frame & tinted glass
+    ch.addBox(0, 0.96, 0.56, 1.50, 0.64, 0.10, 0xffffff, 0);
+    ch.addBox(0, 0.96, 0.58, 1.30, 0.48, 0.08, 0xffffff, 4);
+
+    // Roll-cage Pillars & Roof Rack
+    for (const side of [-1, 1]) {
+      ch.addBox(side * 0.70, 0.98, -0.22, 0.08, 0.72, 0.08, 0x1c2026, 1);
+      ch.addBox(side * 0.70, 0.98, -1.52, 0.08, 0.72, 0.08, 0x1c2026, 1);
+      ch.addBox(side * 0.70, 1.32, -0.48, 0.08, 0.08, 2.18, 0x1c2026, 1);
+    }
+    // Roof panel + off-road roof rack rails
+    ch.addBox(0, 1.34, -0.52, 1.48, 0.09, 2.08, 0x262b33, 1);
+    ch.addBox(0, 1.44, -0.70, 1.32, 0.07, 1.40, 0x1e242b, 1);
+    // Light bar housing on top of windshield
+    ch.addBox(0, 1.38, 0.52, 1.22, 0.10, 0.12, 0x1b2028, 1);
+
+    // Interior dashboard, seats & steering wheel
+    ch.addBox(0, 0.62, 0.44, 1.36, 0.24, 0.26, 0x1f242c, 1);
+    ch.addBox(-0.36, 0.72, 0.26, 0.24, 0.24, 0.06, 0x11151b, 1); // Steering wheel
+    for (const sx of [-0.36, 0.36]) {
+      ch.addBox(sx, 0.50, -0.10, 0.44, 0.16, 0.44, 0x8c5830, 9);
+      ch.addBox(sx, 0.76, -0.28, 0.42, 0.48, 0.12, 0x8c5830, 9);
+    }
+    ch.addBox(0, 0.52, -0.95, 1.22, 0.18, 0.42, 0x8c5830, 9);
+
+    // Rear tailgate spare tire & red expedition fuel jerrycan
+    ch.addCylinder(-0.18, 0.68, -1.94, 0.40, 0.28, 12, 'z', 0xffffff, 2, 3);
+    ch.addBox(0.50, 0.64, -1.88, 0.32, 0.46, 0.20, 0xc82828, 9);
+
+    // 2. Separate Emissive Headlights + Roof Light Bar
+    const hl = new MeshBuilder();
+    hl.addBox(-0.54, 0.44, 1.96, 0.22, 0.20, 0.05, 0xfff8dc, 5, 1.0);
+    hl.addBox( 0.54, 0.44, 1.96, 0.22, 0.20, 0.05, 0xfff8dc, 5, 1.0);
+    hl.addBox( 0.00, 1.38, 0.59, 1.08, 0.07, 0.04, 0xfffbeb, 5, 1.0);
+
+    // 3. Separate Emissive Brake/Tail Lights
+    const bl = new MeshBuilder();
+    bl.addBox(-0.68, 0.44, -1.80, 0.18, 0.24, 0.06, 0xff2a38, 5, 1.0);
+    bl.addBox( 0.68, 0.44, -1.80, 0.18, 0.24, 0.06, 0xff2a38, 5, 1.0);
+
+    // 4. Chunky Pixel Off-Road Tire + Deep Lug Treads + 5-Spoke Alloy Rim
+    const wh = new MeshBuilder();
+    wh.addCylinder(0, 0, 0, WHEEL_RADIUS, WHEEL_WIDTH, 16, 'x', 0xffffff, 2, 1);
+    wh.addCylinder(0, 0, 0, WHEEL_RADIUS * 0.56, WHEEL_WIDTH + 0.03, 12, 'x', 0xdde3eb, 3, 3);
+    wh.addCylinder(0, 0, 0, WHEEL_RADIUS * 0.22, WHEEL_WIDTH + 0.08, 8, 'x', 0x334155, 1, 1);
+    // Protruding chunky rubber sidewall lugs
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const ly = Math.sin(a) * (WHEEL_RADIUS - 0.01);
+      const lz = Math.cos(a) * (WHEEL_RADIUS - 0.01);
+      wh.addBox(0, ly, lz, WHEEL_WIDTH * 0.94, 0.07, 0.07, 0x262b33, 2);
+    }
+
+    // 5. Articulated Shock Breaker Components (Unit Y from 0 to 1 for live scaling!)
+    const coil = new MeshBuilder();
+    coil.addCoilSpring(0.088, 0.022, 5.5, 48, 0xffffff, 6);
+
+    const piston = new MeshBuilder();
+    piston.addCylinder(0, 0.5, 0, 0.026, 1.0, 8, 'y', 0xffffff, 7, 7);
+
+    const shockTube = new MeshBuilder();
+    shockTube.addCylinder(0, 0.5, 0, 0.046, 1.0, 8, 'y', 0xffffff, 8, 1);
+    shockTube.addCylinder(0, 0.98, 0, 0.056, 0.06, 8, 'y', 0xf59e0b, 6, 6); // Top spring perch collar
+
+    const arm = new MeshBuilder();
+    arm.addBox(0, 0.5, 0, 0.085, 1.0, 0.11, 0x2b313a, 1);
+
+    // 6. Dust / Dirt Particle Voxel & Fluffy Snow Particle Voxel
+    const dust = new MeshBuilder();
+    dust.addBox(0, 0, 0, 1.0, 1.0, 1.0, 0xc7a77d, 10, 0, 0.5);
+
+    const snowDust = new MeshBuilder();
+    snowDust.addBox(0, 0, 0, 1.0, 1.0, 1.0, 0xf4faff, 16, 0, 0.5);
+
+    return {
+      chassis:    ch.upload(gl),
+      headlight:  hl.upload(gl),
+      brakelight: bl.upload(gl),
+      wheel:      wh.upload(gl),
+      coil:       coil.upload(gl),
+      piston:     piston.upload(gl),
+      shockTube:  shockTube.upload(gl),
+      arm:        arm.upload(gl),
+      dust:       dust.upload(gl),
+      snowDust:   snowDust.upload(gl)
+    };
+  }
+
+  // =========================================================================
+  // 6. WEBGL2 SETUP & SHADERS (PBR + Tire Rut Heightmap + Pixelation Pass)
+  // =========================================================================
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:24px;color:#f87171;font-family:sans-serif;">WebGL2 tidak didukung oleh browser ini.</div>';
+    return;
+  }
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(prog));
+    }
+    return prog;
+  }
+
+  const sceneVS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec3 aNormal;
+  layout(location = 2) in vec2 aUv;
+  layout(location = 3) in vec3 aColor;
+  layout(location = 4) in float aTexLayer;
+  layout(location = 5) in float aEmissive;
+
+  uniform mat4 uViewProj;
+  uniform mat4 uModel;
+  uniform mat3 uNormalMat;
+  uniform sampler2D uTrackMap;
+  uniform float uIsTerrain;
+  uniform float uWorldHalf;
+
+  out vec3 vWorldPos;
+  out vec3 vNormal;
+  out vec2 vUv;
+  out vec3 vColor;
+  out float vTexLayer;
+  out float vEmissive;
+
+  void main() {
+    vec4 wp = uModel * vec4(aPos, 1.0);
+    if (uIsTerrain > 0.5) {
+      vec2 tUv = clamp((wp.xz / (uWorldHalf * 2.0)) + 0.5, 0.002, 0.998);
+      vec4 tr = textureLod(uTrackMap, tUv, 0.0);
+      // Real 3D vertex indentation for concave tire ruts + subtle displaced side berms
+      wp.y += tr.g * 0.055 - tr.r * 0.16;
+    }
+    vWorldPos = wp.xyz;
+    vNormal = normalize(uNormalMat * aNormal);
+    vUv = aUv;
+    vColor = aColor;
+    vTexLayer = aTexLayer;
+    vEmissive = aEmissive;
+    gl_Position = uViewProj * wp;
+  }`;
+
+  const sceneFS = `#version 300 es
+  precision highp float;
+  precision highp sampler2DArray;
+
+  in vec3 vWorldPos;
+  in vec3 vNormal;
+  in vec2 vUv;
+  in vec3 vColor;
+  in float vTexLayer;
+  in float vEmissive;
+
+  uniform sampler2DArray uAlbedoArray;
+  uniform sampler2DArray uNormalArray;
+  uniform sampler2DArray uPbrArray;
+  uniform sampler2D uTrackMap;
+  uniform vec3 uCamPos;
+  uniform vec3 uSunDir;
+  uniform vec3 uBodyTint;
+  uniform float uEmissiveBoost;
+  uniform float uDusk;
+  uniform float uPbrEnabled;
+  uniform float uIsTerrain;
+  uniform float uWorldHalf;
+  uniform float uSnowMode;
+
+  out vec4 outColor;
+
+  const float PI = 3.14159265359;
+
+  float bayer4(vec2 p) {
+    int x = int(mod(p.x, 4.0));
+    int y = int(mod(p.y, 4.0));
+    int idx = y * 4 + x;
+    float m[16] = float[16](
+       0.0,  8.0,  2.0, 10.0,
+      12.0,  4.0, 14.0,  6.0,
+       3.0, 11.0,  1.0,  9.0,
+      15.0,  7.0, 13.0,  5.0
+    );
+    return (m[idx] + 0.5) / 16.0;
+  }
+
+  vec3 perturbNormal(vec3 N, vec3 worldPos, vec2 uv, vec3 mapN) {
+    vec3 dp1 = dFdx(worldPos);
+    vec3 dp2 = dFdy(worldPos);
+    vec2 duv1 = dFdx(uv);
+    vec2 duv2 = dFdy(uv);
+
+    vec3 dp2perp = cross(dp2, N);
+    vec3 dp1perp = cross(N, dp1);
+    vec3 T = dp2perp * duv1.x + dp1perp * duv2.x;
+    vec3 B = dp2perp * duv1.y + dp1perp * duv2.y;
+    float invMax = max(dot(T, T), dot(B, B));
+
+    if (invMax > 1e-8) {
+      float scale = inversesqrt(invMax);
+      return normalize(mat3(T * scale, B * scale, N) * mapN);
+    }
+    vec3 fT = abs(N.y) < 0.99 ? normalize(cross(vec3(0.0, 1.0, 0.0), N)) : vec3(1.0, 0.0, 0.0);
+    vec3 fB = normalize(cross(N, fT));
+    return normalize(mat3(fT, fB, N) * mapN);
+  }
+
+  float distributionGGX(float NdotH, float rough) {
+    float a = rough * rough;
+    float a2 = a * a;
+    float d = NdotH * NdotH * (a2 - 1.0) + 1.0;
+    return a2 / max(PI * d * d, 1e-5);
+  }
+
+  float geometrySchlickGGX(float NdotV, float rough) {
+    float r = rough + 1.0;
+    float k = (r * r) / 8.0;
+    return NdotV / max(NdotV * (1.0 - k) + k, 1e-5);
+  }
+
+  float geometrySmith(float NdotV, float NdotL, float rough) {
+    return geometrySchlickGGX(NdotV, rough) * geometrySchlickGGX(NdotL, rough);
+  }
+
+  vec3 fresnelSchlick(float cosTheta, vec3 F0) {
+    return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+  }
+
+  vec3 fresnelSchlickRoughness(float cosTheta, vec3 F0, float rough) {
+    return F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+  }
+
+  vec3 sampleEnvSky(vec3 dir, float dusk, float snow) {
+    vec3 dayZenith   = mix(vec3(0.22, 0.50, 0.86), vec3(0.42, 0.62, 0.84), snow);
+    vec3 dayHorizon  = mix(vec3(0.72, 0.84, 0.95), vec3(0.84, 0.90, 0.96), snow);
+    vec3 dayGround   = mix(vec3(0.22, 0.25, 0.19), vec3(0.55, 0.62, 0.70), snow);
+
+    vec3 duskZenith  = vec3(0.04, 0.07, 0.18);
+    vec3 duskHorizon = vec3(0.28, 0.18, 0.26);
+    vec3 duskGround  = vec3(0.06, 0.07, 0.10);
+
+    vec3 zenith  = mix(dayZenith, duskZenith, dusk);
+    vec3 horizon = mix(dayHorizon, duskHorizon, dusk);
+    vec3 ground  = mix(dayGround, duskGround, dusk);
+
+    if (dir.y >= 0.0) {
+      return mix(horizon, zenith, pow(clamp(dir.y, 0.0, 1.0), 0.55));
+    }
+    return mix(horizon, ground, pow(clamp(-dir.y, 0.0, 1.0), 0.6));
+  }
+
+  vec3 acesToneMap(vec3 x) {
+    const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float vnoise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  float fbm2(vec2 p) {
+    return vnoise2(p) * 0.65 + vnoise2(p * 2.13 + vec2(13.7, 7.3)) * 0.35;
+  }
+
+  void main() {
+    float layer = floor(vTexLayer + 0.5);
+    bool isSnowSurface = abs(layer - 16.0) < 0.5;
+
+    vec3 geoN = normalize(vNormal);
+    vec3 L = normalize(uSunDir);
+    vec3 V = normalize(uCamPos - vWorldPos);
+
+    vec2 sampleUv = vUv;
+    vec3 baseSrgb;
+    vec3 mapN;
+    float roughness;
+    float metallic;
+    float texAO;
+    float snowBlendWeight = isSnowSurface ? 1.0 : 0.0;
+
+    // Smooth organic multi-biome gradient for terrain (grass <-> soil <-> rock <-> snow <-> asphalt verge)
+    bool isHardTerrainProp = abs(layer - 13.0) < 0.5 || abs(layer - 15.0) < 0.5;
+    if (uIsTerrain > 0.5 && !isHardTerrainProp) {
+      vec2 wp = vWorldPos.xz;
+      float distC = length(wp);
+      float nMacro = fbm2(wp * 0.11);
+      float nFine  = vnoise2(wp * 0.42);
+      float edgeWarp = (nMacro - 0.5) * 3.2 + (nFine - 0.5) * 0.9;
+
+      // Subtle micro-parallax from grass/soil heightmap
+      if (uPbrEnabled > 0.5) {
+        float hMicro = texture(uPbrArray, vec3(vUv, 11.0)).a;
+        sampleUv = vUv + V.xz * ((hMicro - 0.5) * 0.026);
+      }
+
+      // 1. Smooth Asphalt Mask (central pad + east speed-bump lane)
+      float padMask = 1.0 - smoothstep(10.6, 12.2, distC + (nFine - 0.5) * 0.65);
+      float laneMask = smoothstep(10.8, 12.2, wp.x) * (1.0 - smoothstep(30.8, 32.4, wp.x))
+                     * (1.0 - smoothstep(4.5, 5.6, abs(wp.y) + (nFine - 0.5) * 0.45));
+      float wAsphalt = clamp(max(padMask, laneMask), 0.0, 1.0);
+
+      // 2. Smooth Snow Zone Gradient (South -Z or Global Full-Snow toggle)
+      float southSnow = (1.0 - smoothstep(-15.5, -8.5, wp.y + edgeWarp))
+                      * (1.0 - smoothstep(31.5, 39.5, abs(wp.x) - max(0.0, -wp.y - 19.0)));
+      float wSnow = uSnowMode > 0.5 ? (1.0 - wAsphalt * 0.85) : clamp(southSnow * (1.0 - wAsphalt), 0.0, 1.0);
+      snowBlendWeight = wSnow;
+      isSnowSurface = wSnow > 0.48;
+
+      // 3. Smooth Soil/Dirt <-> Grass Gradient (dirt oval, moguls, asphalt verge, organic patches, slopes)
+      float dirtOval   = 1.0 - smoothstep(2.4, 5.8, abs(distC - 35.0) + edgeWarp * 0.55);
+      float dirtMogul  = smoothstep(-10.2, -13.6, wp.x) * (1.0 - smoothstep(-32.2, -35.8, wp.x))
+                       * (1.0 - smoothstep(4.2, 7.6, abs(wp.y) + edgeWarp * 0.4));
+      float padVerge   = smoothstep(10.4, 11.8, distC) * (1.0 - smoothstep(11.8, 15.0, distC + (nFine - 0.5) * 1.2)) * 0.82;
+      float soilPatch  = smoothstep(0.62, 0.86, nMacro) * 0.48;
+      float slopeSoil  = smoothstep(0.95, 0.76, geoN.y) * 0.85;
+      float wDirt = clamp(max(max(dirtOval, dirtMogul), max(padVerge, max(soilPatch, slopeSoil))), 0.0, 1.0);
+
+      // 4. Smooth Rock Gradient on higher ridges & steep slopes
+      float wRock = clamp(
+        smoothstep(1.15, 2.20, vWorldPos.y + (nMacro - 0.5) * 0.7) * 0.82 +
+        smoothstep(0.84, 0.62, geoN.y) * 0.70,
+        0.0, 1.0
+      );
+
+      float natRem = max(0.0, 1.0 - wAsphalt);
+      float snowW = wSnow * natRem;
+      float nonSnow = natRem * (1.0 - wSnow);
+      float rockW = wRock * nonSnow;
+      float soilGrassRem = nonSnow * (1.0 - wRock);
+      float dirtW = wDirt * soilGrassRem;
+      float grassW = (1.0 - wDirt) * soilGrassRem;
+
+      // Stylized smooth color gradients across grass & soil
+      float meadowGrad = clamp(fbm2(wp * 0.065 + vec2(4.2, 9.1)) * 0.7 + clamp(vWorldPos.y * 0.25 + 0.35, 0.0, 1.0) * 0.3, 0.0, 1.0);
+      vec3 grassTint = mix(vec3(0.76, 0.90, 0.72), vec3(1.16, 1.13, 0.76), meadowGrad);
+      vec3 dirtTint  = mix(vec3(0.78, 0.72, 0.66), vec3(1.12, 1.04, 0.94), fbm2(wp * 0.09 + vec2(21.0, 5.0)));
+
+      vec3 accCol = vec3(0.0);
+      vec3 accN   = vec3(0.0);
+      vec3 accOrm = vec3(0.0);
+
+      if (grassW > 0.002) {
+        accCol += texture(uAlbedoArray, vec3(sampleUv, 11.0)).rgb * grassTint * grassW;
+        accN   += (texture(uNormalArray, vec3(sampleUv, 11.0)).xyz * 2.0 - 1.0) * grassW;
+        accOrm += texture(uPbrArray,    vec3(sampleUv, 11.0)).rgb * grassW;
+      }
+      if (dirtW > 0.002) {
+        accCol += texture(uAlbedoArray, vec3(sampleUv, 10.0)).rgb * dirtTint * dirtW;
+        accN   += (texture(uNormalArray, vec3(sampleUv, 10.0)).xyz * 2.0 - 1.0) * dirtW;
+        accOrm += texture(uPbrArray,    vec3(sampleUv, 10.0)).rgb * dirtW;
+      }
+      if (rockW > 0.002) {
+        float rLay = uSnowMode > 0.5 ? 17.0 : 14.0;
+        accCol += texture(uAlbedoArray, vec3(sampleUv, rLay)).rgb * rockW;
+        accN   += (texture(uNormalArray, vec3(sampleUv, rLay)).xyz * 2.0 - 1.0) * rockW;
+        accOrm += texture(uPbrArray,    vec3(sampleUv, rLay)).rgb * rockW;
+      }
+      if (snowW > 0.002) {
+        accCol += texture(uAlbedoArray, vec3(sampleUv, 16.0)).rgb * snowW;
+        accN   += (texture(uNormalArray, vec3(sampleUv, 16.0)).xyz * 2.0 - 1.0) * snowW;
+        accOrm += texture(uPbrArray,    vec3(sampleUv, 16.0)).rgb * snowW;
+      }
+      if (wAsphalt > 0.002) {
+        accCol += texture(uAlbedoArray, vec3(sampleUv, 12.0)).rgb * wAsphalt;
+        accN   += (texture(uNormalArray, vec3(sampleUv, 12.0)).xyz * 2.0 - 1.0) * wAsphalt;
+        accOrm += texture(uPbrArray,    vec3(sampleUv, 12.0)).rgb * wAsphalt;
+      }
+
+      baseSrgb  = accCol;
+      mapN      = normalize(accN + vec3(0.0, 0.0, 0.001));
+      roughness = clamp(accOrm.r, 0.05, 0.98);
+      metallic  = clamp(accOrm.g, 0.0, 1.0);
+      texAO     = clamp(accOrm.b, 0.25, 1.0);
+    } else {
+      vec3 texSrgb = texture(uAlbedoArray, vec3(sampleUv, layer)).rgb;
+      mapN         = texture(uNormalArray, vec3(sampleUv, layer)).xyz * 2.0 - 1.0;
+      vec4 orm     = texture(uPbrArray,    vec3(sampleUv, layer));
+
+      // Apply live Jeep body tint to painted steel layer 0
+      vec3 tint = abs(layer - 0.0) < 0.5 ? uBodyTint : vec3(1.0);
+      baseSrgb   = texSrgb * vColor * tint;
+      roughness  = clamp(orm.r, 0.05, 0.98);
+      metallic   = clamp(orm.g, 0.0, 1.0);
+      texAO      = clamp(orm.b, 0.25, 1.0);
+    }
+
+    // Dynamic Real-Time Tire Rut Heightmap + Normal Perturbation + PBR Wet/Packed Response
+    float rutDepth = 0.0;
+    float rutRim   = 0.0;
+    if (uIsTerrain > 0.5) {
+      vec2 tUv = clamp((vWorldPos.xz / (uWorldHalf * 2.0)) + 0.5, 0.002, 0.998);
+      vec4 trC = texture(uTrackMap, tUv);
+      rutDepth = trC.r;
+      rutRim   = trC.g;
+      float treadRib = trC.b;
+
+      if (rutDepth > 0.004 || rutRim > 0.004) {
+        float texel = 1.0 / 512.0;
+        vec4 trL = texture(uTrackMap, tUv - vec2(texel, 0.0));
+        vec4 trR = texture(uTrackMap, tUv + vec2(texel, 0.0));
+        vec4 trD = texture(uTrackMap, tUv - vec2(0.0, texel));
+        vec4 trU = texture(uTrackMap, tUv + vec2(0.0, texel));
+
+        float hL = trL.g * 0.14 - trL.r * 0.34 - trL.b * 0.04;
+        float hR = trR.g * 0.14 - trR.r * 0.34 - trR.b * 0.04;
+        float hD = trD.g * 0.14 - trD.r * 0.34 - trD.b * 0.04;
+        float hU = trU.g * 0.14 - trU.r * 0.34 - trU.b * 0.04;
+
+        float worldStep = (uWorldHalf * 2.0) / 512.0;
+        vec3 rutSlope = vec3((hL - hR) / (2.0 * worldStep), 0.0, (hD - hU) / (2.0 * worldStep));
+        geoN = normalize(geoN + rutSlope * 1.45);
+
+        vec3 packedIce = vec3(0.56, 0.74, 0.91);
+        vec3 wetMud    = vec3(0.28, 0.21, 0.14);
+        vec3 rutTint   = mix(wetMud, packedIce, snowBlendWeight);
+        vec3 rimTint   = mix(vec3(0.54, 0.42, 0.28), vec3(0.98, 0.99, 1.0), snowBlendWeight);
+        float rutRough = mix(0.36, 0.20, snowBlendWeight);
+
+        baseSrgb  = mix(baseSrgb, rutTint, clamp(rutDepth * 0.72, 0.0, 0.78));
+        baseSrgb  = mix(baseSrgb, rimTint, clamp(rutRim * 0.36, 0.0, 0.42));
+        roughness = mix(roughness, rutRough, clamp(rutDepth * 0.76, 0.0, 0.82));
+        texAO    *= (1.0 - rutDepth * 0.36 - treadRib * 0.14);
+      }
+
+      // Subtle snow sparkle glint on pristine snow crystals under sunlight
+      if (isSnowSurface && uPbrEnabled > 0.5 && rutDepth < 0.2) {
+        vec2 pCell = floor(vWorldPos.xz * 12.0);
+        float glintHash = fract(sin(dot(pCell, vec2(127.1, 311.7))) * 43758.5453);
+        if (glintHash > 0.965) {
+          roughness = 0.08;
+        }
+      }
+    }
+
+    vec3 N = uPbrEnabled > 0.5 ? perturbNormal(geoN, vWorldPos, sampleUv, mapN) : geoN;
+
+    vec3 finalColor;
+    if (uPbrEnabled > 0.5) {
+      vec3 albedo = pow(max(baseSrgb, vec3(0.0)), vec3(2.2));
+      vec3 H = normalize(V + L);
+
+      float NdotL = max(dot(N, L), 0.0);
+      float NdotV = max(dot(N, V), 0.001);
+      float NdotH = max(dot(N, H), 0.0);
+      float HdotV = max(dot(H, V), 0.0);
+
+      vec3 sunCol = mix(vec3(3.15, 3.00, 2.75), vec3(1.40, 0.82, 0.65), uDusk);
+      vec3 F0 = mix(vec3(0.04), albedo, metallic);
+      float D = distributionGGX(NdotH, roughness);
+      float G = geometrySmith(NdotV, NdotL, roughness);
+      vec3  F = fresnelSchlick(HdotV, F0);
+
+      vec3 spec = (D * G * F) / max(4.0 * NdotV * NdotL, 0.001);
+      vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
+      vec3 direct = (kD * albedo / PI + spec) * sunCol * NdotL;
+
+      vec3 envIrr = sampleEnvSky(N, uDusk, uSnowMode);
+      vec3 R = reflect(-V, N);
+      vec3 envSpec = mix(sampleEnvSky(R, uDusk, uSnowMode), envIrr, roughness * roughness);
+      vec3 F_ibl = fresnelSchlickRoughness(NdotV, F0, roughness);
+      vec3 kD_ibl = (vec3(1.0) - F_ibl) * (1.0 - metallic);
+
+      float hemiAO = 0.78 + 0.22 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+      float ao = texAO * hemiAO;
+
+      vec3 ambient = (kD_ibl * albedo * envIrr * mix(1.05, 0.74, uDusk)
+                    + F_ibl * envSpec * mix(1.0, 0.18, roughness)) * ao;
+
+      vec3 linearLit = ambient + direct;
+
+      if (vEmissive > 0.1 && uEmissiveBoost > 0.01) {
+        linearLit += pow(max(vColor, vec3(0.0)), vec3(2.2)) * (vEmissive * uEmissiveBoost * 3.2);
+      }
+
+      float fogDist = length(uCamPos - vWorldPos);
+      float fogF = smoothstep(32.0, 96.0, fogDist);
+      vec3 dayFog = mix(vec3(0.56, 0.74, 0.90), vec3(0.76, 0.85, 0.94), uSnowMode);
+      vec3 fogCol = pow(mix(dayFog, vec3(0.08, 0.11, 0.19), uDusk), vec3(2.2));
+      linearLit = mix(linearLit, fogCol, fogF);
+
+      vec3 mapped = acesToneMap(linearLit);
+      finalColor = pow(mapped, vec3(1.0 / 2.2));
+      finalColor = clamp(finalColor + (bayer4(gl_FragCoord.xy) - 0.5) * 0.02, 0.0, 1.0);
+    } else {
+      float ndl = max(dot(geoN, L), 0.0);
+      float dither = (bayer4(gl_FragCoord.xy) - 0.5) * 0.14;
+      float cel = floor((ndl + dither) * 3.5 + 0.5) / 3.5;
+      vec3 amb = mix(vec3(0.44, 0.48, 0.54), vec3(0.16, 0.20, 0.32), uDusk);
+      vec3 sun = mix(vec3(0.74, 0.70, 0.64), vec3(0.45, 0.30, 0.35), uDusk);
+      finalColor = baseSrgb * (amb + sun * cel) * texAO;
+      if (vEmissive > 0.1 && uEmissiveBoost > 0.01) {
+        finalColor = mix(finalColor, vColor * 1.25, clamp(uEmissiveBoost, 0.0, 1.0));
+      }
+    }
+
+    outColor = vec4(finalColor, 1.0);
+  }`;
+
+  const postVS = `#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 pos[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+    vUv = pos[gl_VertexID] * 0.5 + 0.5;
+    gl_Position = vec4(pos[gl_VertexID], 0.0, 1.0);
+  }`;
+
+  const postFS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uSceneTex;
+  out vec4 outColor;
+  void main() {
+    outColor = texture(uSceneTex, vUv);
+  }`;
+
+  // GPU Ping-Pong Dynamic Tire Track Heightmap Shader (R: Concave Rut, G: Raised Rim, B: Tread Ribs)
+  const trackFS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uPrevTrack;
+  uniform float uWorldHalf;
+  uniform float uFadeStep;
+  uniform vec4 uWheelCurr[4]; // x, z, strength, isSnow
+  uniform vec4 uWheelPrev[4]; // x, z, travelDist, unused
+  out vec4 outColor;
+
+  void main() {
+    vec4 prev = texture(uPrevTrack, vUv);
+    float rut   = max(0.0, prev.r - uFadeStep);
+    float rim   = max(0.0, prev.g - uFadeStep * 1.12);
+    float tread = max(0.0, prev.b - uFadeStep * 1.25);
+
+    vec2 worldXZ = (vUv - 0.5) * (uWorldHalf * 2.0);
+
+    for (int i = 0; i < 4; i++) {
+      float strength = uWheelCurr[i].z;
+      if (strength <= 0.01) continue;
+
+      vec2 A = uWheelPrev[i].xy;
+      vec2 B = uWheelCurr[i].xy;
+      vec2 AB = B - A;
+      float segLenSq = dot(AB, AB);
+      float t = segLenSq > 1e-6 ? clamp(dot(worldXZ - A, AB) / segLenSq, 0.0, 1.0) : 0.0;
+      vec2 closest = A + AB * t;
+      float d = length(worldXZ - closest);
+
+      float hw = mix(0.20, 0.24, uWheelCurr[i].w);
+      if (d < hw + 0.34) {
+        float along = uWheelPrev[i].z + t * sqrt(segLenSq);
+        float lugPattern = 0.5 + 0.5 * sin(along * 25.0);
+
+        float rutProf = smoothstep(hw + 0.08, hw * 0.42, d);
+        rut = max(rut, rutProf * strength * (0.86 + 0.14 * lugPattern));
+
+        float rimDist = (d - (hw + 0.15)) / 0.13;
+        float rimProf = exp(-rimDist * rimDist) * (1.0 - rutProf * 0.85);
+        rim = max(rim, rimProf * strength);
+
+        tread = max(tread, rutProf * lugPattern * strength);
+      }
+    }
+
+    outColor = vec4(clamp(rut, 0.0, 1.0), clamp(rim, 0.0, 1.0), clamp(tread, 0.0, 1.0), 1.0);
+  }`;
+
+  // Stylized Short Crushable Grass Shaders (flattens under tires & springs smoothly back up!)
+  const grassVS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec3 aNormal;
+  layout(location = 2) in float aBladeH;
+  layout(location = 3) in vec4 aInstPosScale; // x, y, z, heightScale
+  layout(location = 4) in vec4 aInstMeta;     // yaw, colorVar, windPhase, leanSeed
+
+  uniform mat4 uViewProj;
+  uniform sampler2D uTrackMap;
+  uniform float uWorldHalf;
+  uniform float uTime;
+  uniform float uSnowMode;
+  uniform vec4 uWheelsPos[4]; // x, y, z, grounded
+  uniform vec3 uJeepPos;
+  uniform vec2 uJeepFwd;
+
+  out vec3 vWorldPos;
+  out vec3 vNormal;
+  out float vBladeH;
+  out float vColorVar;
+  out float vFlatten;
+
+  void main() {
+    vec2 instXZ = aInstPosScale.xz;
+    float H = aInstPosScale.w * mix(1.0, 0.68, uSnowMode);
+    float yaw = aInstMeta.x;
+    float cy = cos(yaw), sy = sin(yaw);
+
+    // Rotate local short stylized blade around tuft center
+    vec3 localP = vec3(
+      aPos.x * cy - aPos.z * sy,
+      aPos.y * H,
+      aPos.x * sy + aPos.z * cy
+    );
+    vec3 localN = normalize(vec3(
+      aNormal.x * cy - aNormal.z * sy,
+      aNormal.y,
+      aNormal.x * sy + aNormal.z * cy
+    ));
+
+    // Sample live deformable track heightmap so trampled grass stays flat ("tidur") then springs back up ("bangun lagi")
+    vec2 tUv = clamp((instXZ / (uWorldHalf * 2.0)) + 0.5, 0.002, 0.998);
+    vec4 trC = textureLod(uTrackMap, tUv, 0.0);
+    float groundSink = trC.g * 0.055 - trC.r * 0.16;
+
+    // Grass stays flat when track is fresh, then rises smoothly back up as uTrackMap.r fades
+    float trackCrush = smoothstep(0.14, 0.50, trC.r);
+
+    // Compute outward push direction away from the tire rut center via heightmap gradient
+    float texel = 1.0 / 512.0;
+    float rL = textureLod(uTrackMap, tUv - vec2(texel, 0.0), 0.0).r;
+    float rR = textureLod(uTrackMap, tUv + vec2(texel, 0.0), 0.0).r;
+    float rD = textureLod(uTrackMap, tUv - vec2(0.0, texel), 0.0).r;
+    float rU = textureLod(uTrackMap, tUv + vec2(0.0, texel), 0.0).r;
+    vec2 fallbackDir = vec2(cos(aInstMeta.w), sin(aInstMeta.w));
+    vec2 rutDir = vec2(rL - rR, rD - rU) + fallbackDir * 0.025;
+    rutDir = normalize(rutDir);
+
+    // Immediate real-time crush directly beneath all 4 Jeep wheels + subtle chassis clearance brush
+    float liveCrush = 0.0;
+    vec2 liveDir = vec2(0.0);
+    for (int i = 0; i < 4; i++) {
+      if (uWheelsPos[i].w < 0.5) continue;
+      vec2 diff = instXZ - uWheelsPos[i].xz;
+      float d = length(diff);
+      if (d < 0.78) {
+        float wc = smoothstep(0.78, 0.24, d);
+        if (wc > liveCrush) {
+          liveCrush = wc;
+          vec2 radial = d > 0.01 ? (diff / d) : fallbackDir;
+          liveDir = normalize(radial * 0.62 + uJeepFwd * 0.38);
+        }
+      }
+    }
+    vec2 bodyDiff = instXZ - uJeepPos.xz;
+    float bodyDist = length(bodyDiff);
+    if (bodyDist < 1.15 && (uJeepPos.y - aInstPosScale.y) < 0.95) {
+      float bc = smoothstep(1.15, 0.45, bodyDist) * 0.55;
+      if (bc > liveCrush) {
+        liveCrush = bc;
+        liveDir = normalize((bodyDist > 0.01 ? bodyDiff / bodyDist : fallbackDir) * 0.5 + uJeepFwd * 0.5);
+      }
+    }
+
+    float flatten = clamp(max(trackCrush, liveCrush), 0.0, 1.0);
+    vec2 bendDir = liveCrush > 0.05 ? normalize(mix(rutDir, liveDir, clamp(liveCrush * 1.4, 0.0, 1.0))) : rutDir;
+
+    // Smooth curved arc bending (preserves blade length so grass genuinely lays flat like sleeping!)
+    float ly = localP.y;
+    float crushAngle = flatten * 1.44; // ~82.5 deg flat lay-down
+    float bendA = crushAngle * (0.40 + 0.60 * aBladeH);
+    float bentY = ly * cos(bendA) + flatten * 0.024 * aBladeH;
+    float bentShift = ly * sin(bendA);
+
+    // Gentle stylized meadow wind sway (calms down while pinned flat, resumes as grass wakes up)
+    float windWave = sin(uTime * 2.2 + instXZ.x * 0.34 + instXZ.y * 0.26 + aInstMeta.z) * 0.14
+                   + sin(uTime * 4.1 + instXZ.x * 0.68 - instXZ.y * 0.52) * 0.055;
+    vec2 windShift = vec2(0.82, 0.57) * (windWave * aBladeH * aBladeH * H * (1.0 - flatten * 0.90));
+
+    vec3 wp = vec3(
+      instXZ.x + localP.x + bendDir.x * bentShift + windShift.x,
+      aInstPosScale.y + groundSink + bentY,
+      instXZ.y + localP.z + bendDir.y * bentShift + windShift.y
+    );
+
+    // Tilt blade normal along bend so crushed grass catches smooth top sunlight
+    vec3 bentN = normalize(mix(localN, vec3(0.0, 1.0, 0.0), flatten * 0.78));
+
+    vWorldPos = wp;
+    vNormal   = bentN;
+    vBladeH   = aBladeH;
+    vColorVar = aInstMeta.y;
+    vFlatten  = flatten;
+    gl_Position = uViewProj * vec4(wp, 1.0);
+  }`;
+
+  const grassFS = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vNormal;
+  in float vBladeH;
+  in float vColorVar;
+  in float vFlatten;
+
+  uniform vec3 uCamPos;
+  uniform vec3 uSunDir;
+  uniform float uDusk;
+  uniform float uPbrEnabled;
+  uniform float uSnowMode;
+
+  out vec4 outColor;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float vnoise2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+      mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  float fbm2(vec2 p) {
+    return vnoise2(p) * 0.65 + vnoise2(p * 2.13 + vec2(13.7, 7.3)) * 0.35;
+  }
+
+  float bayer4(vec2 p) {
+    int x = int(mod(p.x, 4.0));
+    int y = int(mod(p.y, 4.0));
+    int idx = y * 4 + x;
+    float m[16] = float[16](
+       0.0,  8.0,  2.0, 10.0,
+      12.0,  4.0, 14.0,  6.0,
+       3.0, 11.0,  1.0,  9.0,
+      15.0,  7.0, 13.0,  5.0
+    );
+    return (m[idx] + 0.5) / 16.0;
+  }
+
+  vec3 acesToneMap(vec3 x) {
+    const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
+  void main() {
+    vec2 wp = vWorldPos.xz;
+    // Match terrain's smooth meadow gradient so grass blends seamlessly into soil & turf
+    float meadowGrad = clamp(fbm2(wp * 0.065 + vec2(4.2, 9.1)) * 0.7 + clamp(vWorldPos.y * 0.25 + 0.35, 0.0, 1.0) * 0.3, 0.0, 1.0);
+
+    vec3 rootCol = mix(vec3(0.20, 0.36, 0.14), vec3(0.32, 0.44, 0.16), meadowGrad);
+    vec3 tipCol  = mix(vec3(0.34, 0.64, 0.22), vec3(0.62, 0.78, 0.28), clamp(meadowGrad * 0.75 + vColorVar * 0.35, 0.0, 1.0));
+    vec3 baseCol = mix(rootCol, tipCol, smoothstep(0.0, 1.0, vBladeH));
+
+    // Smooth frost transition near the South Snow Zone or when Global Snow Mode is ON
+    float southFrost = smoothstep(-7.5, -13.5, wp.y) * (1.0 - smoothstep(32.0, 38.0, abs(wp.x)));
+    float frostAmt = clamp(max(southFrost, uSnowMode * 0.85), 0.0, 1.0);
+    baseCol = mix(baseCol, vec3(0.84, 0.92, 0.98), frostAmt * (0.35 + 0.65 * vBladeH));
+
+    // Slightly darken trampled grass for clear visual read of tire tracks
+    baseCol *= mix(1.0, 0.74, vFlatten * (0.4 + 0.6 * vBladeH));
+
+    vec3 N = normalize(vNormal);
+    vec3 L = normalize(uSunDir);
+    vec3 V = normalize(uCamPos - vWorldPos);
+    float ndl = max(dot(N, L), 0.0);
+    float rootAO = mix(0.64, 1.0, smoothstep(0.0, 0.85, vBladeH));
+    // Stylized warm backlit tip translucency
+    float sss = pow(clamp(dot(V, -L), 0.0, 1.0), 2.5) * vBladeH * 0.35 * (1.0 - uDusk * 0.7);
+
+    vec3 finalColor;
+    if (uPbrEnabled > 0.5) {
+      vec3 albedo = pow(max(baseCol, vec3(0.0)), vec3(2.2));
+      vec3 sunCol = mix(vec3(2.65, 2.55, 2.25), vec3(1.15, 0.70, 0.55), uDusk);
+      vec3 skyAmb = mix(vec3(0.55, 0.68, 0.78), vec3(0.14, 0.18, 0.28), uDusk);
+      vec3 lit = albedo * (skyAmb * 0.95 + sunCol * (ndl * 0.68 + 0.22 + sss)) * rootAO;
+
+      float fogDist = length(uCamPos - vWorldPos);
+      float fogF = smoothstep(32.0, 96.0, fogDist);
+      vec3 dayFog = mix(vec3(0.56, 0.74, 0.90), vec3(0.76, 0.85, 0.94), uSnowMode);
+      vec3 fogCol = pow(mix(dayFog, vec3(0.08, 0.11, 0.19), uDusk), vec3(2.2));
+      lit = mix(lit, fogCol, fogF);
+
+      finalColor = pow(acesToneMap(lit), vec3(1.0 / 2.2));
+      finalColor = clamp(finalColor + (bayer4(gl_FragCoord.xy) - 0.5) * 0.02, 0.0, 1.0);
+    } else {
+      float cel = floor((ndl + (bayer4(gl_FragCoord.xy) - 0.5) * 0.12) * 3.0 + 0.5) / 3.0;
+      vec3 amb = mix(vec3(0.46, 0.50, 0.54), vec3(0.16, 0.20, 0.32), uDusk);
+      vec3 sun = mix(vec3(0.72, 0.70, 0.60), vec3(0.44, 0.30, 0.34), uDusk);
+      finalColor = baseCol * (amb + sun * (cel + sss)) * rootAO;
+    }
+
+    outColor = vec4(finalColor, 1.0);
+  }`;
+
+  const sceneProg     = createProgram(sceneVS, sceneFS);
+  const postProg      = createProgram(postVS, postFS);
+  const trackProg     = createProgram(postVS, trackFS);
+  const grassProg     = createProgram(grassVS, grassFS);
+  const pbrTex        = createPBRTextureArrays(gl);
+  const terrainMeshes = buildTerrainMesh(gl);
+  const grassMesh     = buildGrassMesh(gl);
+  const jeepMeshes    = buildJeepMeshes(gl);
+  const postVAO       = gl.createVertexArray();
+
+  // Low-res FBO for Hybrid Pixel Art 3D rendering
+  const fbo = gl.createFramebuffer();
+  const fboTex = gl.createTexture();
+  const fboDepth = gl.createRenderbuffer();
+  let fboW = 1, fboH = 1;
+
+  function resizeFBO(w, h) {
+    if (w === fboW && h === fboH) return;
+    fboW = Math.max(1, w);
+    fboH = Math.max(1, h);
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fboW, fboH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    gl.bindRenderbuffer(gl.RENDERBUFFER, fboDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, fboW, fboH);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fboDepth);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  // Dynamic 512x512 Ping-Pong FBO for Real-Time Tire Deformation Heightmap
+  const TRACK_RES = 512;
+  const trackFBOs = [gl.createFramebuffer(), gl.createFramebuffer()];
+  const trackTexs = [gl.createTexture(), gl.createTexture()];
+  let trackIdx = 0;
+  let trackFadeAccum = 0.0;
+
+  function initTrackBuffers() {
+    for (let i = 0; i < 2; i++) {
+      gl.bindTexture(gl.TEXTURE_2D, trackTexs[i]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TRACK_RES, TRACK_RES, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, trackFBOs[i]);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, trackTexs[i], 0);
+      gl.viewport(0, 0, TRACK_RES, TRACK_RES);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+  }
+  initTrackBuffers();
+
+  function clearTrackBuffers() {
+    for (let i = 0; i < 2; i++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, trackFBOs[i]);
+      gl.viewport(0, 0, TRACK_RES, TRACK_RES);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    trackFadeAccum = 0.0;
+  }
+
+  // Uniform locations
+  const uLoc = {
+    viewProj:      gl.getUniformLocation(sceneProg, 'uViewProj'),
+    model:         gl.getUniformLocation(sceneProg, 'uModel'),
+    normalMat:     gl.getUniformLocation(sceneProg, 'uNormalMat'),
+    camPos:        gl.getUniformLocation(sceneProg, 'uCamPos'),
+    sunDir:        gl.getUniformLocation(sceneProg, 'uSunDir'),
+    bodyTint:      gl.getUniformLocation(sceneProg, 'uBodyTint'),
+    emissiveBoost: gl.getUniformLocation(sceneProg, 'uEmissiveBoost'),
+    dusk:          gl.getUniformLocation(sceneProg, 'uDusk'),
+    pbrEnabled:    gl.getUniformLocation(sceneProg, 'uPbrEnabled'),
+    albedoArray:   gl.getUniformLocation(sceneProg, 'uAlbedoArray'),
+    normalArray:   gl.getUniformLocation(sceneProg, 'uNormalArray'),
+    pbrArray:      gl.getUniformLocation(sceneProg, 'uPbrArray'),
+    trackMap:      gl.getUniformLocation(sceneProg, 'uTrackMap'),
+    isTerrain:     gl.getUniformLocation(sceneProg, 'uIsTerrain'),
+    worldHalf:     gl.getUniformLocation(sceneProg, 'uWorldHalf'),
+    snowMode:      gl.getUniformLocation(sceneProg, 'uSnowMode')
+  };
+
+  const uTrackLoc = {
+    prevTrack: gl.getUniformLocation(trackProg, 'uPrevTrack'),
+    worldHalf: gl.getUniformLocation(trackProg, 'uWorldHalf'),
+    fadeStep:  gl.getUniformLocation(trackProg, 'uFadeStep'),
+    wheelCurr: gl.getUniformLocation(trackProg, 'uWheelCurr[0]'),
+    wheelPrev: gl.getUniformLocation(trackProg, 'uWheelPrev[0]')
+  };
+
+  const uGrassLoc = {
+    viewProj:   gl.getUniformLocation(grassProg, 'uViewProj'),
+    trackMap:   gl.getUniformLocation(grassProg, 'uTrackMap'),
+    worldHalf:  gl.getUniformLocation(grassProg, 'uWorldHalf'),
+    time:       gl.getUniformLocation(grassProg, 'uTime'),
+    snowMode:   gl.getUniformLocation(grassProg, 'uSnowMode'),
+    dusk:       gl.getUniformLocation(grassProg, 'uDusk'),
+    pbrEnabled: gl.getUniformLocation(grassProg, 'uPbrEnabled'),
+    camPos:     gl.getUniformLocation(grassProg, 'uCamPos'),
+    sunDir:     gl.getUniformLocation(grassProg, 'uSunDir'),
+    wheelsPos:  gl.getUniformLocation(grassProg, 'uWheelsPos[0]'),
+    jeepPos:    gl.getUniformLocation(grassProg, 'uJeepPos'),
+    jeepFwd:    gl.getUniformLocation(grassProg, 'uJeepFwd')
+  };
+
+  // =========================================================================
+  // 7. SMOOTH JUICY 4-WHEEL SHOCK BREAKER PHYSICS & TEROMBANG-AMBING BODY
+  // =========================================================================
+  const state = {
+    bodyColorHex: 0x4e6344,
+    stiffness: 34,        // Soft-plush spring rate for smooth bouncy sway
+    damping: 3.4,         // Slightly underdamped for juicy terombang-ambing feel
+    rideHeight: 0.62,     // Rest shock length
+    pixelScale: 2,
+    trackFadeSec: 14,
+    camMode: 'chase',     // 'chase' | 'shock' | 'orbit'
+    pbrEnabled: true,
+    grassEnabled: true,
+    snowMode: false,
+    duskMode: false
+  };
+
+  const WHEEL_SPECS = [
+    { id: 'FL', lx: -0.94, lz:  1.24, front: true,  side: -1 },
+    { id: 'FR', lx:  0.94, lz:  1.24, front: true,  side:  1 },
+    { id: 'RL', lx: -0.94, lz: -1.16, front: false, side: -1 },
+    { id: 'RR', lx:  0.94, lz: -1.16, front: false, side:  1 }
+  ];
+
+  const jeep = {
+    x: 0.0, y: 1.05, z: -2.0,
+    vx: 0, vy: 0, vz: 0,
+    yaw: 0.0, yawRate: 0.0,
+    pitch: 0.0, pitchVel: 0.0,
+    roll: 0.0, rollVel: 0.0,
+    steerAngle: 0.0,
+    wheelSpin: 0.0,
+    smoothThrottle: 0.0,
+    smoothBrake: 0.0,
+    smoothSteer: 0.0,
+    braking: false,
+    drifting: false,
+    speedKmh: 0,
+    wheels: WHEEL_SPECS.map(s => ({
+      ...s,
+      compression: 0.25,
+      prevCompression: 0.25,
+      hubWorld: [s.lx, WHEEL_RADIUS, s.lz],
+      prevHubWorld: [s.lx, WHEEL_RADIUS, s.lz],
+      mountWorld: [s.lx * 0.72, 0.9, s.lz],
+      armPivotWorld: [s.lx * 0.45, 0.5, s.lz],
+      travelDist: 0.0,
+      trackStrength: 0.0,
+      onSnow: false,
+      grounded: true
+    }))
+  };
+
+  // Voxel Tire Dust / Fluffy Snow Spray & Falling Pixel Snowflakes
+  const particles = [];
+  function spawnDust(x, y, z, vx, vy, vz, scale = 0.18, isSnow = false) {
+    if (particles.length > 80) particles.shift();
+    particles.push({ x, y, z, vx, vy, vz, life: 0.55 + Math.random() * 0.35, scale, isSnow });
+  }
+
+  const snowflakes = [];
+  for (let i = 0; i < 64; i++) {
+    snowflakes.push({
+      ox: (Math.random() - 0.5) * 26,
+      oy: Math.random() * 11,
+      oz: (Math.random() - 0.5) * 26,
+      spd: 1.3 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2,
+      size: 0.07 + Math.random() * 0.05
+    });
+  }
+
+  function isSnowAt(x, z) {
+    if (state.snowMode) {
+      const layer = getTerrainInfo(x, z).layer;
+      return layer === 10 || layer === 11 || layer === 16;
+    }
+    return getTerrainInfo(x, z).layer === 16;
+  }
+
+  function getSurfaceSoftness(x, z) {
+    const layer = getTerrainInfo(x, z).layer;
+    if (layer === 12 || layer === 13 || layer === 15) return { soft: 0.0, snow: false };
+    if (layer === 14 || layer === 17) return { soft: state.snowMode ? 0.25 : 0.0, snow: layer === 17 || state.snowMode };
+    if (layer === 16 || state.snowMode) return { soft: 1.0, snow: true };
+    if (layer === 10) return { soft: 0.88, snow: false };
+    if (layer === 11) return { soft: 0.86, snow: false }; // Soft enough to lay stylized grass flat ("tidur") cleanly
+    return { soft: 0.5, snow: false };
+  }
+
+  function buildChassisMatrix() {
+    let m = Mat4.translate(jeep.x, jeep.y, jeep.z);
+    m = Mat4.multiply(m, Mat4.rotateY(jeep.yaw));
+    m = Mat4.multiply(m, Mat4.rotateX(jeep.pitch));
+    m = Mat4.multiply(m, Mat4.rotateZ(jeep.roll));
+    return m;
+  }
+
+  function teleportJeep(spot) {
+    const spots = {
+      pad:    { x: 0.0,   z: -2.0,  yaw: 0.0 },
+      meadow: { x: 16.5,  z:  13.5, yaw: 0.55 },
+      snow:   { x: 0.0,   z: -15.5, yaw: Math.PI },
+      bumps:  { x: 8.5,   z:  0.0,  yaw: Math.PI * 0.5 },
+      moguls: { x: -8.5,  z:  0.0,  yaw: -Math.PI * 0.5 },
+      ramp:   { x: 0.0,   z:  5.5,  yaw: 0.0 },
+      trail:  { x: 35.0,  z:  0.0,  yaw: 0.0 }
+    };
+    const s = spots[spot] || spots.pad;
+    jeep.x = s.x;
+    jeep.z = s.z;
+    jeep.y = getTerrainHeight(s.x, s.z) + state.rideHeight + 0.25;
+    jeep.vx = jeep.vy = jeep.vz = 0;
+    jeep.yaw = s.yaw;
+    jeep.yawRate = 0;
+    jeep.pitch = jeep.pitchVel = 0;
+    jeep.roll = jeep.rollVel = 0;
+    jeep.steerAngle = 0;
+    const cm = buildChassisMatrix();
+    for (const w of jeep.wheels) {
+      w.compression = 0.25;
+      w.prevCompression = 0.25;
+      const wp = Mat4.transformPoint(cm, w.lx, 0.0, w.lz);
+      w.hubWorld = [wp[0], getTerrainHeight(wp[0], wp[2]) + WHEEL_RADIUS, wp[2]];
+      w.prevHubWorld = [...w.hubWorld];
+      w.trackStrength = 0.0;
+    }
+  }
+
+  // Input State (Keyboard + Mobile Touch)
+  const input = { up: false, down: false, left: false, right: false, handbrake: false };
+
+  function stepPhysics(dt, timeSec) {
+    // 1. Smooth eased driver inputs for plush, juicy driving feel
+    const targetThrottle = (input.up ? 1 : 0) - (input.down ? 1 : 0);
+    const targetSteer    = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+
+    jeep.smoothThrottle += (targetThrottle - jeep.smoothThrottle) * Math.min(1, dt * 6.5);
+    jeep.smoothSteer    += (targetSteer    - jeep.smoothSteer)    * Math.min(1, dt * 7.5);
+
+    const fwdX = Math.sin(jeep.yaw);
+    const fwdZ = Math.cos(jeep.yaw);
+    const rightX = Math.cos(jeep.yaw);
+    const rightZ = -Math.sin(jeep.yaw);
+
+    let vFwd = jeep.vx * fwdX + jeep.vz * fwdZ;
+    let vLat = jeep.vx * rightX + jeep.vz * rightZ;
+    const speedAbs = Math.abs(vFwd);
+
+    // Steering angle narrows slightly at high speed for smooth control
+    const maxSteer = 0.56 / (1.0 + speedAbs * 0.045);
+    jeep.steerAngle = jeep.smoothSteer * maxSteer;
+
+    // 2. Independent 4-Wheel Shock Breaker Spring-Damper Forces
+    const cm = buildChassisMatrix();
+    const restLen = state.rideHeight;
+    const maxTravel = restLen * 0.72;
+    const kSpring = state.stiffness;
+    const cDamp   = state.damping;
+
+    let totalFy = -16.8; // Gravity
+    let torquePitch = 0.0;
+    let torqueRoll  = 0.0;
+    let groundedCount = 0;
+
+    for (const w of jeep.wheels) {
+      w.prevCompression = w.compression;
+      // Upper shock tower mount & lower control arm pivot in world space
+      const mountW = Mat4.transformPoint(cm, w.lx * 0.74, 0.36, w.lz);
+      const pivotW = Mat4.transformPoint(cm, w.lx * 0.44, 0.04, w.lz);
+      const wheelRefW = Mat4.transformPoint(cm, w.lx, 0.0, w.lz);
+
+      w.mountWorld = mountW;
+      w.armPivotWorld = pivotW;
+
+      const groundY = getTerrainHeight(wheelRefW[0], wheelRefW[2]);
+      const distToGround = (wheelRefW[1] - WHEEL_RADIUS) - groundY;
+
+      let hubY;
+      if (distToGround < restLen) {
+        w.grounded = true;
+        groundedCount++;
+        const comp = Math.max(0.0, Math.min(maxTravel, restLen - distToGround));
+        const compVel = (comp - w.prevCompression) / Math.max(0.001, dt);
+        w.compression = comp;
+
+        // Hooke's law spring + velocity damper + progressive bump-stop
+        const bumpStop = comp > maxTravel * 0.82 ? (comp - maxTravel * 0.82) * 85.0 : 0.0;
+        const fWheel = Math.max(0.0, comp * kSpring + compVel * cDamp + bumpStop);
+
+        totalFy += fWheel * 0.25;
+        // Front wheels (+lz) pitch nose UP (-pitch in +X rotation), Left wheels (-lx) roll right (+roll)
+        torquePitch -= w.lz * fWheel * 0.16;
+        torqueRoll  += w.lx * fWheel * 0.22;
+
+        hubY = Math.max(groundY + WHEEL_RADIUS, wheelRefW[1] - restLen + comp);
+      } else {
+        w.grounded = false;
+        w.compression += (0.0 - w.compression) * Math.min(1, dt * 10.0);
+        hubY = wheelRefW[1] - restLen;
+      }
+
+      w.hubWorld = [wheelRefW[0], hubY, wheelRefW[2]];
+
+      // Real-time tire indentation strength from terrain softness + actual shock load
+      const surf = getSurfaceSoftness(wheelRefW[0], wheelRefW[2]);
+      w.onSnow = surf.snow;
+      if (w.grounded && surf.soft > 0.01) {
+        const loadFactor = Math.min(1.0, 0.70 + (w.compression / maxTravel) * 0.45);
+        w.trackStrength = surf.soft * loadFactor;
+      } else {
+        w.trackStrength = 0.0;
+      }
+    }
+
+    // 3. Longitudinal & Lateral Driving Forces + Smooth Weight Transfer
+    const gripRatio = groundedCount / 4.0;
+    let longAccel = 0.0;
+    jeep.braking = false;
+
+    if (groundedCount > 0) {
+      const enginePower = 15.5;
+      const brakePower  = 21.0;
+
+      if (input.handbrake) {
+        jeep.braking = true;
+        longAccel = -Math.sign(vFwd) * Math.min(Math.abs(vFwd) / dt, 18.0);
+      } else if (targetThrottle > 0.05 && vFwd < -0.5) {
+        jeep.braking = true;
+        longAccel = brakePower * gripRatio;
+      } else if (targetThrottle < -0.05 && vFwd > 0.5) {
+        jeep.braking = true;
+        longAccel = -brakePower * gripRatio;
+      } else {
+        const maxFwd = 19.5;
+        const maxRev = -8.5;
+        if (jeep.smoothThrottle > 0 && vFwd < maxFwd) {
+          longAccel = jeep.smoothThrottle * enginePower * gripRatio;
+        } else if (jeep.smoothThrottle < 0 && vFwd > maxRev) {
+          longAccel = jeep.smoothThrottle * (enginePower * 0.68) * gripRatio;
+        }
+      }
+
+      // Rolling resistance + subtle snow drag
+      const onSnowNow = isSnowAt(jeep.x, jeep.z);
+      const drag = onSnowNow ? 0.62 : 0.42;
+      vFwd += (longAccel - vFwd * drag) * dt;
+      if (Math.abs(vFwd) < 0.04 && Math.abs(targetThrottle) < 0.05) vFwd = 0;
+
+      // Bicycle turning kinematics blended smoothly with speed
+      const wheelBase = 2.40;
+      const turnFactor = Math.min(1.0, speedAbs / 1.4);
+      const targetYawRate = (vFwd / wheelBase) * Math.tan(jeep.steerAngle) * (0.45 + 0.55 * turnFactor) * gripRatio;
+      jeep.yawRate += (targetYawRate - jeep.yawRate) * Math.min(1, dt * 8.5);
+      jeep.yaw += jeep.yawRate * dt;
+
+      // Lateral tire grip (lower grip on snow & handbrake for juicy slides!)
+      const latGrip = input.handbrake ? 2.1 : (onSnowNow ? 5.2 : 8.2);
+      vLat *= Math.exp(-latGrip * dt * gripRatio);
+      jeep.drifting = (Math.abs(vLat) > 1.8 && speedAbs > 3.5) || (input.handbrake && speedAbs > 3.0);
+
+      // Juicy Weight Transfer: squat on gas, nose-dive on brake, body roll sway on turn!
+      torquePitch -= longAccel * 0.078;
+      const latAccel = vFwd * jeep.yawRate;
+      torqueRoll  += latAccel * 0.105;
+    } else {
+      jeep.yawRate *= Math.exp(-1.5 * dt);
+      jeep.yaw += jeep.yawRate * dt;
+      jeep.drifting = false;
+    }
+
+    // Recombine velocity in updated yaw frame
+    const nFwdX = Math.sin(jeep.yaw), nFwdZ = Math.cos(jeep.yaw);
+    const nRightX = Math.cos(jeep.yaw), nRightZ = -Math.sin(jeep.yaw);
+    jeep.vx = nFwdX * vFwd + nRightX * vLat;
+    jeep.vz = nFwdZ * vFwd + nRightZ * vLat;
+
+    // 4. Integrate Chassis Position, Heave, Pitch & Roll with Soft Terombang-Ambing Damping
+    jeep.vy += totalFy * dt;
+    jeep.vy *= Math.exp(-1.2 * dt);
+
+    jeep.x += jeep.vx * dt;
+    jeep.y += jeep.vy * dt;
+    jeep.z += jeep.vz * dt;
+
+    // World boundary soft bounce-back
+    const limit = WORLD_HALF - 4.0;
+    if (Math.abs(jeep.x) > limit) { jeep.x = Math.sign(jeep.x) * limit; jeep.vx *= -0.4; }
+    if (Math.abs(jeep.z) > limit) { jeep.z = Math.sign(jeep.z) * limit; jeep.vz *= -0.4; }
+
+    // Prevent chassis belly from sinking below ground
+    const centerGround = getTerrainHeight(jeep.x, jeep.z);
+    if (jeep.y < centerGround + 0.34) {
+      jeep.y = centerGround + 0.34;
+      if (jeep.vy < 0) jeep.vy *= -0.25;
+    }
+
+    // Subtle idle engine vibration & soft spring-damper pitch/roll oscillation
+    const idleBob = Math.sin(timeSec * 16.0) * 0.0012;
+    const angStiff = 6.5;
+    const angDamp  = Math.max(2.0, state.damping * 0.92);
+    jeep.pitchVel += (torquePitch - jeep.pitch * angStiff - jeep.pitchVel * angDamp) * dt;
+    jeep.rollVel  += (torqueRoll  - jeep.roll  * angStiff - jeep.rollVel  * angDamp) * dt;
+    jeep.pitch = Math.max(-0.42, Math.min(0.42, jeep.pitch + jeep.pitchVel * dt + idleBob));
+    jeep.roll  = Math.max(-0.45, Math.min(0.45, jeep.roll  + jeep.rollVel  * dt));
+
+    // Wheel spin & speedometer
+    jeep.wheelSpin += (vFwd / WHEEL_RADIUS) * dt;
+    jeep.speedKmh = Math.round(Math.hypot(jeep.vx, jeep.vz) * 3.6);
+
+    // 5. Update Dust/Snow Spray Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.z += p.vz * dt;
+      p.vy -= 2.4 * dt;
+      p.scale += dt * 0.32;
+    }
+
+    const terrainLayer = getTerrainInfo(jeep.x, jeep.z).layer;
+    const onSnowSurf = isSnowAt(jeep.x, jeep.z);
+    const dustySurface = onSnowSurf || terrainLayer === 10 || terrainLayer === 11;
+    if (groundedCount >= 2 && (jeep.drifting || (dustySurface && speedAbs > 4.0) || (Math.abs(longAccel) > 6 && speedAbs > 1.5))) {
+      if (Math.random() < (jeep.drifting ? 0.88 : (onSnowSurf ? 0.52 : 0.35))) {
+        const w = jeep.wheels[Math.random() > 0.5 ? 2 : 3];
+        spawnDust(
+          w.hubWorld[0] + (Math.random() - 0.5) * 0.25,
+          w.hubWorld[1] - WHEEL_RADIUS + 0.10,
+          w.hubWorld[2] + (Math.random() - 0.5) * 0.25,
+          -jeep.vx * 0.18 + (Math.random() - 0.5) * 1.4,
+          0.95 + Math.random() * 1.35,
+          -jeep.vz * 0.18 + (Math.random() - 0.5) * 1.4,
+          jeep.drifting ? 0.28 : 0.18,
+          onSnowSurf
+        );
+      }
+    }
+
+    // Update ambient snowflakes when in Snow Mode or inside South Snow Zone
+    if (state.snowMode || jeep.z < -8.0) {
+      for (const sf of snowflakes) {
+        sf.oy -= sf.spd * dt;
+        sf.ox += Math.sin(timeSec * 1.2 + sf.phase) * 0.45 * dt;
+        if (sf.oy < -0.5) {
+          sf.oy = 10.5;
+          sf.ox = (Math.random() - 0.5) * 26;
+          sf.oz = (Math.random() - 0.5) * 26;
+        }
+      }
+    }
+
+    audio.update(jeep.speedKmh, Math.abs(jeep.smoothThrottle));
+  }
+
+  // =========================================================================
+  // 8. SMOOTH FOLLOW / SHOCK-CAM / ORBIT CAMERA CONTROLLER
+  // =========================================================================
+  const cam = {
+    pos: [0, 4.5, -10],
+    target: [0, 1.2, 0],
+    fov: 0.72,
+    orbitYaw: 0.65,
+    orbitPitch: 0.36,
+    orbitDist: 9.2
+  };
+
+  function updateCamera(dt) {
+    const fwdX = Math.sin(jeep.yaw), fwdZ = Math.cos(jeep.yaw);
+    const rightX = Math.cos(jeep.yaw), rightZ = -Math.sin(jeep.yaw);
+
+    let desPos, desTarget;
+    if (state.camMode === 'shock') {
+      // Close-up side-front view locked right onto Front-Left coil spring & shock piston!
+      const fl = jeep.wheels[0];
+      desTarget = [fl.hubWorld[0], fl.hubWorld[1] + 0.22, fl.hubWorld[2]];
+      desPos = [
+        fl.hubWorld[0] - rightX * 2.15 + fwdX * 1.15,
+        fl.hubWorld[1] + 0.55,
+        fl.hubWorld[2] - rightZ * 2.15 + fwdZ * 1.15
+      ];
+    } else if (state.camMode === 'orbit') {
+      desTarget = [jeep.x, jeep.y + 0.55, jeep.z];
+      desPos = [
+        desTarget[0] + Math.sin(cam.orbitYaw) * Math.cos(cam.orbitPitch) * cam.orbitDist,
+        desTarget[1] + Math.sin(cam.orbitPitch) * cam.orbitDist,
+        desTarget[2] + Math.cos(cam.orbitYaw) * Math.cos(cam.orbitPitch) * cam.orbitDist
+      ];
+    } else {
+      // Smooth elastic Chase Camera with slight look-ahead
+      const dist = 7.4 + Math.min(2.0, jeep.speedKmh * 0.03);
+      desTarget = [jeep.x + fwdX * 1.4, jeep.y + 0.72, jeep.z + fwdZ * 1.4];
+      desPos = [
+        jeep.x - fwdX * dist + rightX * (jeep.steerAngle * 1.2),
+        Math.max(getTerrainHeight(jeep.x - fwdX * dist, jeep.z - fwdZ * dist) + 1.4, jeep.y + 2.85),
+        jeep.z - fwdZ * dist + rightZ * (jeep.steerAngle * 1.2)
+      ];
+    }
+
+    const smooth = state.camMode === 'orbit' ? 14.0 : 6.2;
+    const t = Math.min(1, dt * smooth);
+    for (let i = 0; i < 3; i++) {
+      cam.pos[i]    += (desPos[i]    - cam.pos[i])    * t;
+      cam.target[i] += (desTarget[i] - cam.target[i]) * t;
+    }
+  }
+
+  // Orbit drag & wheel zoom
+  let dragging = false, lastMX = 0, lastMY = 0;
+  canvas.addEventListener('mousedown', e => { dragging = true; lastMX = e.clientX; lastMY = e.clientY; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastMX, dy = e.clientY - lastMY;
+    lastMX = e.clientX; lastMY = e.clientY;
+    if (state.camMode !== 'orbit') setCamMode('orbit');
+    cam.orbitYaw -= dx * 0.008;
+    cam.orbitPitch = Math.max(0.10, Math.min(1.25, cam.orbitPitch + dy * 0.008));
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    cam.orbitDist = Math.max(3.8, Math.min(22.0, cam.orbitDist * (1 + Math.sign(e.deltaY) * 0.09)));
+  }, { passive: false });
+
+  // =========================================================================
+  // 9. OPTIONAL WEB AUDIO PROCEDURAL JEEP ENGINE SOUND
+  // =========================================================================
+  const audio = {
+    ctx: null, osc1: null, osc2: null, gain: null, filter: null, enabled: false,
+    toggle() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AC();
+          this.osc1 = this.ctx.createOscillator();
+          this.osc2 = this.ctx.createOscillator();
+          this.filter = this.ctx.createBiquadFilter();
+          this.gain = this.ctx.createGain();
+          this.osc1.type = 'sawtooth';
+          this.osc2.type = 'triangle';
+          this.filter.type = 'lowpass';
+          this.filter.frequency.value = 220;
+          this.gain.gain.value = 0.0;
+          this.osc1.connect(this.filter);
+          this.osc2.connect(this.filter);
+          this.filter.connect(this.gain);
+          this.gain.connect(this.ctx.destination);
+          this.osc1.start();
+          this.osc2.start();
+        }
+        this.enabled = !this.enabled;
+        if (this.enabled && this.ctx.state === 'suspended') this.ctx.resume();
+        this.gain.gain.setTargetAtTime(this.enabled ? 0.055 : 0.0, this.ctx.currentTime, 0.08);
+      } catch (_) {
+        this.enabled = false;
+      }
+      return this.enabled;
+    },
+    update(kmh, throttle) {
+      if (!this.enabled || !this.ctx) return;
+      const baseHz = 36 + kmh * 1.45 + throttle * 16;
+      const now = this.ctx.currentTime;
+      this.osc1.frequency.setTargetAtTime(baseHz, now, 0.05);
+      this.osc2.frequency.setTargetAtTime(baseHz * 0.5, now, 0.05);
+      this.filter.frequency.setTargetAtTime(190 + kmh * 6 + throttle * 140, now, 0.06);
+    }
+  };
+
+  // =========================================================================
+  // 10. KEYBOARD, TOUCH & UI BINDINGS
+  // =========================================================================
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function setCamMode(mode) {
+    state.camMode = mode;
+    document.querySelectorAll('.seg-btn[data-cam]').forEach(b => {
+      b.classList.toggle('active', b.dataset.cam === mode);
+    });
+  }
+
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp')    { input.up = true; e.preventDefault(); }
+    if (k === 's' || e.key === 'ArrowDown')  { input.down = true; e.preventDefault(); }
+    if (k === 'a' || e.key === 'ArrowLeft')  { input.left = true; e.preventDefault(); }
+    if (k === 'd' || e.key === 'ArrowRight') { input.right = true; e.preventDefault(); }
+    if (e.code === 'Space') { input.handbrake = true; e.preventDefault(); }
+    if (k === 'c') {
+      const order = ['chase', 'shock', 'orbit'];
+      setCamMode(order[(order.indexOf(state.camMode) + 1) % order.length]);
+      showToast('Kamera: ' + state.camMode.toUpperCase());
+    }
+    if (k === 'r') {
+      teleportJeep('pad');
+      showToast('Posisi Jeep di-reset!');
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp')    input.up = false;
+    if (k === 's' || e.key === 'ArrowDown')  input.down = false;
+    if (k === 'a' || e.key === 'ArrowLeft')  input.left = false;
+    if (k === 'd' || e.key === 'ArrowRight') input.right = false;
+    if (e.code === 'Space') input.handbrake = false;
+  });
+
+  // Mobile Touch Buttons
+  document.querySelectorAll('.touch-btn').forEach(btn => {
+    const key = btn.dataset.key;
+    const set = (v) => { input[key] = v; btn.classList.toggle('pressed', v); };
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); set(true); });
+    btn.addEventListener('pointerup',   () => set(false));
+    btn.addEventListener('pointercancel', () => set(false));
+    btn.addEventListener('pointerleave',  () => set(false));
+  });
+
+  // Studio sliders & buttons
+  const slStiff = document.getElementById('slStiff');
+  const slDamp  = document.getElementById('slDamp');
+  const slLift  = document.getElementById('slLift');
+  const slPixel = document.getElementById('slPixel');
+  const slFade  = document.getElementById('slFade');
+
+  const syncUI = () => {
+    const sLabel = state.stiffness < 32 ? 'Sangat Empuk' : (state.stiffness < 46 ? 'Empuk' : 'Keras');
+    const dLabel = state.damping < 3.2 ? 'Bouncy' : (state.damping < 4.8 ? 'Ayun' : 'Stabil');
+    document.getElementById('valStiff').textContent = `${sLabel} (${state.stiffness})`;
+    document.getElementById('valDamp').textContent  = `${dLabel} (${state.damping.toFixed(1)})`;
+    document.getElementById('valLift').textContent  = `${state.rideHeight.toFixed(2)} m`;
+    document.getElementById('valPixel').textContent = state.pixelScale === 1 ? '1x Sharp 3D' : `${state.pixelScale}x Hybrid`;
+    document.getElementById('valFade').textContent  = `${state.trackFadeSec} dtk`;
+  };
+
+  slStiff.addEventListener('input', () => { state.stiffness = parseFloat(slStiff.value); syncUI(); });
+  slDamp.addEventListener('input',  () => { state.damping = parseFloat(slDamp.value); syncUI(); });
+  slLift.addEventListener('input',  () => { state.rideHeight = parseFloat(slLift.value); syncUI(); });
+  slPixel.addEventListener('input', () => { state.pixelScale = parseInt(slPixel.value, 10); syncUI(); });
+  slFade.addEventListener('input',  () => { state.trackFadeSec = parseInt(slFade.value, 10); syncUI(); });
+
+  document.querySelectorAll('.seg-btn[data-cam]').forEach(btn => {
+    btn.addEventListener('click', () => setCamMode(btn.dataset.cam));
+  });
+
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      state.bodyColorHex = parseInt(sw.dataset.col, 16);
+    });
+  });
+
+  document.querySelectorAll('.track-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.track-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      teleportJeep(btn.dataset.spot);
+      showToast('Pindah ke: ' + btn.textContent.trim());
+    });
+  });
+
+  document.getElementById('btnPbr').addEventListener('click', e => {
+    state.pbrEnabled = !state.pbrEnabled;
+    e.currentTarget.classList.toggle('active', state.pbrEnabled);
+  });
+  document.getElementById('btnGrass').addEventListener('click', e => {
+    state.grassEnabled = !state.grassEnabled;
+    e.currentTarget.classList.toggle('active', state.grassEnabled);
+    e.currentTarget.classList.toggle('emerald', state.grassEnabled);
+    showToast(state.grassEnabled ? 'Rumput stylized interaktif aktif!' : 'Rumput disembunyikan');
+  });
+  document.getElementById('btnSnow').addEventListener('click', e => {
+    state.snowMode = !state.snowMode;
+    e.currentTarget.classList.toggle('active', state.snowMode);
+    showToast(state.snowMode ? 'Mode Salju Penuh aktif! Bekas ban terlihat jelas' : 'Kembali ke Bioma Campuran (Salju di Selatan)');
+  });
+  document.getElementById('btnDusk').addEventListener('click', e => {
+    state.duskMode = !state.duskMode;
+    e.currentTarget.classList.toggle('active', state.duskMode);
+    e.currentTarget.classList.toggle('amber', state.duskMode);
+  });
+  document.getElementById('btnAudio').addEventListener('click', e => {
+    const on = audio.toggle();
+    e.currentTarget.classList.toggle('active', on);
+    e.currentTarget.classList.toggle('emerald', on);
+    showToast(on ? 'Suara mesin Jeep aktif!' : 'Suara mesin dimatikan');
+  });
+  document.getElementById('btnReset').addEventListener('click', () => {
+    clearTrackBuffers();
+    teleportJeep('pad');
+    showToast('Posisi Jeep & jejak ban di-reset!');
+  });
+  document.getElementById('btnCollapse').addEventListener('click', () => {
+    const p = document.getElementById('studioPanel');
+    p.classList.toggle('collapsed');
+    document.getElementById('btnCollapse').textContent = p.classList.contains('collapsed') ? '+' : '−';
+  });
+
+  function updateHUD() {
+    document.getElementById('hudSpeed').textContent = jeep.speedKmh;
+    const fwdDot = jeep.vx * Math.sin(jeep.yaw) + jeep.vz * Math.cos(jeep.yaw);
+    const gear = jeep.speedKmh < 1 ? '4H · N' : (fwdDot < -0.3 ? '4L · R' : (jeep.speedKmh > 38 ? '4H · 3' : (jeep.speedKmh > 18 ? '4H · 2' : '4H · 1')));
+    document.getElementById('hudGear').textContent = gear;
+
+    const maxTravel = state.rideHeight * 0.72;
+    for (const w of jeep.wheels) {
+      const pct = Math.round(Math.min(100, Math.max(0, (w.compression / maxTravel) * 100)));
+      document.getElementById('val' + w.id).textContent = pct + '%';
+      document.getElementById('bar' + w.id).style.width = pct + '%';
+    }
+    document.getElementById('hudPitch').textContent = (jeep.pitch * 57.3).toFixed(1) + '°';
+    document.getElementById('hudRoll').textContent  = (jeep.roll  * 57.3).toFixed(1) + '°';
+  }
+
+  // =========================================================================
+  // 11. REAL-TIME TIRE TRACK PASS & MAIN RENDER LOOP
+  // =========================================================================
+  const identityMat  = Mat4.identity();
+  const identityNorm = new Float32Array([1,0,0, 0,1,0, 0,0,1]);
+  const wheelCurrBuf = new Float32Array(16);
+  const wheelPrevBuf = new Float32Array(16);
+  const grassWheelBuf = new Float32Array(16);
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function updateTrackMap(dt) {
+    trackFadeAccum += dt / Math.max(2.0, state.trackFadeSec);
+    const fadeTicks = Math.floor(trackFadeAccum * 255.0);
+    const fadeStep = fadeTicks / 255.0;
+    if (fadeTicks > 0) trackFadeAccum -= fadeStep;
+
+    for (let i = 0; i < 4; i++) {
+      const w = jeep.wheels[i];
+      const dx = w.hubWorld[0] - w.prevHubWorld[0];
+      const dz = w.hubWorld[2] - w.prevHubWorld[2];
+      const stepD = Math.hypot(dx, dz);
+
+      wheelCurrBuf[i * 4 + 0] = w.hubWorld[0];
+      wheelCurrBuf[i * 4 + 1] = w.hubWorld[2];
+      wheelCurrBuf[i * 4 + 2] = w.trackStrength;
+      wheelCurrBuf[i * 4 + 3] = w.onSnow ? 1.0 : 0.0;
+
+      wheelPrevBuf[i * 4 + 0] = w.prevHubWorld[0];
+      wheelPrevBuf[i * 4 + 1] = w.prevHubWorld[2];
+      wheelPrevBuf[i * 4 + 2] = w.travelDist;
+      wheelPrevBuf[i * 4 + 3] = 0.0;
+
+      w.travelDist += stepD;
+      w.prevHubWorld[0] = w.hubWorld[0];
+      w.prevHubWorld[1] = w.hubWorld[1];
+      w.prevHubWorld[2] = w.hubWorld[2];
+    }
+
+    const srcIdx = trackIdx;
+    const dstIdx = 1 - trackIdx;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, trackFBOs[dstIdx]);
+    gl.viewport(0, 0, TRACK_RES, TRACK_RES);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+
+    gl.useProgram(trackProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, trackTexs[srcIdx]);
+    gl.uniform1i(uTrackLoc.prevTrack, 0);
+    gl.uniform1f(uTrackLoc.worldHalf, WORLD_HALF);
+    gl.uniform1f(uTrackLoc.fadeStep, fadeStep);
+    gl.uniform4fv(uTrackLoc.wheelCurr, wheelCurrBuf);
+    gl.uniform4fv(uTrackLoc.wheelPrev, wheelPrevBuf);
+
+    gl.bindVertexArray(postVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    trackIdx = dstIdx;
+  }
+
+  function drawMesh(mesh, modelMat, emissiveBoost = 0.0) {
+    gl.uniformMatrix4fv(uLoc.model, false, modelMat);
+    gl.uniformMatrix3fv(uLoc.normalMat, false, modelMat === identityMat ? identityNorm : Mat4.normalMat3(modelMat));
+    gl.uniform1f(uLoc.emissiveBoost, emissiveBoost);
+    gl.bindVertexArray(mesh.vao);
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+  }
+
+  let lastTime = 0;
+
+  function frame(nowMs) {
+    const dt = Math.min(0.033, Math.max(0.001, (nowMs - lastTime) * 0.001));
+    lastTime = nowMs;
+
+    stepPhysics(dt * 0.5, nowMs * 0.001);
+    stepPhysics(dt * 0.5, nowMs * 0.001);
+    updateTrackMap(dt);
+    updateCamera(dt);
+    updateHUD();
+
+    resizeCanvas();
+    const scaledW = Math.max(1, Math.floor(canvas.width / state.pixelScale));
+    const scaledH = Math.max(1, Math.floor(canvas.height / state.pixelScale));
+    resizeFBO(scaledW, scaledH);
+
+    const proj = Mat4.perspective(cam.fov, canvas.width / canvas.height, 0.2, 160.0);
+    const view = Mat4.lookAt(cam.pos, cam.target, [0, 1, 0]);
+    const viewProj = Mat4.multiply(proj, view);
+
+    // --- PASS 1: Render 3D Scene to Low-Res FBO ---
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, fboW, fboH);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+
+    if (state.duskMode) gl.clearColor(0.07, 0.10, 0.18, 1.0);
+    else if (state.snowMode) gl.clearColor(0.76, 0.85, 0.94, 1.0);
+    else gl.clearColor(0.56, 0.74, 0.90, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    gl.useProgram(sceneProg);
+    gl.uniformMatrix4fv(uLoc.viewProj, false, viewProj);
+    gl.uniform3fv(uLoc.camPos, cam.pos);
+    gl.uniform3fv(uLoc.sunDir, state.duskMode ? [-0.6, 0.32, 0.72] : [0.55, 0.86, 0.42]);
+    gl.uniform3fv(uLoc.bodyTint, [
+      ((state.bodyColorHex >> 16) & 255) / 255,
+      ((state.bodyColorHex >> 8) & 255) / 255,
+      (state.bodyColorHex & 255) / 255
+    ]);
+    gl.uniform1f(uLoc.dusk, state.duskMode ? 1.0 : 0.0);
+    gl.uniform1f(uLoc.pbrEnabled, state.pbrEnabled ? 1.0 : 0.0);
+    gl.uniform1f(uLoc.worldHalf, WORLD_HALF);
+    gl.uniform1f(uLoc.snowMode, state.snowMode ? 1.0 : 0.0);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, pbrTex.albedoTex);
+    gl.uniform1i(uLoc.albedoArray, 0);
+
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, pbrTex.normalTex);
+    gl.uniform1i(uLoc.normalArray, 1);
+
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, pbrTex.pbrTex);
+    gl.uniform1i(uLoc.pbrArray, 2);
+
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, trackTexs[trackIdx]);
+    gl.uniform1i(uLoc.trackMap, 3);
+
+    // 1. Deformable Proving Ground Terrain (PBR + Normal + Live Tire Rut Heightmap)
+    gl.uniform1f(uLoc.isTerrain, 1.0);
+    drawMesh(terrainMeshes.ground, identityMat, 0.0);
+    gl.uniform1f(uLoc.isTerrain, 0.0);
+    drawMesh(terrainMeshes.props, identityMat, 0.0);
+
+    // 1B. Instanced Stylized Short Crushable Grass (bends flat under tires & springs back up!)
+    if (state.grassEnabled && grassMesh.instanceCount > 0) {
+      for (let i = 0; i < 4; i++) {
+        const w = jeep.wheels[i];
+        grassWheelBuf[i * 4 + 0] = w.hubWorld[0];
+        grassWheelBuf[i * 4 + 1] = w.hubWorld[1];
+        grassWheelBuf[i * 4 + 2] = w.hubWorld[2];
+        grassWheelBuf[i * 4 + 3] = w.grounded ? 1.0 : 0.0;
+      }
+      gl.disable(gl.CULL_FACE);
+      gl.useProgram(grassProg);
+      gl.uniformMatrix4fv(uGrassLoc.viewProj, false, viewProj);
+      gl.uniform1f(uGrassLoc.worldHalf, WORLD_HALF);
+      gl.uniform1f(uGrassLoc.time, nowMs * 0.001);
+      gl.uniform1f(uGrassLoc.snowMode, state.snowMode ? 1.0 : 0.0);
+      gl.uniform1f(uGrassLoc.dusk, state.duskMode ? 1.0 : 0.0);
+      gl.uniform1f(uGrassLoc.pbrEnabled, state.pbrEnabled ? 1.0 : 0.0);
+      gl.uniform3fv(uGrassLoc.camPos, cam.pos);
+      gl.uniform3fv(uGrassLoc.sunDir, state.duskMode ? [-0.6, 0.32, 0.72] : [0.55, 0.86, 0.42]);
+      gl.uniform4fv(uGrassLoc.wheelsPos, grassWheelBuf);
+      gl.uniform3f(uGrassLoc.jeepPos, jeep.x, jeep.y, jeep.z);
+      gl.uniform2f(uGrassLoc.jeepFwd, Math.sin(jeep.yaw), Math.cos(jeep.yaw));
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, trackTexs[trackIdx]);
+      gl.uniform1i(uGrassLoc.trackMap, 0);
+
+      gl.bindVertexArray(grassMesh.vao);
+      gl.drawElementsInstanced(gl.TRIANGLES, grassMesh.indexCount, gl.UNSIGNED_SHORT, 0, grassMesh.instanceCount);
+      gl.bindVertexArray(null);
+
+      // Restore main scene shader & culling for Jeep + particles
+      gl.enable(gl.CULL_FACE);
+      gl.useProgram(sceneProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, pbrTex.albedoTex);
+      gl.uniform1i(uLoc.albedoArray, 0);
+    }
+
+    // 2. Articulated Jeep Chassis, Headlights & Dynamic Brake Lights
+    const chassisMat = buildChassisMatrix();
+    drawMesh(jeepMeshes.chassis, chassisMat, 0.0);
+    drawMesh(jeepMeshes.headlight, chassisMat, state.duskMode ? 1.35 : 0.25);
+    drawMesh(jeepMeshes.brakelight, chassisMat, jeep.braking ? 1.65 : (state.duskMode ? 0.55 : 0.12));
+
+    // 3. 4 Independent Wheels + Live Compressing Orange Coil Springs + Telescoping Shock Pistons + Control Arms
+    for (const w of jeep.wheels) {
+      // Wheel Transform: hubWorld -> yaw -> steering (front) -> wheel spin
+      let wMat = Mat4.translate(w.hubWorld[0], w.hubWorld[1], w.hubWorld[2]);
+      wMat = Mat4.multiply(wMat, Mat4.rotateY(jeep.yaw + (w.front ? jeep.steerAngle : 0.0)));
+      wMat = Mat4.multiply(wMat, Mat4.rotateX(jeep.wheelSpin));
+      drawMesh(jeepMeshes.wheel, wMat, 0.0);
+
+      // Anchor shock slightly inboard of wheel tire so it stays clearly visible inside wheel arch
+      const rightX = Math.cos(jeep.yaw), rightZ = -Math.sin(jeep.yaw);
+      const hubAnchor = [
+        w.hubWorld[0] - rightX * (w.side * 0.24),
+        w.hubWorld[1] + 0.06,
+        w.hubWorld[2] - rightZ * (w.side * 0.24)
+      ];
+
+      // Helical Orange Coil Spring spanning directly from hubAnchor to mountWorld
+      const coilMat = Mat4.alignY(
+        hubAnchor[0], hubAnchor[1], hubAnchor[2],
+        w.mountWorld[0], w.mountWorld[1], w.mountWorld[2],
+        1.0
+      );
+      drawMesh(jeepMeshes.coil, coilMat, 0.0);
+
+      // Upper Shock Tube hanging from mountWorld downward (fixed cylinder length 0.34m)
+      const tubeMat = Mat4.alignY(
+        w.mountWorld[0], w.mountWorld[1], w.mountWorld[2],
+        hubAnchor[0], hubAnchor[1], hubAnchor[2],
+        1.0, 0.34
+      );
+      drawMesh(jeepMeshes.shockTube, tubeMat, 0.0);
+
+      // Chrome Piston Rod telescoping upward from hubAnchor into shockTube
+      const pistonMat = Mat4.alignY(
+        hubAnchor[0], hubAnchor[1], hubAnchor[2],
+        w.mountWorld[0], w.mountWorld[1], w.mountWorld[2],
+        1.0
+      );
+      drawMesh(jeepMeshes.piston, pistonMat, 0.0);
+
+      // Lower Suspension Control Arm hinged from underbody pivot to wheel hub
+      const armMat = Mat4.alignY(
+        w.armPivotWorld[0], w.armPivotWorld[1], w.armPivotWorld[2],
+        hubAnchor[0], hubAnchor[1] - 0.04, hubAnchor[2],
+        1.0
+      );
+      drawMesh(jeepMeshes.arm, armMat, 0.0);
+    }
+
+    // 4. Voxel Dust / Snow Spray Particles & Falling Pixel Snowflakes
+    for (const p of particles) {
+      const s = p.scale * Math.min(1, p.life / 0.25);
+      if (s <= 0.02) continue;
+      const pMat = Mat4.multiply(Mat4.translate(p.x, p.y, p.z), Mat4.scale(s, s, s));
+      drawMesh(p.isSnow ? jeepMeshes.snowDust : jeepMeshes.dust, pMat, 0.0);
+    }
+
+    if (state.snowMode || jeep.z < -8.0) {
+      for (const sf of snowflakes) {
+        const sx = jeep.x + sf.ox;
+        const sy = Math.max(getTerrainHeight(sx, jeep.z + sf.oz) + 0.1, jeep.y + sf.oy - 1.5);
+        const sz = jeep.z + sf.oz;
+        const sMat = Mat4.multiply(Mat4.translate(sx, sy, sz), Mat4.scale(sf.size, sf.size, sf.size));
+        drawMesh(jeepMeshes.snowDust, sMat, 0.25);
+      }
+    }
+
+    gl.bindVertexArray(null);
+
+    // --- PASS 2: Blit Pixelated FBO to Screen with GL_NEAREST ---
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+
+    gl.useProgram(postProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.uniform1i(gl.getUniformLocation(postProg, 'uSceneTex'), 0);
+    gl.bindVertexArray(postVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+
+    requestAnimationFrame(frame);
+  }
+
+  window.onload = () => {
+    syncUI();
+    teleportJeep('pad');
+    lastTime = performance.now();
+    requestAnimationFrame(frame);
+  };
+})();
+</script>
+</body>
+</html>

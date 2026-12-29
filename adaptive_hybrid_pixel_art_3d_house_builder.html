@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Adaptive Hybrid Pixel Art 3D House Builder</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: rgba(15, 23, 42, 0.88);
+    --panel-border: rgba(148, 163, 184, 0.22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.16);
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 13px;
+  }
+  #glCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    touch-action: none; cursor: grab;
+  }
+  #glCanvas:active { cursor: grabbing; }
+
+  /* Floating Studio Panel (Left) */
+  .studio-panel {
+    position: fixed; top: 14px; left: 14px; width: 296px; max-height: calc(100vh - 90px);
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: column; z-index: 20;
+    transition: transform 0.25s ease, width 0.25s ease;
+  }
+  .studio-panel.collapsed { width: 210px; }
+  .studio-panel.collapsed .panel-body { display: none; }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-bottom: 1px solid var(--panel-border);
+  }
+  .panel-title { font-weight: 700; font-size: 13.5px; letter-spacing: 0.2px; display: flex; align-items: center; gap: 8px; }
+  .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .btn-icon {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--panel-border); color: var(--text);
+    border-radius: 8px; width: 28px; height: 28px; cursor: pointer; display: grid; place-items: center;
+    font-size: 14px; transition: background 0.15s;
+  }
+  .btn-icon:hover { background: rgba(255,255,255,0.14); }
+  .panel-body {
+    padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  .panel-body::-webkit-scrollbar { width: 5px; }
+  .panel-body::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 4px; }
+
+  .section-label {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+    font-weight: 700; margin-bottom: 6px;
+  }
+  .control-group { display: flex; flex-direction: column; gap: 8px; }
+  .slider-row { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; }
+  .slider-val { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    background: rgba(148, 163, 184, 0.25); border-radius: 99px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--accent); border: 2px solid #0f172a;
+    box-shadow: 0 0 0 2px rgba(56,189,248,0.25); cursor: pointer;
+  }
+
+  .seg-control {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: rgba(0,0,0,0.25); padding: 4px; border-radius: 10px; border: 1px solid var(--panel-border);
+  }
+  .seg-btn {
+    padding: 7px 6px; border: none; border-radius: 7px; background: transparent;
+    color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .seg-btn.active { background: var(--accent); color: #0f172a; box-shadow: 0 2px 8px rgba(56,189,248,0.35); }
+
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .toggle-btn {
+    padding: 8px 8px; border-radius: 8px; border: 1px solid var(--panel-border);
+    background: rgba(255,255,255,0.04); color: var(--text); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .toggle-btn:hover { background: rgba(255,255,255,0.09); }
+  .toggle-btn.active {
+    background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+  }
+  .toggle-btn.active.amber {
+    background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: var(--amber);
+  }
+  .toggle-btn.active.emerald {
+    background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: #6ee7b7;
+  }
+
+  .btn-primary {
+    width: 100%; padding: 10px 12px; border-radius: 9px; border: none;
+    background: linear-gradient(135deg, #0284c7, #38bdf8); color: #082f49;
+    font-weight: 700; font-size: 12.5px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3); transition: transform 0.12s, filter 0.15s;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* Top-Right Live Architectural Readout */
+  .readout-card {
+    position: fixed; top: 14px; right: 14px; width: 270px;
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: var(--radius);
+    padding: 12px 14px; z-index: 20; box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+  }
+  .readout-type { font-size: 14px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .readout-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .readout-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .tag {
+    font-size: 10.5px; padding: 3px 7px; border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #bae6fd; font-weight: 600;
+  }
+  .tag.emerald { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+  .tag.amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); color: #fde68a; }
+  .readout-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    padding-top: 8px; border-top: 1px solid var(--panel-border); font-size: 11px; color: var(--muted);
+  }
+  .stat-val { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Bottom Quick Presets Bar */
+  .presets-bar {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: 99px;
+    padding: 6px 8px; display: flex; gap: 6px; z-index: 20;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45); max-width: calc(100vw - 24px); overflow-x: auto;
+  }
+  .presets-bar::-webkit-scrollbar { display: none; }
+  .preset-btn {
+    white-space: nowrap; padding: 7px 12px; border-radius: 99px; border: 1px solid transparent;
+    background: rgba(255,255,255,0.05); color: var(--text); font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .preset-btn:hover { background: rgba(255,255,255,0.12); }
+  .preset-btn.active { background: var(--accent); color: #082f49; }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: #0f172a; border: 1px solid var(--emerald); color: #ecfdf5;
+    padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hint-bar {
+    position: fixed; bottom: 64px; right: 14px; font-size: 11px; color: rgba(241,245,249,0.55);
+    pointer-events: none; text-align: right;
+  }
+
+  @media (max-width: 720px) {
+    .readout-card { display: none; }
+    .studio-panel { width: 256px; top: 10px; left: 10px; }
+    .hint-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="glCanvas"></canvas>
+
+<!-- Left Floating Studio Panel -->
+<aside class="studio-panel" id="studioPanel">
+  <div class="panel-header">
+    <div class="panel-title"><span class="badge-dot"></span> Adaptive 3D Studio</div>
+    <button class="btn-icon" id="btnCollapse" title="Lipat / Buka Panel">−</button>
+  </div>
+  <div class="panel-body">
+    <div class="control-group">
+      <div class="section-label">Dimensi Kavling &amp; Bangunan</div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Lebar Kavling (lotW)</span><span class="slider-val" id="valLotW">6.00 m</span></div>
+        <input type="range" id="slLotW" min="4.0" max="12.0" step="0.25" value="6.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Panjang Kavling (lotD)</span><span class="slider-val" id="valLotD">10.00 m</span></div>
+        <input type="range" id="slLotD" min="7.0" max="16.0" step="0.25" value="10.0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Tinggi Bangunan (height)</span><span class="slider-val" id="valHeight">3.60 m</span></div>
+        <input type="range" id="slHeight" min="3.2" max="8.0" step="0.25" value="3.6">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">Bias Layout Fasad</div>
+      <div class="seg-control">
+        <button class="seg-btn active" id="btnVarC">Varian C (Teras Kiri)</button>
+        <button class="seg-btn" id="btnVarC2">Varian C2 (Teras Tengah)</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">Hybrid Pixel Art 3D</div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Resolusi Pixelation</span><span class="slider-val" id="valPixel">2x Hybrid</span></div>
+        <input type="range" id="slPixel" min="1" max="4" step="1" value="2">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">Kondisi &amp; Pelapukan</div>
+      <button class="toggle-btn active emerald" id="btnAbandoned" style="width:100%;">🌿 Mode Terbengkalai</button>
+      <div class="slider-row">
+        <div class="slider-head"><span>Tumbuhan Merambat / Pelapukan</span><span class="slider-val" id="valOvergrowth">80%</span></div>
+        <input type="range" id="slOvergrowth" min="0" max="100" step="5" value="80">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">Tampilan &amp; Inspeksi</div>
+      <div class="toggle-grid">
+        <button class="toggle-btn" id="btnCutaway">🏠 Buka Atap</button>
+        <button class="toggle-btn" id="btnColliders">📦 Colliders</button>
+        <button class="toggle-btn active" id="btnGrid">▦ Grid</button>
+        <button class="toggle-btn" id="btnDusk">🌙 Mode Senja</button>
+        <button class="toggle-btn active" id="btnPbr">✨ PBR Realistis</button>
+        <button class="toggle-btn" id="btnAutoRotate">🔄 Auto-Rotate</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btnExport">⬇ Export Builder JS</button>
+  </div>
+</aside>
+
+<!-- Top-Right Architectural Readout -->
+<section class="readout-card" id="readoutCard">
+  <div class="readout-type" id="rdType">Tipe 30/60 Subsidi (Varian C)</div>
+  <div class="readout-sub" id="rdArea">Kavling 60.0 m² · Bangunan ~30.0 m² · 1 Lantai</div>
+  <div class="readout-tags" id="rdTags"></div>
+  <div class="readout-stats">
+    <div>Segitiga: <span class="stat-val" id="rdTris">0</span></div>
+    <div>Colliders: <span class="stat-val" id="rdCols">0</span></div>
+    <div>Bukaan: <span class="stat-val" id="rdOpenings">0</span></div>
+  </div>
+</section>
+
+<!-- Bottom Quick Presets Bar -->
+<nav class="presets-bar" id="presetsBar">
+  <button class="preset-btn" data-preset="mini">Tipe 21 Mini</button>
+  <button class="preset-btn active" data-preset="t30c">Tipe 30/60 (C)</button>
+  <button class="preset-btn" data-preset="t30c2">Tipe 30/60 (C2)</button>
+  <button class="preset-btn" data-preset="t45">Tipe 45 Carport</button>
+  <button class="preset-btn" data-preset="t70">Tipe 70 Hook</button>
+  <button class="preset-btn" data-preset="lt2">Renovasi 2 Lt</button>
+</nav>
+
+<div class="hint-bar">Drag: Putar · Shift+Drag / Klik Kanan: Geser · Scroll: Zoom</div>
+<div class="toast" id="toast">Berhasil disalin!</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. MINIMAL 3D MATRIX MATH (Column-Major Mat4 for WebGL2)
+  // =========================================================================
+  const Mat4 = {
+    perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad * 0.5);
+      const nf = 1.0 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    },
+    lookAt(eye, center, up) {
+      let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
+
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
+
+      const yx = zy * xz - zz * xy;
+      const yy = zz * xx - zx * xz;
+      const yz = zx * xy - zy * xx;
+
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+        -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+        -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+        1
+      ]);
+    },
+    multiply(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c * 4 + r] =
+            a[0 * 4 + r] * b[c * 4 + 0] +
+            a[1 * 4 + r] * b[c * 4 + 1] +
+            a[2 * 4 + r] * b[c * 4 + 2] +
+            a[3 * 4 + r] * b[c * 4 + 3];
+        }
+      }
+      return out;
+    }
+  };
+
+  // =========================================================================
+  // 2. PROCEDURAL PIXEL ART 3D PBR TEXTURE ARRAYS (Albedo + Normal + ORM)
+  //    20 Seamless Layers x 32x32 with Height-Derived Tangent Normal Maps
+  // =========================================================================
+  function createPixelArtPBRTextures(gl) {
+    const SIZE = 32;
+    const LAYERS = 20;
+    const canvas = document.createElement('canvas');
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+    const ctx = canvas.getContext('2d');
+
+    const albedoData = new Uint8Array(SIZE * SIZE * 4 * LAYERS);
+    const normalData = new Uint8Array(SIZE * SIZE * 4 * LAYERS);
+    const pbrData    = new Uint8Array(SIZE * SIZE * 4 * LAYERS); // R: Roughness, G: Metallic, B: AO, A: Height
+
+    const hMap  = new Float32Array(SIZE * SIZE);
+    const rMap  = new Float32Array(SIZE * SIZE);
+    const mMap  = new Float32Array(SIZE * SIZE);
+    const aoMap = new Float32Array(SIZE * SIZE);
+
+    // Deterministic pseudo-random for crisp pixel art micro-detail
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+    const fillBase = (hex, h = 0.5, rough = 0.85, metal = 0.0, ao = 1.0) => {
+      ctx.fillStyle = hex;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      hMap.fill(h);
+      rMap.fill(rough);
+      mMap.fill(metal);
+      aoMap.fill(ao);
+    };
+
+    // Seamless wrapped pixel painter updating Albedo + Height + Roughness + Metallic + AO
+    const px = (x, y, w, h, color, hVal = null, roughVal = null, metalVal = null, aoVal = null) => {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const iw = Math.floor(w), ih = Math.floor(h);
+      ctx.fillStyle = color;
+      for (let dy = 0; dy < ih; dy++) {
+        const wy = ((iy + dy) % SIZE + SIZE) % SIZE;
+        for (let dx = 0; dx < iw; dx++) {
+          const wx = ((ix + dx) % SIZE + SIZE) % SIZE;
+          ctx.fillRect(wx, wy, 1, 1);
+          const idx = wy * SIZE + wx;
+          if (hVal !== null) hMap[idx] = clamp01(hVal);
+          if (roughVal !== null) rMap[idx] = clamp01(roughVal);
+          if (metalVal !== null) mMap[idx] = clamp01(metalVal);
+          if (aoVal !== null) aoMap[idx] = clamp01(aoVal);
+        }
+      }
+    };
+
+    // Normal strength per layer so relief feels physically accurate
+    const layerNormalStrength = [
+      1.6, 4.2, 4.5, 3.0, 0.4, 2.8, 3.2, 3.8, 3.6, 4.0,
+      2.0, 3.5, 2.4, 3.6, 3.8, 4.8, 2.6, 3.6, 4.2, 3.8
+    ];
+
+    for (let layer = 0; layer < LAYERS; layer++) {
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      if (layer === 0) {
+        // 0: Clean off-white plaster stucco (seamless micro-grain)
+        fillBase('#f2efe9', 0.52, 0.88, 0.0, 0.98);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.16) px(x, y, 1, 1, '#e6e1d8', 0.44, 0.92, 0.0, 0.94);
+            else if (r > 0.86) px(x, y, 1, 1, '#faf8f5', 0.58, 0.84, 0.0, 1.0);
+          }
+        }
+      } else if (layer === 1) {
+        // 1: Terracotta exposed brick with deeply recessed mortar
+        fillBase('#b55239', 0.72, 0.84, 0.0, 1.0);
+        for (let row = 0; row < 8; row++) {
+          const y = row * 4;
+          px(0, y + 3, SIZE, 1, '#7a3322', 0.18, 0.96, 0.0, 0.58);
+          const offset = (row % 2) * 4;
+          for (let col = 0; col < 4; col++) {
+            const x = (col * 8 + offset) % SIZE;
+            px(x, y, 1, 3, '#7a3322', 0.22, 0.96, 0.0, 0.62);
+            const shade = rand() > 0.5 ? '#c76045' : '#a1432d';
+            px(x + 1, y, 6, 3, shade, 0.68 + rand() * 0.18, 0.80 + rand() * 0.12, 0.0, 0.96);
+          }
+        }
+      } else if (layer === 2) {
+        // 2: Dark charcoal ribbed roof tiles (semi-matte baked clay)
+        fillBase('#2e3440', 0.55, 0.56, 0.04, 0.92);
+        for (let y = 0; y < SIZE; y += 8) {
+          px(0, y, SIZE, 1, '#1c2028', 0.15, 0.78, 0.0, 0.55);
+          px(0, y + 1, SIZE, 1, '#434c5e', 0.82, 0.48, 0.05, 1.0);
+        }
+        for (let x = 0; x < SIZE; x += 4) {
+          px(x, 0, 1, SIZE, '#222730', 0.28, 0.70, 0.0, 0.72);
+          px(x + 1, 0, 1, SIZE, '#3b4252', 0.78, 0.46, 0.05, 1.0);
+        }
+      } else if (layer === 3) {
+        // 3: Warm varnished teak wooden door with metallic brass handle
+        fillBase('#7c4d2b', 0.60, 0.46, 0.0, 0.95);
+        px(0, 0, SIZE, 2, '#54321a', 0.75, 0.54, 0.0, 0.80);
+        px(0, SIZE - 2, SIZE, 2, '#54321a', 0.75, 0.54, 0.0, 0.80);
+        px(0, 0, 2, SIZE, '#54321a', 0.75, 0.54, 0.0, 0.80);
+        px(SIZE - 2, 0, 2, SIZE, '#54321a', 0.75, 0.54, 0.0, 0.80);
+        for (let x = 3; x < SIZE - 3; x += 2) {
+          px(x, 2, 1, SIZE - 4, rand() > 0.5 ? '#8c5a35' : '#6b4123', 0.56 + rand() * 0.1, 0.44 + rand() * 0.1, 0.0, 0.96);
+        }
+        px(5, 5, 22, 10, '#663c1f', 0.30, 0.58, 0.0, 0.68);
+        px(6, 6, 20, 8, '#85532f', 0.50, 0.42, 0.0, 0.95);
+        px(5, 18, 22, 9, '#663c1f', 0.30, 0.58, 0.0, 0.68);
+        px(6, 19, 20, 7, '#85532f', 0.50, 0.42, 0.0, 0.95);
+        px(25, 15, 3, 2, '#facc15', 0.95, 0.20, 0.92, 1.0);
+      } else if (layer === 4) {
+        // 4: Smooth reflective architectural glass (very low roughness for crisp sky/sun reflections)
+        fillBase('#5ba4cf', 0.50, 0.08, 0.06, 1.0);
+        for (let i = 0; i < SIZE; i++) {
+          px(i, (i + 4) % SIZE, 3, 1, '#8fd3f4', 0.50, 0.06, 0.08, 1.0);
+          px(i, (i + 15) % SIZE, 2, 1, '#bae6fd', 0.50, 0.05, 0.08, 1.0);
+        }
+      } else if (layer === 5) {
+        // 5: Satin light grey terrace ceramic tiles with matte grout
+        fillBase('#d8dce3', 0.68, 0.34, 0.0, 0.98);
+        for (let y = 0; y < SIZE; y += 8) px(0, y, SIZE, 1, '#a9b1bd', 0.25, 0.88, 0.0, 0.65);
+        for (let x = 0; x < SIZE; x += 8) px(x, 0, 1, SIZE, '#a9b1bd', 0.25, 0.88, 0.0, 0.65);
+        for (let i = 0; i < 24; i++) {
+          px(rand() * SIZE, rand() * SIZE, 1, 1, '#e8ecf2', 0.72, 0.28, 0.0, 1.0);
+        }
+      } else if (layer === 6) {
+        // 6: Pixel grass turf with organic blade height variation
+        fillBase('#4d8b31', 0.48, 0.76, 0.0, 0.88);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.24) px(x, y, 1, 1, '#3e7326', 0.28, 0.84, 0.0, 0.72);
+            else if (r > 0.76) px(x, y, 1, 1, '#63a842', 0.76, 0.66, 0.0, 1.0);
+            else if (r > 0.73 && r <= 0.76) px(x, y, 1, 1, '#84cc16', 0.85, 0.62, 0.0, 1.0);
+          }
+        }
+      } else if (layer === 7) {
+        // 7: Carport concrete paving blocks
+        fillBase('#949ba6', 0.68, 0.86, 0.0, 0.96);
+        for (let row = 0; row < 4; row++) {
+          const y = row * 8;
+          px(0, y, SIZE, 1, '#646b75', 0.20, 0.96, 0.0, 0.58);
+          const off = (row % 2) * 4;
+          for (let col = 0; col < 4; col++) {
+            const x = (col * 8 + off) % SIZE;
+            px(x, y, 1, 8, '#646b75', 0.22, 0.96, 0.0, 0.60);
+            px(x + 1, y + 1, 6, 6, rand() > 0.5 ? '#a2a9b5' : '#89909c', 0.65 + rand() * 0.15, 0.82 + rand() * 0.10, 0.0, 0.96);
+          }
+        }
+      } else if (layer === 8) {
+        // 8: Painted dark charcoal structural steel / metal slats (metallic PBR)
+        fillBase('#272c35', 0.45, 0.36, 0.82, 0.90);
+        for (let x = 0; x < SIZE; x += 4) {
+          px(x, 0, 2, SIZE, '#3b4252', 0.78, 0.30, 0.86, 1.0);
+          px(x + 2, 0, 1, SIZE, '#181b21', 0.18, 0.52, 0.72, 0.58);
+        }
+        px(0, 2, SIZE, 2, '#1f242d', 0.62, 0.40, 0.80, 0.82);
+        px(0, SIZE - 4, SIZE, 2, '#1f242d', 0.62, 0.40, 0.80, 0.82);
+      } else if (layer === 9) {
+        // 9: Semi-gloss corrugated polycarbonate canopy
+        fillBase('#7c9eb2', 0.50, 0.24, 0.08, 0.94);
+        for (let x = 0; x < SIZE; x += 4) {
+          px(x, 0, 2, SIZE, '#9ab9cc', 0.85, 0.18, 0.10, 1.0);
+          px(x + 2, 0, 1, SIZE, '#5f7e91', 0.18, 0.32, 0.06, 0.74);
+        }
+      } else if (layer === 10) {
+        // 10: Warm interior ceramic tiles
+        fillBase('#f0e7d8', 0.65, 0.32, 0.0, 0.98);
+        for (let y = 0; y < SIZE; y += 16) px(0, y, SIZE, 1, '#d6cab8', 0.28, 0.86, 0.0, 0.72);
+        for (let x = 0; x < SIZE; x += 16) px(x, 0, 1, SIZE, '#d6cab8', 0.28, 0.86, 0.0, 0.72);
+        for (let i = 0; i < 20; i++) px(rand() * SIZE, rand() * SIZE, 1, 1, '#f7f1e6', 0.70, 0.28, 0.0, 1.0);
+      } else if (layer === 11) {
+        // 11: Concrete foundation / rough stone trim
+        fillBase('#6b7280', 0.62, 0.88, 0.0, 0.95);
+        for (let y = 0; y < SIZE; y += 8) {
+          px(0, y, SIZE, 1, '#4b5563', 0.22, 0.95, 0.0, 0.60);
+          for (let x = 0; x < SIZE; x += 8) {
+            px(x + (y % 16 === 0 ? 0 : 4), y, 1, 8, '#4b5563', 0.25, 0.95, 0.0, 0.64);
+          }
+        }
+        for (let i = 0; i < 42; i++) {
+          const hi = rand() > 0.5;
+          px(rand() * SIZE, rand() * SIZE, 1, 1, hi ? '#828a99' : '#525866', hi ? 0.76 : 0.42, 0.86, 0.0, hi ? 1.0 : 0.85);
+        }
+      } else if (layer === 12) {
+        // 12: Seamless weathered plaster concrete (NO repetitive brown squares or bottom stripe!
+        //     Macro weathering, rising dampness & moss are driven procedurally in world-space)
+        fillBase('#cbc6bc', 0.54, 0.88, 0.0, 0.95);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.22) px(x, y, 1, 1, '#beb8ad', 0.44, 0.92, 0.0, 0.90);
+            else if (r < 0.34) px(x, y, 1, 1, '#b3ada1', 0.36, 0.94, 0.0, 0.84);
+            else if (r > 0.82) px(x, y, 1, 1, '#d8d3c9', 0.64, 0.84, 0.0, 1.0);
+          }
+        }
+        // Very subtle micro-pitting for realistic concrete bumpiness
+        for (let i = 0; i < 18; i++) {
+          px(rand() * SIZE, rand() * SIZE, 1, 1, '#9c968a', 0.22, 0.96, 0.0, 0.72);
+        }
+      } else if (layer === 13) {
+        // 13: Mossy cracked concrete / stone paving
+        fillBase('#8d938c', 0.60, 0.84, 0.0, 0.94);
+        for (let y = 0; y < SIZE; y += 8) px(0, y, SIZE, 1, '#585e57', 0.20, 0.95, 0.0, 0.60);
+        for (let x = 0; x < SIZE; x += 8) px(x, 0, 1, SIZE, '#585e57', 0.20, 0.95, 0.0, 0.60);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.16) px(x, y, 1, 1, '#4a6b38', 0.72, 0.90, 0.0, 0.86);
+            else if (r < 0.24) px(x, y, 1, 1, '#667d47', 0.68, 0.88, 0.0, 0.90);
+            else if (r > 0.90) px(x, y, 1, 1, '#a6aba4', 0.70, 0.78, 0.0, 1.0);
+          }
+        }
+      } else if (layer === 14) {
+        // 14: Oxidized rusted metal (high-metallic dark iron + matte dielectric rust patches)
+        fillBase('#3a3330', 0.50, 0.44, 0.76, 0.90);
+        for (let x = 0; x < SIZE; x += 4) {
+          px(x, 0, 2, SIZE, '#4d3b32', 0.74, 0.42, 0.72, 0.98);
+          px(x + 2, 0, 1, SIZE, '#261e1b', 0.20, 0.56, 0.65, 0.62);
+        }
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.22) px(x, y, 1, 1, '#8c3f19', 0.62, 0.90, 0.06, 0.86);
+            else if (r < 0.34) px(x, y, 1, 1, '#b45309', 0.68, 0.88, 0.04, 0.90);
+            else if (r < 0.42) px(x, y, 1, 1, '#5c2812', 0.34, 0.92, 0.12, 0.76);
+          }
+        }
+      } else if (layer === 15) {
+        // 15: Aged mossy roof tiles (crisp ribbed tiles + matte organic moss)
+        fillBase('#2a2e33', 0.55, 0.64, 0.03, 0.90);
+        for (let y = 0; y < SIZE; y += 8) {
+          px(0, y, SIZE, 1, '#191c20', 0.14, 0.84, 0.0, 0.52);
+          px(0, y + 1, SIZE, 1, '#3e444c', 0.84, 0.54, 0.04, 1.0);
+        }
+        for (let x = 0; x < SIZE; x += 4) {
+          px(x, 0, 1, SIZE, '#1f2328', 0.26, 0.78, 0.0, 0.68);
+        }
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.18) px(x, y, 1, 1, '#4c6b32', 0.78, 0.92, 0.0, 0.88);
+            else if (r < 0.28) px(x, y, 1, 1, '#3b5227', 0.70, 0.94, 0.0, 0.80);
+            else if (r < 0.33) px(x, y, 1, 1, '#687f3c', 0.84, 0.88, 0.0, 0.94);
+          }
+        }
+      } else if (layer === 16) {
+        // 16: Dusty cracked glass (reflective base with rough dust & sharp bevel cracks)
+        fillBase('#526d7a', 0.50, 0.24, 0.05, 0.96);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.20) px(x, y, 1, 1, '#6c828c', 0.52, 0.58, 0.0, 0.94);
+            else if (r > 0.90) px(x, y, 1, 1, '#3d515c', 0.48, 0.18, 0.06, 0.92);
+          }
+        }
+        for (let i = 0; i < 18; i++) {
+          px(4 + i, 6 + Math.floor(i * 0.8), 1, 1, '#1e293b', 0.12, 0.85, 0.0, 0.55);
+          px(5 + i, 6 + Math.floor(i * 0.8), 1, 1, '#cbd5e1', 0.75, 0.12, 0.10, 1.0);
+        }
+        for (let i = 0; i < 12; i++) {
+          px(14 + i, 14 - Math.floor(i * 0.5), 1, 1, '#1e293b', 0.14, 0.85, 0.0, 0.58);
+        }
+      } else if (layer === 17) {
+        // 17: Weathered dry wooden planks with metallic rusted nails
+        fillBase('#6e5c4b', 0.58, 0.86, 0.0, 0.95);
+        for (let y = 0; y < SIZE; y += 8) {
+          px(0, y, SIZE, 1, '#3f342a', 0.16, 0.95, 0.0, 0.55);
+          px(0, y + 1, SIZE, 1, '#826e5b', 0.72, 0.82, 0.0, 1.0);
+        }
+        for (let x = 0; x < SIZE; x++) {
+          for (let y = 0; y < SIZE; y++) {
+            const r = rand();
+            if (r < 0.16) px(x, y, 1, 1, '#57483a', 0.46, 0.90, 0.0, 0.86);
+            else if (r > 0.88) px(x, y, 1, 1, '#8c7a68', 0.68, 0.80, 0.0, 0.98);
+          }
+        }
+        px(3, 3, 2, 2, '#3b332f', 0.90, 0.45, 0.68, 0.85);
+        px(27, 11, 2, 2, '#3b332f', 0.90, 0.45, 0.68, 0.85);
+        px(4, 19, 2, 2, '#3b332f', 0.90, 0.45, 0.68, 0.85);
+        px(26, 27, 2, 2, '#3b332f', 0.90, 0.45, 0.68, 0.85);
+      } else if (layer === 18) {
+        // 18: Lush climbing vines & waxy creeping leaves
+        fillBase('#244d2a', 0.42, 0.62, 0.0, 0.78);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.28) px(x, y, 2, 2, '#2f6b35', 0.66, 0.56, 0.0, 0.92);
+            else if (r < 0.48) px(x, y, 2, 1, '#438f42', 0.84, 0.48, 0.0, 1.0);
+            else if (r < 0.60) px(x, y, 1, 1, '#1a381f', 0.20, 0.76, 0.0, 0.58);
+            else if (r > 0.975) px(x, y, 1, 1, '#e9e2a8', 0.90, 0.55, 0.0, 1.0);
+            else if (r > 0.962 && r <= 0.975) px(x, y, 1, 1, '#f3f4f6', 0.90, 0.55, 0.0, 1.0);
+          }
+        }
+      } else if (layer === 19) {
+        // 19: Dense moss mat & woody vine stems
+        fillBase('#35592b', 0.52, 0.84, 0.0, 0.85);
+        for (let y = 0; y < SIZE; y++) {
+          for (let x = 0; x < SIZE; x++) {
+            const r = rand();
+            if (r < 0.24) px(x, y, 1, 1, '#4d7835', 0.76, 0.78, 0.0, 0.96);
+            else if (r < 0.42) px(x, y, 1, 1, '#264220', 0.26, 0.90, 0.0, 0.66);
+            else if (r < 0.50) px(x, y, 2, 1, '#5c4632', 0.62, 0.92, 0.0, 0.84);
+            else if (r > 0.92) px(x, y, 1, 1, '#6f9640', 0.86, 0.72, 0.0, 1.0);
+          }
+        }
+      }
+
+      const layerOffset = layer * SIZE * SIZE * 4;
+      const img = ctx.getImageData(0, 0, SIZE, SIZE).data;
+      albedoData.set(img, layerOffset);
+
+      // Compute seamless tangent-space Normal Map + pack ORM (Roughness, Metallic, AO, Height)
+      const strength = layerNormalStrength[layer] || 2.5;
+      for (let y = 0; y < SIZE; y++) {
+        const yU = (y - 1 + SIZE) % SIZE;
+        const yD = (y + 1) % SIZE;
+        for (let x = 0; x < SIZE; x++) {
+          const xL = (x - 1 + SIZE) % SIZE;
+          const xR = (x + 1) % SIZE;
+          const idx = y * SIZE + x;
+
+          // Seamless Sobel gradient on height map
+          const hTL = hMap[yU * SIZE + xL], hT = hMap[yU * SIZE + x], hTR = hMap[yU * SIZE + xR];
+          const hL  = hMap[y  * SIZE + xL],                          hR  = hMap[y  * SIZE + xR];
+          const hBL = hMap[yD * SIZE + xL], hB = hMap[yD * SIZE + x], hBR = hMap[yD * SIZE + xR];
+
+          const dX = (hTR + 2.0 * hR + hBR) - (hTL + 2.0 * hL + hBL);
+          const dY = (hBL + 2.0 * hB + hBR) - (hTL + 2.0 * hT + hTR);
+
+          let nx = -dX * strength * 0.25;
+          let ny = -dY * strength * 0.25;
+          let nz = 1.0;
+          const invLen = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= invLen; ny *= invLen; nz *= invLen;
+
+          const pOff = layerOffset + idx * 4;
+          normalData[pOff + 0] = Math.round((nx * 0.5 + 0.5) * 255);
+          normalData[pOff + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          normalData[pOff + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          normalData[pOff + 3] = 255;
+
+          pbrData[pOff + 0] = Math.round(clamp01(rMap[idx]) * 255);
+          pbrData[pOff + 1] = Math.round(clamp01(mMap[idx]) * 255);
+          pbrData[pOff + 2] = Math.round(clamp01(aoMap[idx]) * 255);
+          pbrData[pOff + 3] = Math.round(clamp01(hMap[idx]) * 255);
+        }
+      }
+    }
+
+    const uploadArrayTex = (rawData) => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+      gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA, SIZE, SIZE, LAYERS, 0, gl.RGBA, gl.UNSIGNED_BYTE, rawData);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, null);
+      return tex;
+    };
+
+    return {
+      albedoTex: uploadArrayTex(albedoData),
+      normalTex: uploadArrayTex(normalData),
+      pbrTex:    uploadArrayTex(pbrData)
+    };
+  }
+
+  // =========================================================================
+  // 3. MODULAR MESHBUILDER (World-Space UVs, Numeric Hex Colors, Colliders)
+  // =========================================================================
+  class MeshBuilder {
+    constructor() {
+      this.positions = [];
+      this.normals = [];
+      this.uvs = [];
+      this.colors = [];
+      this.texLayers = [];
+      this.emissives = [];
+      this.indices = [];
+      this.colliders = [];
+      this.interactables = [];
+      this.vertexCount = 0;
+    }
+
+    _hexToRgb(hex) {
+      return [
+        ((hex >> 16) & 255) / 255,
+        ((hex >> 8) & 255) / 255,
+        (hex & 255) / 255
+      ];
+    }
+
+    addQuad(p0, p1, p2, p3, normal, colorHex, texLayer = 0, emissive = 0, uv0 = [0,0], uv1 = [1,0], uv2 = [1,1], uv3 = [0,1]) {
+      const [r, g, b] = this._hexToRgb(colorHex);
+      const base = this.vertexCount;
+      const pts = [p0, p1, p2, p3];
+      const uvs = [uv0, uv1, uv2, uv3];
+      for (let i = 0; i < 4; i++) {
+        this.positions.push(pts[i][0], pts[i][1], pts[i][2]);
+        this.normals.push(normal[0], normal[1], normal[2]);
+        this.uvs.push(uvs[i][0], uvs[i][1]);
+        this.colors.push(r, g, b);
+        this.texLayers.push(texLayer);
+        this.emissives.push(emissive);
+      }
+      this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      this.vertexCount += 4;
+    }
+
+    addTriangle(p0, p1, p2, normal, colorHex, texLayer = 0, emissive = 0, uv0 = [0,0], uv1 = [1,0], uv2 = [0.5,1]) {
+      const [r, g, b] = this._hexToRgb(colorHex);
+      const base = this.vertexCount;
+      const pts = [p0, p1, p2];
+      const uvs = [uv0, uv1, uv2];
+      for (let i = 0; i < 3; i++) {
+        this.positions.push(pts[i][0], pts[i][1], pts[i][2]);
+        this.normals.push(normal[0], normal[1], normal[2]);
+        this.uvs.push(uvs[i][0], uvs[i][1]);
+        this.colors.push(r, g, b);
+        this.texLayers.push(texLayer);
+        this.emissives.push(emissive);
+      }
+      this.indices.push(base, base + 1, base + 2);
+      this.vertexCount += 3;
+    }
+
+    // Center-anchored box (x, y, z = center, w, h, d = full extents)
+    // World-space UV density: 16 px/meter -> 0.5 repeats per meter on 32x32 textures
+    addBox(x, y, z, w, h, d, colorHex = 0xffffff, texLayer = 0, emissive = 0, uvScale = 0.5) {
+      const hx = w * 0.5, hy = h * 0.5, hz = d * 0.5;
+      const x0 = x - hx, x1 = x + hx;
+      const y0 = y - hy, y1 = y + hy;
+      const z0 = z - hz, z1 = z + hz;
+      const uw = w * uvScale, uh = h * uvScale, ud = d * uvScale;
+
+      // +Z Front
+      this.addQuad([x0,y0,z1], [x1,y0,z1], [x1,y1,z1], [x0,y1,z1], [0,0,1], colorHex, texLayer, emissive, [0,uh], [uw,uh], [uw,0], [0,0]);
+      // -Z Back
+      this.addQuad([x1,y0,z0], [x0,y0,z0], [x0,y1,z0], [x1,y1,z0], [0,0,-1], colorHex, texLayer, emissive, [0,uh], [uw,uh], [uw,0], [0,0]);
+      // +X Right
+      this.addQuad([x1,y0,z1], [x1,y0,z0], [x1,y1,z0], [x1,y1,z1], [1,0,0], colorHex, texLayer, emissive, [0,uh], [ud,uh], [ud,0], [0,0]);
+      // -X Left
+      this.addQuad([x0,y0,z0], [x0,y0,z1], [x0,y1,z1], [x0,y1,z0], [-1,0,0], colorHex, texLayer, emissive, [0,uh], [ud,uh], [ud,0], [0,0]);
+      // +Y Top
+      this.addQuad([x0,y1,z1], [x1,y1,z1], [x1,y1,z0], [x0,y1,z0], [0,1,0], colorHex, texLayer, emissive, [0,ud], [uw,ud], [uw,0], [0,0]);
+      // -Y Bottom
+      this.addQuad([x0,y0,z0], [x1,y0,z0], [x1,y0,z1], [x0,y0,z1], [0,-1,0], colorHex, texLayer, emissive, [0,ud], [uw,ud], [uw,0], [0,0]);
+    }
+
+    // Gable roof with ridge along X axis (front-to-back slopes)
+    addGableRoof(cx, baseY, cz, w, ridgeH, d, roofColor = 0xffffff, wallColor = 0xe8e4dc, roofLayer = 2, wallLayer = 0, overhang = 0.35) {
+      const hx = w * 0.5 + overhang;
+      const hz = d * 0.5 + overhang;
+      const x0 = cx - hx, x1 = cx + hx;
+      const z0 = cz - hz, z1 = cz + hz;
+      const topY = baseY + ridgeH;
+
+      // Slope normals
+      const slopeLen = Math.hypot(hz, ridgeH);
+      const ny = hz / slopeLen;
+      const nz = ridgeH / slopeLen;
+      const uw = (hx * 2) * 0.5;
+      const us = slopeLen * 0.5;
+
+      // Front slope (+Z)
+      this.addQuad([x0, baseY, z1], [x1, baseY, z1], [x1, topY, cz], [x0, topY, cz], [0, ny, nz], roofColor, roofLayer, 0, [0, us], [uw, us], [uw, 0], [0, 0]);
+      // Back slope (-Z)
+      this.addQuad([x1, baseY, z0], [x0, baseY, z0], [x0, topY, cz], [x1, topY, cz], [0, ny, -nz], roofColor, roofLayer, 0, [0, us], [uw, us], [uw, 0], [0, 0]);
+
+      // Gable triangular end walls (inset slightly from overhang)
+      const wx0 = cx - w * 0.5, wx1 = cx + w * 0.5;
+      const wz0 = cz - d * 0.5, wz1 = cz + d * 0.5;
+      this.addTriangle([wx0, baseY, wz0], [wx0, baseY, wz1], [wx0, topY, cz], [-1, 0, 0], wallColor, wallLayer, 0, [0,0], [d*0.5,0], [d*0.25, ridgeH*0.5]);
+      this.addTriangle([wx1, baseY, wz1], [wx1, baseY, wz0], [wx1, topY, cz], [1, 0, 0], wallColor, wallLayer, 0, [0,0], [d*0.5,0], [d*0.25, ridgeH*0.5]);
+
+      // Underside eaves soffit & ridge cap
+      this.addQuad([x0, baseY, z0], [x1, baseY, z0], [x1, baseY, z1], [x0, baseY, z1], [0, -1, 0], 0xcbd5e1, wallLayer, 0, [0,0], [uw,0], [uw, d*0.5], [0, d*0.5]);
+      this.addBox(cx, topY + 0.03, cz, hx * 2 + 0.04, 0.08, 0.14, roofColor, roofLayer);
+    }
+
+    addCollider(id, x, y, z, w, h, d, kind = 'solid') {
+      this.colliders.push({ id, x, y, z, w, h, d, kind });
+    }
+
+    addInteractable(id, x, y, z, w, h, d, label = '') {
+      this.interactables.push({ id, x, y, z, w, h, d, label });
+    }
+
+    build(metadata = {}) {
+      return {
+        positions: new Float32Array(this.positions),
+        normals: new Float32Array(this.normals),
+        uvs: new Float32Array(this.uvs),
+        colors: new Float32Array(this.colors),
+        texLayers: new Float32Array(this.texLayers),
+        emissives: new Float32Array(this.emissives),
+        indices: new Uint32Array(this.indices),
+        colliders: this.colliders,
+        interactables: this.interactables,
+        metadata
+      };
+    }
+  }
+
+  // =========================================================================
+  // 4. ADAPTIVE PROCEDURAL HOUSE ENGINE: buildAdaptiveModernHouseMesh(params)
+  // =========================================================================
+  function buildAdaptiveModernHouseMesh(params) {
+    const {
+      lotW = 6.0,
+      lotD = 10.0,
+      height = 3.6,
+      variant = 'C',       // 'C' (Left Terrace) or 'C2' (Center Terrace)
+      cutawayRoof = false,
+      abandoned = true,
+      overgrowth = 0.8     // 0.0 to 1.0
+    } = params;
+
+    const mb = new MeshBuilder();
+    const isTwoStorey = height >= 5.0;
+    const isHook = lotW >= 9.5;
+    const isMedium = !isHook && (lotW >= 7.5 || lotD > 11.5);
+    const isCompact = !isHook && !isMedium && (lotW < 5.2 || lotD < 8.0);
+    const decay = abandoned ? Math.max(0, Math.min(1, overgrowth)) : 0;
+
+    // Deterministic seeded PRNG tied to building coordinates (no flicker on resize)
+    const makeRng = (seedVal) => {
+      let s = (Math.floor(seedVal * 9973) ^ 0x5bd1e995) >>> 0;
+      if (s === 0) s = 1337;
+      return () => {
+        s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    };
+    const rng = makeRng(Math.round(lotW * 4) * 31 + Math.round(lotD * 4) * 17 + (variant === 'C2' ? 7 : 3));
+
+    // Adaptive material layers when Mode Terbengkalai is active
+    const L_WALL   = decay > 0.15 ? 12 : 0;
+    const L_ROOF   = decay > 0.15 ? 15 : 2;
+    const L_METAL  = decay > 0.15 ? 14 : 8;
+    const L_TILE   = decay > 0.20 ? 13 : 5;
+    const L_PAVE   = decay > 0.20 ? 13 : 7;
+    const L_DOOR   = decay > 0.35 ? 17 : 3;
+    const L_INTFLR = decay > 0.45 ? 13 : 10;
+
+    // Tier classification
+    let tierName = 'Tipe 30/60 Subsidi';
+    if (isCompact) tierName = 'Tipe 21/36 Mini';
+    else if (isHook) tierName = 'Tipe 70–100+ Hook';
+    else if (isMedium) tierName = 'Tipe 45 Carport';
+    if (isTwoStorey) tierName += ' · 2 Lantai';
+    else tierName += ` (Varian ${variant})`;
+    if (abandoned) tierName += ' [Terbengkalai]';
+
+    const features = [];
+    if (abandoned) {
+      features.push('Terbengkalai');
+      if (decay >= 0.25) features.push('Tumbuhan Merambat');
+    }
+    const halfW = lotW * 0.5;
+    const halfD = lotD * 0.5;
+
+    // Runtime AABB overlap guard per wall so no two openings can ever collide
+    const placedOpenings = { front: [], back: [], left: [], right: [] };
+    let openingCount = 0;
+
+    const canPlaceOpening = (wallId, minU, maxU, minV, maxV, pad = 0.04) => {
+      const list = placedOpenings[wallId] || [];
+      for (const box of list) {
+        if (minU < box.maxU + pad && maxU > box.minU - pad &&
+            minV < box.maxV + pad && maxV > box.minV - pad) {
+          return false;
+        }
+      }
+      return true;
+    };
+
+    const registerOpening = (wallId, minU, maxU, minV, maxV) => {
+      if (!placedOpenings[wallId]) placedOpenings[wallId] = [];
+      placedOpenings[wallId].push({ minU, maxU, minV, maxV });
+      openingCount++;
+    };
+
+    // Place a box anchored to a wall plane using local wall coordinates (u = horizontal, v = vertical)
+    const addWallBox = (wallFace, u, v, depthStart, depthEnd, spanW, spanH, colorHex, texLayer = 0, emissive = 0, uvScale = 0.5) => {
+      const depthMid = (depthStart + depthEnd) * 0.5;
+      const depthT = Math.abs(depthEnd - depthStart);
+      if (wallFace.dir === '+Z') {
+        mb.addBox(u, v, wallFace.plane + depthMid, spanW, spanH, depthT, colorHex, texLayer, emissive, uvScale);
+      } else if (wallFace.dir === '-Z') {
+        mb.addBox(u, v, wallFace.plane - depthMid, spanW, spanH, depthT, colorHex, texLayer, emissive, uvScale);
+      } else if (wallFace.dir === '-X') {
+        mb.addBox(wallFace.plane - depthMid, v, u, depthT, spanH, spanW, colorHex, texLayer, emissive, uvScale);
+      } else if (wallFace.dir === '+X') {
+        mb.addBox(wallFace.plane + depthMid, v, u, depthT, spanH, spanW, colorHex, texLayer, emissive, uvScale);
+      }
+    };
+
+    // Unified symmetric, z-fighting-free Window helper (with optional abandoned decay)
+    const addWindow = (wallFace, cx, cy, w, h, panes = 2, emissive = 0.85) => {
+      const minU = cx - w * 0.5, maxU = cx + w * 0.5;
+      const minV = cy - h * 0.5, maxV = cy + h * 0.5;
+      if (!canPlaceOpening(wallFace.id, minU, maxU, minV, maxV)) return false;
+
+      const ft = 0.085; // Thick symmetric frame visible at 1x-4x pixelation
+      const innerW = Math.max(0.12, w - 2 * ft);
+      const innerH = Math.max(0.12, h - 2 * ft);
+      const frameColor = decay > 0.15 ? 0x5c463b : 0x26303d;
+
+      // Top bar
+      addWallBox(wallFace, cx, cy + h * 0.5 - ft * 0.5, -0.02, 0.075, w, ft, frameColor, L_METAL, 0);
+      // Bottom sill (slightly wider & prouder)
+      addWallBox(wallFace, cx, cy - h * 0.5 + ft * 0.5, -0.02, 0.095, w + 0.06, ft, frameColor, L_METAL, 0);
+      // Left & Right symmetric vertical frame bars
+      addWallBox(wallFace, cx - w * 0.5 + ft * 0.5, cy, -0.02, 0.075, ft, innerH, frameColor, L_METAL, 0);
+      addWallBox(wallFace, cx + w * 0.5 - ft * 0.5, cy, -0.02, 0.075, ft, innerH, frameColor, L_METAL, 0);
+
+      // Mullions for multi-pane windows
+      if (panes >= 2) {
+        for (let i = 1; i < panes; i++) {
+          const mx = cx - w * 0.5 + (w / panes) * i;
+          addWallBox(wallFace, mx, cy, -0.02, 0.065, 0.065, innerH, frameColor, L_METAL, 0);
+        }
+      }
+
+      // Deterministic abandoned window state: dusty cracked, shattered dark void, or boarded planks
+      const wRng = makeRng(cx * 13.7 + cy * 7.3 + (wallFace.id.charCodeAt(0) * 5));
+      const stateRoll = wRng();
+      if (decay > 0.25 && stateRoll < decay * 0.45) {
+        // Shattered dark interior void + jagged corner glass shards
+        addWallBox(wallFace, cx, cy, 0.015, 0.032, innerW, innerH, 0x111827, 0, 0);
+        addWallBox(wallFace, cx - innerW * 0.34, cy + innerH * 0.34, 0.025, 0.038, innerW * 0.28, innerH * 0.26, 0x94a3b8, 16, 0);
+        addWallBox(wallFace, cx + innerW * 0.35, cy - innerH * 0.35, 0.025, 0.038, innerW * 0.24, innerH * 0.24, 0x94a3b8, 16, 0);
+      } else if (decay > 0.15) {
+        // Dusty cracked glass (dimmed emissive)
+        addWallBox(wallFace, cx, cy, 0.02, 0.035, innerW, innerH, 0xdbeafe, 16, emissive * 0.22);
+      } else {
+        // Pristine sky-blue reflective glass
+        addWallBox(wallFace, cx, cy, 0.02, 0.035, innerW, innerH, 0xffffff, 4, emissive);
+      }
+
+      // Optional weathered wooden planks nailed across window cleanly in front of 0.075m frame
+      if (decay > 0.35 && wRng() < decay * 0.55) {
+        const plankW = w + 0.16;
+        addWallBox(wallFace, cx, cy + innerH * 0.20, 0.085, 0.125, plankW, 0.14, 0xd6c7b2, 17, 0);
+        if (wRng() > 0.35) {
+          addWallBox(wallFace, cx, cy - innerH * 0.18, 0.088, 0.128, plankW * 0.94, 0.14, 0xc4b5a0, 17, 0);
+        }
+      }
+
+      // Occasional moss tuft sitting on window sill
+      if (decay > 0.30 && wRng() < decay * 0.75) {
+        addWallBox(wallFace, cx + (wRng() - 0.5) * w * 0.4, cy - h * 0.5 + 0.10, 0.05, 0.13, 0.28, 0.11, 0x4d8b31, 18, 0);
+      }
+
+      registerOpening(wallFace.id, minU, maxU, minV, maxV);
+      return true;
+    };
+
+    // Unified proud-frame + recessed-leaf Door helper
+    const addDoor = (wallFace, cx, baseY, w, h, withLamp = true) => {
+      const cy = baseY + h * 0.5;
+      const minU = cx - w * 0.5, maxU = cx + w * 0.5;
+      const minV = baseY, maxV = baseY + h;
+      if (!canPlaceOpening(wallFace.id, minU, maxU, minV, maxV)) return false;
+
+      const ft = 0.085;
+      const innerW = Math.max(0.3, w - 2 * ft);
+      const innerH = Math.max(0.5, h - ft);
+      const frameColor = decay > 0.15 ? 0x4a3525 : 0x3b2618;
+
+      // Top jamb, left jamb, right jamb, and threshold
+      addWallBox(wallFace, cx, baseY + h - ft * 0.5, -0.02, 0.075, w, ft, frameColor, L_METAL, 0);
+      addWallBox(wallFace, cx - w * 0.5 + ft * 0.5, baseY + innerH * 0.5, -0.02, 0.075, ft, innerH, frameColor, L_METAL, 0);
+      addWallBox(wallFace, cx + w * 0.5 - ft * 0.5, baseY + innerH * 0.5, -0.02, 0.075, ft, innerH, frameColor, L_METAL, 0);
+      addWallBox(wallFace, cx, baseY + 0.03, -0.02, 0.09, w + 0.04, 0.06, 0x64748b, decay > 0.2 ? 13 : 11, 0);
+
+      // Recessed wood door leaf (weathered/peeling when abandoned)
+      addWallBox(wallFace, cx, baseY + innerH * 0.5 + 0.02, 0.015, 0.038, innerW, innerH - 0.04, decay > 0.25 ? 0xd6cfc2 : 0xffffff, L_DOOR, 0);
+      // Brass handle
+      addWallBox(wallFace, cx + innerW * 0.34, baseY + 1.0, 0.038, 0.068, 0.06, 0.14, decay > 0.25 ? 0x92400e : 0xfacc15, 0, 0);
+
+      // Moss at door threshold when abandoned
+      if (decay > 0.35) {
+        addWallBox(wallFace, cx - w * 0.32, baseY + 0.09, 0.04, 0.14, 0.26, 0.10, 0x3f7a32, 19, 0);
+      }
+
+      // Optional porch lamp centered above door
+      if (withLamp) {
+        addWallBox(wallFace, cx, baseY + h + 0.18, 0.0, 0.14, 0.20, 0.12, 0xffd27d, 0, 1.0);
+      }
+
+      registerOpening(wallFace.id, minU, maxU, minV, maxV);
+      return true;
+    };
+
+    // 1. LOT BASE & GROUND (Grass + Paving)
+    mb.addBox(0, -0.06, 0, lotW, 0.12, lotD, decay > 0.2 ? 0xd4e2c8 : 0xffffff, 6, 0, 0.5); // Grass base
+    // Street curb strip at front (+Z)
+    mb.addBox(0, -0.05, halfD + 0.55, lotW + 0.6, 0.10, 1.1, 0x7a828f, decay > 0.2 ? 13 : 11, 0, 0.5);
+
+    // 2. BUILDING FOOTPRINT CALCULATION
+    const sideYardW = isHook ? Math.min(2.6, lotW * 0.25) : 0;
+    const bodyW = lotW - sideYardW;
+    const bodyCenterX = sideYardW * 0.5; // Shift right if Hook opens left side yard
+    const bodyD = isCompact ? Math.min(4.2, lotD * 0.52) : (isHook ? Math.min(6.4, lotD * 0.56) : Math.min(5.2, lotD * 0.52));
+    const frontYardD = Math.max(2.0, (lotD - bodyD) * 0.62);
+    const bodyFrontZ = halfD - frontYardD;
+    const bodyBackZ = bodyFrontZ - bodyD;
+    const bodyCenterZ = (bodyFrontZ + bodyBackZ) * 0.5;
+
+    const floor1H = isTwoStorey ? Math.max(2.7, height * 0.48) : Math.min(3.2, height * 0.78);
+    const floor2H = isTwoStorey ? (height - floor1H - 0.16) : 0;
+    const ridgeH = isCompact ? 0.95 : (isTwoStorey ? 1.25 : Math.max(1.0, height - floor1H));
+    const baseElev = 0.20;
+
+    // 3. FOUNDATION & INTERIOR FLOOR SLAB
+    mb.addBox(bodyCenterX, baseElev * 0.5, bodyCenterZ, bodyW, baseElev, bodyD, 0xffffff, decay > 0.2 ? 13 : 11, 0, 0.5);
+    mb.addBox(bodyCenterX, baseElev + 0.02, bodyCenterZ, bodyW - 0.12, 0.04, bodyD - 0.12, 0xffffff, L_INTFLR, 0, 0.5);
+
+    // 4. EXTERIOR WALLS (Shell with cutaway support)
+    const wallT = 0.15;
+    const wallColor = decay > 0.15 ? 0xd9d4c7 : 0xf2efe9;
+    const accentColor = decay > 0.15 ? 0xd6c7b8 : 0xffffff;
+    const wallY = baseElev + floor1H * 0.5;
+
+    // Left, Right, Front, Back walls (Ground Floor)
+    mb.addBox(bodyCenterX - bodyW * 0.5 + wallT * 0.5, wallY, bodyCenterZ, wallT, floor1H, bodyD, wallColor, L_WALL);
+    mb.addBox(bodyCenterX + bodyW * 0.5 - wallT * 0.5, wallY, bodyCenterZ, wallT, floor1H, bodyD, wallColor, L_WALL);
+    mb.addBox(bodyCenterX, wallY, bodyFrontZ - wallT * 0.5, bodyW, floor1H, wallT, wallColor, L_WALL);
+    mb.addBox(bodyCenterX, wallY, bodyBackZ + wallT * 0.5, bodyW, floor1H, wallT, wallColor, L_WALL);
+
+    // Colliders for main body
+    mb.addCollider('ModAdapt_Body_Lt1', bodyCenterX, wallY, bodyCenterZ, bodyW, floor1H, bodyD, 'solid');
+
+    // 5. ADAPTIVE FRONT OPENINGS, TERRACE & CARPORT / CANOPY
+    const rightEdgeX = bodyCenterX + bodyW * 0.5;
+    const leftEdgeX = bodyCenterX - bodyW * 0.5;
+    const frontFace = { id: 'front', dir: '+Z', plane: bodyFrontZ };
+    const backFace  = { id: 'back',  dir: '-Z', plane: bodyBackZ };
+    const leftFace  = { id: 'left',  dir: '-X', plane: leftEdgeX };
+
+    const CORNER_MARGIN = 0.38;
+    const MIN_GAP = 0.32;
+
+    let canopyW = 0, canopyD = 0, canopyX = 0, canopyY = baseElev + 2.55;
+    let terraceW = 2.4, terraceD = 1.2, terraceX = leftEdgeX + 1.2;
+
+    if (isCompact) {
+      // Compact Tier: Small porch stoop, single door + 1 safe non-overlapping window
+      terraceW = Math.min(2.0, bodyW * 0.55);
+      terraceD = 1.0;
+      terraceX = bodyCenterX;
+      mb.addBox(terraceX, baseElev * 0.5, bodyFrontZ + terraceD * 0.5, terraceW, baseElev, terraceD, 0xffffff, L_TILE);
+
+      const doorW = 0.92;
+      const doorX = Math.max(leftEdgeX + CORNER_MARGIN + doorW * 0.5, terraceX - 0.52);
+      addDoor(frontFace, doorX, baseElev, doorW, 2.10, true);
+
+      // Compute safe right span for window
+      const rightMin = doorX + doorW * 0.5 + MIN_GAP;
+      const rightMax = rightEdgeX - CORNER_MARGIN;
+      const rightSpan = rightMax - rightMin;
+      if (rightSpan >= 0.75) {
+        const winW = Math.min(1.05, rightSpan);
+        addWindow(frontFace, (rightMin + rightMax) * 0.5, baseElev + 1.42, winW, 1.15, winW >= 0.95 ? 2 : 1, 0.85);
+      }
+      features.push('Teras Mini', '1 Kamar Tidur + Studio');
+    } else {
+      // Standard / Medium / Hook Tiers
+      const isCarCarport = isMedium || isHook;
+      canopyW = isHook ? 3.8 : (isMedium ? 3.0 : 2.2);
+      canopyD = isCarCarport ? Math.min(frontYardD - 0.3, 4.4) : 1.35;
+      canopyX = rightEdgeX - canopyW * 0.5;
+      canopyY = baseElev + Math.min(2.65, floor1H - 0.25);
+
+      // Terrace placement: Variant C (Left) vs Variant C2 (Center)
+      terraceW = Math.min(2.8, Math.max(2.0, bodyW - canopyW - 0.2));
+      terraceD = 1.25;
+      if (variant === 'C2' && !isHook) {
+        terraceX = bodyCenterX - 0.2;
+      } else {
+        terraceX = leftEdgeX + terraceW * 0.5 + 0.15;
+      }
+
+      // Terrace floor & single continuous solid terrace support pillar
+      mb.addBox(terraceX, baseElev * 0.5, bodyFrontZ + terraceD * 0.5, terraceW, baseElev, terraceD, 0xffffff, L_TILE);
+      const pillarH = floor1H;
+      const pillarX = terraceX - terraceW * 0.5 + 0.14;
+      const pillarZ = bodyFrontZ + terraceD - 0.14;
+      mb.addBox(pillarX, baseElev + pillarH * 0.5, pillarZ, 0.20, pillarH, 0.20, accentColor, 1);
+
+      // Spiraling climbing vines wrapping around the single solid terrace pillar
+      if (decay > 0.2) {
+        const steps = Math.floor(4 + decay * 7);
+        for (let s = 0; s < steps; s++) {
+          const t = s / Math.max(1, steps - 1);
+          const ang = t * Math.PI * 3.5;
+          const vy = baseElev + 0.22 + t * (pillarH - 0.40);
+          const ox = Math.cos(ang) * 0.13;
+          const oz = Math.sin(ang) * 0.13;
+          mb.addBox(pillarX + ox, vy, pillarZ + oz, 0.14, 0.18, 0.14, s % 2 === 0 ? 0x3b7a3a : 0x529944, 18);
+        }
+      }
+
+      // Place Front Door first with strict corner margins
+      const doorW = 0.96;
+      const desiredDoorX = terraceX + (variant === 'C2' ? 0.25 : -0.35);
+      const doorX = Math.max(
+        leftEdgeX + CORNER_MARGIN + doorW * 0.5,
+        Math.min(rightEdgeX - CORNER_MARGIN - doorW * 0.5, desiredDoorX)
+      );
+      addDoor(frontFace, doorX, baseElev, doorW, 2.12, true);
+
+      // Compute exact available free wall spans left & right of the door
+      const leftSpanMin = leftEdgeX + CORNER_MARGIN;
+      const leftSpanMax = doorX - doorW * 0.5 - MIN_GAP;
+      const leftSpanW = leftSpanMax - leftSpanMin;
+
+      const rightSpanMin = doorX + doorW * 0.5 + MIN_GAP;
+      const rightSpanMax = rightEdgeX - CORNER_MARGIN;
+      const rightSpanW = rightSpanMax - rightSpanMin;
+
+      // Keep window top safely below canopy underside when under canopy
+      const maxWinTop = Math.min(baseElev + 2.08, canopyY - 0.20);
+      const winH = Math.min(1.20, Math.max(0.85, maxWinTop - (baseElev + 0.85)));
+      const winCY = baseElev + 0.85 + winH * 0.5;
+
+      // Primary front window: prefer left span for C2, right span for C (or whichever fits)
+      const tryPlaceFrontWin = (minU, maxU, desiredW, addHood) => {
+        const spanW = maxU - minU;
+        if (spanW < 0.75) return false;
+        const w = Math.min(desiredW, spanW);
+        const cx = (minU + maxU) * 0.5;
+        const placed = addWindow(frontFace, cx, winCY, w, winH, w >= 1.05 ? 2 : 1, 0.85);
+        if (placed && addHood) {
+          mb.addBox(cx, winCY + winH * 0.5 + 0.10, bodyFrontZ + 0.22, w + 0.20, 0.12, 0.44, 0xe2e8f0, 11);
+        }
+        return placed;
+      };
+
+      if (variant === 'C2' && leftSpanW >= 0.75) {
+        tryPlaceFrontWin(leftSpanMin, leftSpanMax, (isMedium || isHook) ? 1.45 : 1.05, isMedium || isHook);
+        if ((isMedium || isHook) && rightSpanW >= 0.85) {
+          tryPlaceFrontWin(rightSpanMin, Math.min(rightSpanMax, canopyX - canopyW * 0.5 - 0.15), 1.15, false);
+        }
+      } else {
+        tryPlaceFrontWin(rightSpanMin, rightSpanMax, (isMedium || isHook) ? 1.45 : 1.05, isMedium || isHook);
+        if ((isMedium || isHook) && leftSpanW >= 0.85) {
+          tryPlaceFrontWin(leftSpanMin, leftSpanMax, 1.15, false);
+        }
+      }
+
+      if (isMedium || isHook) {
+        features.push('Topi-Topi Beton', 'Fasad Lebar');
+      } else {
+        features.push(variant === 'C2' ? 'Teras Tengah (C2)' : 'Teras Kiri (C)');
+      }
+
+      // Carport / Motorcycle Canopy Paving & Structure
+      const carportZ = bodyFrontZ + canopyD * 0.5;
+      mb.addBox(canopyX, 0.02, halfD - frontYardD * 0.5, canopyW, 0.06, frontYardD - 0.1, 0xffffff, L_PAVE);
+
+      // Canopy Roof & Steel Columns
+      mb.addBox(canopyX, canopyY, carportZ, canopyW, 0.08, canopyD, decay > 0.2 ? 0xa3b3a6 : 0xffffff, 9);
+      mb.addBox(canopyX, canopyY - 0.06, bodyFrontZ + canopyD - 0.06, canopyW, 0.09, 0.09, 0x334155, L_METAL);
+      // Steel posts
+      const postH = canopyY - 0.05;
+      mb.addBox(canopyX + canopyW * 0.5 - 0.08, postH * 0.5, bodyFrontZ + canopyD - 0.08, 0.10, postH, 0.10, 0x334155, L_METAL);
+      mb.addCollider('ModAdapt_CanopyPost_R', canopyX + canopyW * 0.5 - 0.08, postH * 0.5, bodyFrontZ + canopyD - 0.08, 0.16, postH, 0.16, 'solid');
+      if (isCarCarport) {
+        mb.addBox(canopyX - canopyW * 0.5 + 0.08, postH * 0.5, bodyFrontZ + canopyD - 0.08, 0.10, postH, 0.10, 0x334155, L_METAL);
+        mb.addCollider('ModAdapt_CanopyPost_L', canopyX - canopyW * 0.5 + 0.08, postH * 0.5, bodyFrontZ + canopyD - 0.08, 0.16, postH, 0.16, 'solid');
+        features.push(isHook ? 'Carport Ganda' : 'Carport Mobil');
+      } else {
+        features.push('Kanopi Motor');
+      }
+
+      // Outdoor AC Unit mounted cleanly above canopy/window zone
+      const acX = rightEdgeX - 0.55;
+      const acY = baseElev + Math.min(floor1H - 0.35, 2.38);
+      if (canPlaceOpening('front', acX - 0.35, acX + 0.35, acY - 0.25, acY + 0.25)) {
+        mb.addBox(acX, acY, bodyFrontZ + 0.16, 0.65, 0.45, 0.26, 0xe2e8f0, 0);
+        mb.addBox(acX - 0.07, acY, bodyFrontZ + 0.30, 0.32, 0.32, 0.02, 0x334155, 8);
+      }
+    }
+
+    // 6. REAR DOOR, WINDOWS & REAR PATIO (Using unified addDoor & addWindow)
+    const rearDoorX = Math.max(leftEdgeX + CORNER_MARGIN + 0.45, bodyCenterX - 0.65);
+    addDoor(backFace, rearDoorX, baseElev, 0.88, 2.05, false);
+    const rearWinMin = rearDoorX + 0.44 + MIN_GAP;
+    const rearWinMax = rightEdgeX - CORNER_MARGIN;
+    if (rearWinMax - rearWinMin >= 0.75) {
+      const rw = Math.min(1.15, rearWinMax - rearWinMin);
+      addWindow(backFace, (rearWinMin + rearWinMax) * 0.5, baseElev + 1.40, rw, 1.15, rw >= 0.95 ? 2 : 1, 0.7);
+    }
+    if (isMedium || isHook) {
+      mb.addBox(bodyCenterX, 0.04, bodyBackZ - 0.8, bodyW * 0.7, 0.08, 1.5, 0xffffff, 5);
+    }
+
+    // 7. CORNER HOOK SIDE YARD (Left side openings strictly inset >= 0.50 m from corners)
+    const addVoxelTree = (tx, tz, scale = 1.0) => {
+      mb.addBox(tx, 0.55 * scale, tz, 0.24 * scale, 1.1 * scale, 0.24 * scale, 0x7c4d2b, 3);
+      mb.addBox(tx, 1.35 * scale, tz, 1.15 * scale, 0.85 * scale, 1.15 * scale, 0x4d8b31, 6);
+      mb.addBox(tx, 1.95 * scale, tz, 0.75 * scale, 0.55 * scale, 0.75 * scale, 0x65a30d, 6);
+    };
+
+    if (isHook) {
+      features.push('Taman Samping Hook');
+      const sideMinZ = bodyBackZ + 0.50;
+      const sideMaxZ = bodyFrontZ - 0.50;
+      const sideSpan = sideMaxZ - sideMinZ;
+      if (sideSpan >= 2.6) {
+        const w1Z = sideMinZ + sideSpan * 0.26;
+        const w2Z = sideMinZ + sideSpan * 0.74;
+        addWindow(leftFace, w1Z, baseElev + 1.40, 1.10, 1.15, 2, 0.8);
+        addWindow(leftFace, w2Z, baseElev + 1.40, 1.10, 1.15, 2, 0.8);
+      } else if (sideSpan >= 1.0) {
+        addWindow(leftFace, (sideMinZ + sideMaxZ) * 0.5, baseElev + 1.40, Math.min(1.10, sideSpan), 1.15, 2, 0.8);
+      }
+      // Stepping stones along side yard
+      const stoneX = -halfW + sideYardW * 0.5;
+      for (let sz = bodyBackZ + 0.5; sz <= halfD - 0.8; sz += 1.1) {
+        mb.addBox(stoneX, 0.03, sz, 0.65, 0.06, 0.55, 0xd8dce3, 5);
+      }
+      addVoxelTree(-halfW + 0.85, bodyFrontZ + 1.1, 1.05);
+      addVoxelTree(-halfW + 0.85, bodyBackZ + 0.5, 0.85);
+    } else if (isMedium) {
+      addVoxelTree(-halfW + 0.85, halfD - 0.95, 0.9);
+    }
+
+    // 8. PERIMETER FENCE & SLIDING GATE (mod_adapt_sliding_gate)
+    const fenceH = 1.35;
+    const fenceZ = halfD - 0.08;
+    const gateW = isCompact ? 1.4 : (isMedium || isHook ? Math.min(3.2, canopyW) : 2.2);
+    const gateX = rightEdgeX - gateW * 0.5 - 0.1;
+    const leftFenceW = Math.max(0.4, (gateX - gateW * 0.5) - (-halfW));
+
+    // Left front masonry + metal fence
+    if (leftFenceW > 0.3) {
+      mb.addBox(-halfW + leftFenceW * 0.5, fenceH * 0.35, fenceZ, leftFenceW, fenceH * 0.7, 0.16, wallColor, L_WALL);
+      mb.addBox(-halfW + leftFenceW * 0.5, fenceH * 0.85, fenceZ, leftFenceW, fenceH * 0.3, 0.08, 0x334155, L_METAL);
+      mb.addCollider('ModAdapt_Fence_FrontL', -halfW + leftFenceW * 0.5, fenceH * 0.5, fenceZ, leftFenceW, fenceH, 0.2, 'solid');
+    }
+    // Sliding Gate (slightly stuck half-open when abandoned)
+    const gateRenderX = decay > 0.25 ? gateX - Math.min(0.45, gateW * 0.22) : gateX;
+    mb.addBox(gateRenderX, fenceH * 0.5, fenceZ, gateW, fenceH, 0.08, 0x334155, L_METAL);
+    mb.addCollider('mod_adapt_sliding_gate', gateRenderX, fenceH * 0.5, fenceZ, gateW, fenceH, 0.14, 'gate');
+    mb.addInteractable('mod_adapt_sliding_gate', gateRenderX, fenceH * 0.5, fenceZ, gateW, fenceH, 0.25, 'Pagar Geser');
+
+    // Side & Rear perimeter walls
+    mb.addBox(-halfW + 0.08, 0.85, 0, 0.16, 1.7, lotD, wallColor, L_WALL);
+    mb.addBox(halfW - 0.08, 0.85, 0, 0.16, 1.7, lotD, wallColor, L_WALL);
+    mb.addBox(0, 0.95, -halfD + 0.08, lotW, 1.9, 0.16, wallColor, L_WALL);
+    mb.addCollider('ModAdapt_Fence_Rear', 0, 0.95, -halfD + 0.08, lotW, 1.9, 0.2, 'solid');
+
+    // 9. ADAPTIVE INTERIOR ROOM PARTITIONS (Visible when Cutaway Roof is ON)
+    const intWallH = floor1H - 0.12;
+    const intY = baseElev + intWallH * 0.5;
+    const intT = 0.10;
+    const intColor = 0xf0e7d8;
+
+    if (isCompact) {
+      // Studio + 1 Bedroom + Compact Bathroom
+      const splitX = bodyCenterX - bodyW * 0.1;
+      mb.addBox(splitX, intY, bodyCenterZ - 0.2, intT, intWallH, bodyD * 0.65, intColor, 10);
+      // Bed block
+      mb.addBox(leftEdgeX + 0.95, baseElev + 0.28, bodyBackZ + 1.15, 1.3, 0.45, 1.8, 0x60a5fa, 0);
+      // Bathroom box
+      mb.addBox(rightEdgeX - 0.65, intY, bodyBackZ + 0.75, 1.2, intWallH, intT, intColor, 10);
+    } else {
+      // Standard / Medium / Hook: Living room + 2-3 Bedrooms + Bathroom + Kitchen
+      const midX = bodyCenterX + (variant === 'C2' ? 0.35 : -0.15);
+      // Main longitudinal partition separating Living Room & Bedrooms
+      mb.addBox(midX, intY, bodyCenterZ, intT, intWallH, bodyD - 0.3, intColor, 10);
+      // Cross partition between Front Bedroom & Back Bedroom
+      const bedSideX = (leftEdgeX + midX) * 0.5;
+      const bedSideW = Math.max(1.2, midX - leftEdgeX - 0.2);
+      mb.addBox(bedSideX, intY, bodyCenterZ + 0.1, bedSideW, intWallH, intT, intColor, 10);
+
+      // Bedroom 1 & 2 furniture blocks (beds)
+      mb.addBox(bedSideX, baseElev + 0.26, bodyFrontZ - 1.15, Math.min(1.5, bedSideW - 0.4), 0.44, 1.8, 0x38bdf8, 0);
+      mb.addBox(bedSideX, baseElev + 0.26, bodyBackZ + 1.15, Math.min(1.5, bedSideW - 0.4), 0.44, 1.8, 0x818cf8, 0);
+
+      // Bathroom partition at rear-right
+      const bathW = 1.45, bathD = 1.45;
+      mb.addBox(rightEdgeX - bathW, intY, bodyBackZ + bathD * 0.5, intT, intWallH, bathD, intColor, 10);
+      mb.addBox(rightEdgeX - bathW * 0.5, intY, bodyBackZ + bathD, bathW, intWallH, intT, intColor, 10);
+      // Kitchen counter block
+      mb.addBox(midX + 0.85, baseElev + 0.45, bodyBackZ + 0.45, 1.35, 0.85, 0.55, 0x94a3b8, 5);
+      // Living room sofa block
+      mb.addBox(rightEdgeX - 1.0, baseElev + 0.32, bodyFrontZ - 1.25, 1.4, 0.55, 0.72, 0xf59e0b, 0);
+
+      if (isHook || isMedium) {
+        features.push(isHook ? '3 Kamar + Dapur' : '2-3 Kamar + Dapur');
+      } else {
+        features.push('2 Kamar + Dapur');
+      }
+    }
+
+    // 10. VERTICAL ADAPTATION: AUTO 2-STOREY (height >= 5.0 m)
+    let roofBaseY = baseElev + floor1H;
+    if (isTwoStorey) {
+      features.push('2 Lantai + Balkon');
+      const slabY = baseElev + floor1H + 0.08;
+      // 2nd Floor Slab
+      mb.addBox(bodyCenterX, slabY, bodyCenterZ, bodyW + 0.1, 0.16, bodyD + 0.1, 0xe2e8f0, 11);
+
+      const f2BaseY = slabY + 0.08;
+      const f2WallY = f2BaseY + floor2H * 0.5;
+      // 2nd Floor Exterior Walls
+      mb.addBox(bodyCenterX - bodyW * 0.5 + wallT * 0.5, f2WallY, bodyCenterZ, wallT, floor2H, bodyD, wallColor, L_WALL);
+      mb.addBox(bodyCenterX + bodyW * 0.5 - wallT * 0.5, f2WallY, bodyCenterZ, wallT, floor2H, bodyD, wallColor, L_WALL);
+      mb.addBox(bodyCenterX, f2WallY, bodyFrontZ - wallT * 0.5, bodyW, floor2H, wallT, wallColor, L_WALL);
+      mb.addBox(bodyCenterX, f2WallY, bodyBackZ + wallT * 0.5, bodyW, floor2H, wallT, wallColor, L_WALL);
+      mb.addCollider('ModAdapt_Body_Lt2', bodyCenterX, f2WallY, bodyCenterZ, bodyW, floor2H, bodyD, 'solid');
+
+      // Cantilevered Front Balcony + Railing
+      const balcW = Math.min(bodyW * 0.56, 3.6);
+      const balcD = 1.15;
+      const balcLeftX = leftEdgeX + 0.15;
+      const balcRightX = balcLeftX + balcW;
+      const balcX = (balcLeftX + balcRightX) * 0.5;
+      mb.addBox(balcX, slabY, bodyFrontZ + balcD * 0.5, balcW, 0.16, balcD, 0xffffff, L_TILE);
+      // Charcoal / rusted balcony railings
+      mb.addBox(balcX, f2BaseY + 0.48, bodyFrontZ + balcD - 0.05, balcW, 0.92, 0.06, 0x334155, L_METAL);
+      mb.addBox(balcLeftX + 0.03, f2BaseY + 0.48, bodyFrontZ + balcD * 0.5, 0.06, 0.92, balcD, 0x334155, L_METAL);
+      mb.addBox(balcRightX - 0.03, f2BaseY + 0.48, bodyFrontZ + balcD * 0.5, 0.06, 0.92, balcD, 0x334155, L_METAL);
+
+      // Floor 2 Zone A (Balcony Zone): sliding glass door centered inside balcony with >= 0.35 m margin
+      const balcInnerMin = Math.max(leftEdgeX + CORNER_MARGIN, balcLeftX + 0.35);
+      const balcInnerMax = Math.min(rightEdgeX - CORNER_MARGIN, balcRightX - 0.35);
+      const balcInnerW = balcInnerMax - balcInnerMin;
+      if (balcInnerW >= 0.85) {
+        const bWinW = Math.min(1.55, balcInnerW);
+        const bWinH = Math.min(1.95, floor2H - 0.35);
+        addWindow(frontFace, (balcInnerMin + balcInnerMax) * 0.5, f2BaseY + 0.15 + bWinH * 0.5, bWinW, bWinH, 2, 0.9);
+      }
+
+      // Floor 2 Zone B (Right of Balcony): bedroom window with safe corner & balcony margins
+      const f2RightMin = balcRightX + MIN_GAP;
+      const f2RightMax = rightEdgeX - CORNER_MARGIN;
+      const f2RightW = f2RightMax - f2RightMin;
+      if (f2RightW >= 0.78) {
+        const rWinW = Math.min(1.30, f2RightW);
+        const rWinH = Math.min(1.22, floor2H - 0.85);
+        addWindow(frontFace, (f2RightMin + f2RightMax) * 0.5, f2BaseY + 0.80 + rWinH * 0.5, rWinW, rWinH, rWinW >= 1.0 ? 2 : 1, 0.85);
+      }
+
+      // Floor 2 Rear & Hook Side Windows
+      const f2RearW = Math.min(1.40, bodyW - 2 * CORNER_MARGIN);
+      if (f2RearW >= 0.80) {
+        addWindow(backFace, bodyCenterX, f2BaseY + 1.35, f2RearW, 1.15, f2RearW >= 1.0 ? 2 : 1, 0.7);
+      }
+      if (isHook) {
+        addWindow(leftFace, bodyCenterZ, f2BaseY + 1.35, 1.15, 1.15, 2, 0.75);
+      }
+
+      // Hanging vines draped over the 2nd-floor balcony railing when abandoned
+      if (decay > 0.20) {
+        const vineCount = Math.floor(3 + decay * 5);
+        for (let i = 0; i < vineCount; i++) {
+          const vx = balcLeftX + 0.25 + rng() * Math.max(0.2, balcW - 0.50);
+          const hangLen = 0.35 + rng() * (0.95 * decay);
+          const segs = Math.max(2, Math.floor(hangLen / 0.22));
+          for (let s = 0; s < segs; s++) {
+            const sy = f2BaseY + 0.92 - s * 0.20;
+            const jitterX = (rng() - 0.5) * 0.08;
+            mb.addBox(vx + jitterX, sy, bodyFrontZ + balcD + 0.04, 0.14, 0.22, 0.10, s % 2 === 0 ? 0x2f6b35 : 0x438f42, 18);
+          }
+        }
+      }
+
+      roofBaseY = f2BaseY + floor2H;
+    }
+
+    // 11. GABLE ROOF (Hidden when Cutaway Roof is enabled)
+    if (!cutawayRoof) {
+      mb.addGableRoof(
+        bodyCenterX, roofBaseY, bodyCenterZ,
+        bodyW, ridgeH, bodyD,
+        decay > 0.15 ? 0xd4ddd0 : 0xffffff,
+        wallColor, L_ROOF, L_WALL, 0.35
+      );
+      // Hanging creepers from front & back roof eaves when abandoned
+      if (decay > 0.20) {
+        const eaveVines = Math.floor(4 + decay * 8);
+        for (let i = 0; i < eaveVines; i++) {
+          const isFront = rng() > 0.32;
+          const vx = leftEdgeX - 0.15 + rng() * (bodyW + 0.30);
+          const vz = isFront ? (bodyFrontZ + 0.34) : (bodyBackZ - 0.34);
+          const segs = 2 + Math.floor(rng() * (2 + decay * 4));
+          for (let s = 0; s < segs; s++) {
+            mb.addBox(
+              vx + (rng() - 0.5) * 0.08,
+              roofBaseY - 0.06 - s * 0.21,
+              vz,
+              0.15, 0.23, 0.10,
+              s % 2 === 0 ? 0x2a5e2f : 0x428740,
+              18
+            );
+          }
+        }
+      }
+    }
+
+    // 12. ABANDONED OVERGROWTH: CLIMBING VINES, WILD BUSHES & RUBBLE
+    if (decay > 0.05) {
+      const rightFace = { id: 'right', dir: '+X', plane: rightEdgeX };
+      const totalWallH = roofBaseY - baseElev;
+
+      // Helper: grow an organic climbing vine up any wall plane
+      const addWallVine = (wallFace, startU, minU, maxU, maxH) => {
+        let u = startU;
+        let y = baseElev + 0.10;
+        const steps = Math.max(4, Math.floor(maxH / 0.24));
+        for (let s = 0; s < steps; s++) {
+          const thick = 0.14 + rng() * 0.12;
+          const col = s % 3 === 0 ? 0x29592d : (s % 3 === 1 ? 0x3b7a38 : 0x529944);
+          addWallBox(wallFace, u, y, 0.01, 0.09 + rng() * 0.05, thick, 0.26, col, 18, 0);
+          // Occasional side leaf cluster branching off stem
+          if (rng() < 0.48) {
+            const sideDir = rng() > 0.5 ? 1 : -1;
+            const bu = Math.max(minU, Math.min(maxU, u + sideDir * (0.15 + rng() * 0.14)));
+            addWallBox(wallFace, bu, y + 0.05, 0.01, 0.08, 0.18, 0.16, 0x4b8f42, 18, 0);
+          }
+          u = Math.max(minU, Math.min(maxU, u + (rng() - 0.5) * 0.24));
+          y += 0.22 + rng() * 0.04;
+          if (y > baseElev + maxH) break;
+        }
+      };
+
+      // Climbing vines on Front, Left, Right, and Back building walls
+      const frontVineCount = Math.floor(2 + decay * 5);
+      for (let i = 0; i < frontVineCount; i++) {
+        const u = leftEdgeX + 0.25 + rng() * Math.max(0.4, bodyW - 0.50);
+        addWallVine(frontFace, u, leftEdgeX + 0.15, rightEdgeX - 0.15, totalWallH * (0.45 + rng() * 0.52));
+      }
+
+      const sideVineCount = Math.floor(2 + decay * 4);
+      for (let i = 0; i < sideVineCount; i++) {
+        const uL = bodyBackZ + 0.30 + rng() * Math.max(0.4, bodyD - 0.60);
+        addWallVine(leftFace, uL, bodyBackZ + 0.18, bodyFrontZ - 0.18, totalWallH * (0.40 + rng() * 0.55));
+        const uR = bodyBackZ + 0.30 + rng() * Math.max(0.4, bodyD - 0.60);
+        addWallVine(rightFace, uR, bodyBackZ + 0.18, bodyFrontZ - 0.18, totalWallH * (0.40 + rng() * 0.55));
+      }
+
+      const backVineCount = Math.floor(2 + decay * 4);
+      for (let i = 0; i < backVineCount; i++) {
+        const uB = leftEdgeX + 0.25 + rng() * Math.max(0.4, bodyW - 0.50);
+        addWallVine(backFace, uB, leftEdgeX + 0.15, rightEdgeX - 0.15, totalWallH * (0.40 + rng() * 0.55));
+      }
+
+      // Canopy creepers & moss pads
+      if (canopyW > 0 && decay > 0.25) {
+        const cVines = Math.floor(2 + decay * 4);
+        for (let i = 0; i < cVines; i++) {
+          const cx = canopyX - canopyW * 0.45 + rng() * canopyW * 0.90;
+          const cz = bodyFrontZ + 0.25 + rng() * Math.max(0.3, canopyD - 0.40);
+          mb.addBox(cx, canopyY + 0.06, cz, 0.35 + rng() * 0.35, 0.08, 0.35 + rng() * 0.30, 0x3f7535, 19);
+        }
+      }
+
+      // Creeping vines over front & side perimeter fences
+      const fenceVineCount = Math.floor(3 + decay * 6);
+      for (let i = 0; i < fenceVineCount; i++) {
+        const fx = -halfW + 0.35 + rng() * Math.max(0.5, lotW - 0.70);
+        mb.addBox(fx, fenceH * (0.45 + rng() * 0.45), fenceZ + 0.08, 0.32 + rng() * 0.38, 0.35 + rng() * 0.40, 0.14, 0x356e32, 18);
+      }
+
+      // Wild overgrown yard bushes along fence corners & yard edges
+      const bushCount = Math.floor(3 + decay * 7);
+      for (let i = 0; i < bushCount; i++) {
+        const inFront = rng() > 0.35;
+        const bx = -halfW + 0.45 + rng() * Math.max(0.5, lotW - 0.90);
+        const bz = inFront
+          ? (bodyFrontZ + 0.55 + rng() * Math.max(0.4, (halfD - bodyFrontZ) - 0.95))
+          : (-halfD + 0.45 + rng() * Math.max(0.4, (bodyBackZ + halfD) - 0.85));
+        const bw = 0.42 + rng() * 0.55;
+        const bh = 0.32 + rng() * 0.42;
+        mb.addBox(bx, bh * 0.5, bz, bw, bh, bw * (0.8 + rng() * 0.4), i % 2 === 0 ? 0x3a7033 : 0x4f8a3c, 18);
+        mb.addBox(bx + 0.08, bh + 0.10, bz - 0.06, bw * 0.65, bh * 0.45, bw * 0.65, 0x5c9e44, 18);
+      }
+
+      // Scattered stone rubble / fallen roof tiles in yard & interior (visible on cutaway)
+      const rubbleCount = Math.floor(4 + decay * 8);
+      for (let i = 0; i < rubbleCount; i++) {
+        const rx = -halfW + 0.5 + rng() * Math.max(0.5, lotW - 1.0);
+        const rz = bodyFrontZ + 0.3 + rng() * Math.max(0.4, halfD - bodyFrontZ - 0.6);
+        const rw = 0.16 + rng() * 0.22;
+        const rh = 0.08 + rng() * 0.12;
+        const isTile = rng() > 0.45;
+        mb.addBox(rx, rh * 0.5 + 0.02, rz, rw, rh, rw * 0.85, isTile ? 0x475569 : 0x9ca3af, isTile ? 15 : 13);
+      }
+
+      if (cutawayRoof) {
+        const intDebris = Math.floor(3 + decay * 5);
+        for (let i = 0; i < intDebris; i++) {
+          const dx = leftEdgeX + 0.45 + rng() * Math.max(0.4, bodyW - 0.90);
+          const dz = bodyBackZ + 0.45 + rng() * Math.max(0.4, bodyD - 0.90);
+          mb.addBox(dx, baseElev + 0.09, dz, 0.22 + rng() * 0.20, 0.10, 0.18 + rng() * 0.20, 0x8b948e, 13);
+        }
+      }
+    }
+
+    const lotArea = lotW * lotD;
+    const buildingArea = bodyW * bodyD * (isTwoStorey ? 2 : 1);
+    return mb.build({
+      tierName,
+      lotArea,
+      buildingArea,
+      isTwoStorey,
+      features,
+      triCount: Math.floor(mb.indices.length / 3),
+      openingCount
+    });
+  }
+
+  // =========================================================================
+  // 5. WEBGL2 INITIALIZATION & SHADER PROGRAMS
+  // =========================================================================
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+  if (!gl) {
+    document.body.innerHTML = '<div style="padding:24px;color:#f87171;font-family:sans-serif;">WebGL2 tidak didukung oleh browser ini.</div>';
+    return;
+  }
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(prog));
+    }
+    return prog;
+  }
+
+  // --- Main 3D Scene Shader (Hybrid Pixel Art + Cook-Torrance PBR + World Weathering) ---
+  const sceneVS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec3 aNormal;
+  layout(location = 2) in vec2 aUv;
+  layout(location = 3) in vec3 aColor;
+  layout(location = 4) in float aTexLayer;
+  layout(location = 5) in float aEmissive;
+
+  uniform mat4 uViewProj;
+  out vec3 vWorldPos;
+  out vec3 vNormal;
+  out vec2 vUv;
+  out vec3 vColor;
+  out float vTexLayer;
+  out float vEmissive;
+
+  void main() {
+    vWorldPos = aPos;
+    vNormal = aNormal;
+    vUv = aUv;
+    vColor = aColor;
+    vTexLayer = aTexLayer;
+    vEmissive = aEmissive;
+    gl_Position = uViewProj * vec4(aPos, 1.0);
+  }`;
+
+  const sceneFS = `#version 300 es
+  precision highp float;
+  precision highp sampler2DArray;
+
+  in vec3 vWorldPos;
+  in vec3 vNormal;
+  in vec2 vUv;
+  in vec3 vColor;
+  in float vTexLayer;
+  in float vEmissive;
+
+  uniform sampler2DArray uAlbedoArray;
+  uniform sampler2DArray uNormalArray;
+  uniform sampler2DArray uPbrArray;
+  uniform vec3 uCamPos;
+  uniform vec3 uSunDir;
+  uniform float uDusk;
+  uniform float uAbandoned;
+  uniform float uOvergrowth;
+  uniform float uPbrEnabled;
+  uniform float uTime;
+
+  out vec4 outColor;
+
+  const float PI = 3.14159265359;
+
+  // 4x4 Bayer ordered dithering threshold (subtle pixel-art finish)
+  float bayer4(vec2 p) {
+    int x = int(mod(p.x, 4.0));
+    int y = int(mod(p.y, 4.0));
+    int idx = y * 4 + x;
+    float m[16] = float[16](
+       0.0,  8.0,  2.0, 10.0,
+      12.0,  4.0, 14.0,  6.0,
+       3.0, 11.0,  1.0,  9.0,
+      15.0,  7.0, 13.0,  5.0
+    );
+    return (m[idx] + 0.5) / 16.0;
+  }
+
+  // Deterministic 3D value noise for non-repeating world-space weathering
+  float hash31(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float vnoise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
+    float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
+    float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
+    float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
+    float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
+    float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
+    float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
+    float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
+    float nx00 = mix(n000, n100, f.x);
+    float nx10 = mix(n010, n110, f.x);
+    float nx01 = mix(n001, n101, f.x);
+    float nx11 = mix(n011, n111, f.x);
+    float nxy0 = mix(nx00, nx10, f.y);
+    float nxy1 = mix(nx01, nx11, f.y);
+    return mix(nxy0, nxy1, f.z);
+  }
+
+  float fbm3(vec3 p) {
+    float v = 0.0;
+    float a = 0.55;
+    for (int i = 0; i < 3; i++) {
+      v += a * vnoise(p);
+      p = p * 2.03 + vec3(17.1, 31.7, 11.3);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  // Tangent-space normal transform using screen-space derivatives + analytic fallback
+  vec3 perturbNormal(vec3 N, vec3 worldPos, vec2 uv, vec3 mapN) {
+    vec3 dp1 = dFdx(worldPos);
+    vec3 dp2 = dFdy(worldPos);
+    vec2 duv1 = dFdx(uv);
+    vec2 duv2 = dFdy(uv);
+
+    vec3 dp2perp = cross(dp2, N);
+    vec3 dp1perp = cross(N, dp1);
+    vec3 T = dp2perp * duv1.x + dp1perp * duv2.x;
+    vec3 B = dp2perp * duv1.y + dp1perp * duv2.y;
+    float invMax = max(dot(T, T), dot(B, B));
+
+    if (invMax > 1e-8) {
+      float scale = inversesqrt(invMax);
+      mat3 TBN = mat3(T * scale, B * scale, N);
+      return normalize(TBN * mapN);
+    }
+    vec3 fallbackT = abs(N.y) < 0.99 ? normalize(cross(vec3(0.0, 1.0, 0.0), N)) : vec3(1.0, 0.0, 0.0);
+    vec3 fallbackB = normalize(cross(N, fallbackT));
+    return normalize(mat3(fallbackT, fallbackB, N) * mapN);
+  }
+
+  // Cook-Torrance PBR helpers (GGX Distribution, Smith-Schlick Geometry, Fresnel-Schlick)
+  float distributionGGX(float NdotH, float rough) {
+    float a = rough * rough;
+    float a2 = a * a;
+    float denom = NdotH * NdotH * (a2 - 1.0) + 1.0;
+    return a2 / max(PI * denom * denom, 1e-5);
+  }
+
+  float geometrySchlickGGX(float NdotV, float rough) {
+    float r = rough + 1.0;
+    float k = (r * r) / 8.0;
+    return NdotV / max(NdotV * (1.0 - k) + k, 1e-5);
+  }
+
+  float geometrySmith(float NdotV, float NdotL, float rough) {
+    return geometrySchlickGGX(NdotV, rough) * geometrySchlickGGX(NdotL, rough);
+  }
+
+  vec3 fresnelSchlick(float cosTheta, vec3 F0) {
+    return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+  }
+
+  vec3 fresnelSchlickRoughness(float cosTheta, vec3 F0, float rough) {
+    return F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+  }
+
+  // Procedural sky + ground environment reflection for IBL
+  vec3 sampleEnvSky(vec3 dir, float dusk, float abandoned) {
+    float up = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
+    vec3 dayZenith   = mix(vec3(0.24, 0.52, 0.86), vec3(0.32, 0.42, 0.39), abandoned);
+    vec3 dayHorizon  = mix(vec3(0.72, 0.84, 0.94), vec3(0.56, 0.62, 0.58), abandoned);
+    vec3 dayGround   = mix(vec3(0.22, 0.25, 0.20), vec3(0.16, 0.19, 0.15), abandoned);
+
+    vec3 duskZenith  = mix(vec3(0.03, 0.06, 0.16), vec3(0.03, 0.06, 0.08), abandoned);
+    vec3 duskHorizon = mix(vec3(0.28, 0.18, 0.28), vec3(0.14, 0.16, 0.17), abandoned);
+    vec3 duskGround  = vec3(0.05, 0.06, 0.07);
+
+    vec3 zenith  = mix(dayZenith, duskZenith, dusk);
+    vec3 horizon = mix(dayHorizon, duskHorizon, dusk);
+    vec3 ground  = mix(dayGround, duskGround, dusk);
+
+    if (dir.y >= 0.0) {
+      return mix(horizon, zenith, pow(clamp(dir.y, 0.0, 1.0), 0.55));
+    }
+    return mix(horizon, ground, pow(clamp(-dir.y, 0.0, 1.0), 0.6));
+  }
+
+  // ACES Filmic Tone Mapping
+  vec3 acesToneMap(vec3 x) {
+    const float a = 2.51;
+    const float b = 0.03;
+    const float c = 2.43;
+    const float d = 0.59;
+    const float e = 0.14;
+    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+  }
+
+  void main() {
+    float layer = floor(vTexLayer + 0.5);
+    vec3 texSrgb = texture(uAlbedoArray, vec3(vUv, layer)).rgb;
+    vec3 mapN    = texture(uNormalArray, vec3(vUv, layer)).xyz * 2.0 - 1.0;
+    vec4 orm     = texture(uPbrArray,    vec3(vUv, layer));
+
+    vec3 baseSrgb   = texSrgb * vColor;
+    float roughness = clamp(orm.r, 0.05, 0.98);
+    float metallic  = clamp(orm.g, 0.0, 1.0);
+    float texAO     = clamp(orm.b, 0.25, 1.0);
+
+    vec3 geoN = normalize(vNormal);
+
+    // Pixel-snapped world-space coordinates (16 px/m) for organic NON-REPEATING weathering
+    vec3 snapPos = floor(vWorldPos * 16.0) / 16.0;
+    float macroNoise  = fbm3(snapPos * 0.42 + vec3(3.1, 0.0, 7.4));
+    float streakNoise = fbm3(vec3(snapPos.x * 2.4, snapPos.y * 0.28, snapPos.z * 2.4));
+    float decayMask   = uAbandoned * uOvergrowth;
+
+    // Apply natural world-space weathering to weathered concrete walls (layer 12) & trims
+    if (decayMask > 0.02 && (abs(layer - 12.0) < 0.5 || abs(layer - 11.0) < 0.5 || abs(layer - 13.0) < 0.5)) {
+      // 1. Subtle large-scale plaster tonal stain (breaks all tiling repetition!)
+      baseSrgb *= mix(0.86, 1.08, macroNoise);
+
+      // 2. Vertical rain grime streaks (non-repeating world X/Z)
+      float verticalFace = 1.0 - abs(geoN.y);
+      float rainStreak = smoothstep(0.56, 0.80, streakNoise) * verticalFace * decayMask * 0.45;
+      baseSrgb = mix(baseSrgb, baseSrgb * vec3(0.56, 0.59, 0.52), rainStreak);
+      roughness = mix(roughness, 0.58, rainStreak * 0.7); // damp streaks catch subtle sheen
+
+      // 3. True ground-up rising dampness & moss (only near ground y < 0.85m, never repeating!)
+      float groundBand = 1.0 - smoothstep(0.05, 0.95 + macroNoise * 0.55, vWorldPos.y);
+      float dampMoss = clamp(groundBand * (0.45 + 0.55 * macroNoise) * decayMask, 0.0, 1.0);
+      vec3 mossTint = mix(vec3(0.24, 0.29, 0.20), vec3(0.20, 0.34, 0.17), smoothstep(0.45, 0.75, streakNoise));
+      baseSrgb = mix(baseSrgb, mossTint, dampMoss * 0.72);
+      roughness = mix(roughness, 0.62, dampMoss * 0.4);
+      texAO *= mix(1.0, 0.78, dampMoss);
+
+      // 4. Occasional organic raw-concrete exposed patches (irregular world shapes, NOT brown squares)
+      float flakeMask = smoothstep(0.73, 0.79, macroNoise) * verticalFace * decayMask;
+      baseSrgb = mix(baseSrgb, vec3(0.45, 0.43, 0.40), flakeMask * 0.55);
+      roughness = mix(roughness, 0.96, flakeMask);
+    } else if (decayMask > 0.02) {
+      // Subtle macro color break-up for roofs, paving, foliage & fences
+      baseSrgb *= mix(0.92, 1.06, macroNoise);
+    }
+
+    vec3 L = normalize(uSunDir);
+    vec3 V = normalize(uCamPos - vWorldPos);
+    vec3 N = uPbrEnabled > 0.5 ? perturbNormal(geoN, vWorldPos, vUv, mapN) : geoN;
+
+    vec3 finalColor;
+
+    if (uPbrEnabled > 0.5) {
+      // Convert sRGB albedo to linear color space for physically accurate lighting
+      vec3 albedo = pow(max(baseSrgb, vec3(0.0)), vec3(2.2));
+      vec3 H = normalize(V + L);
+
+      float NdotL = max(dot(N, L), 0.0);
+      float NdotV = max(dot(N, V), 0.001);
+      float NdotH = max(dot(N, H), 0.0);
+      float HdotV = max(dot(H, V), 0.0);
+
+      // Direct sunlight radiance
+      vec3 daySunCol  = mix(vec3(3.1, 2.95, 2.65), vec3(2.35, 2.30, 2.05), uAbandoned);
+      vec3 duskSunCol = mix(vec3(1.55, 0.82, 0.62), vec3(0.95, 0.70, 0.56), uAbandoned);
+      vec3 sunRadiance = mix(daySunCol, duskSunCol, uDusk);
+
+      // Cook-Torrance specular BRDF
+      vec3 F0 = mix(vec3(0.04), albedo, metallic);
+      float D = distributionGGX(NdotH, roughness);
+      float G = geometrySmith(NdotV, NdotL, roughness);
+      vec3  F = fresnelSchlick(HdotV, F0);
+
+      vec3 specular = (D * G * F) / max(4.0 * NdotV * NdotL, 0.001);
+      vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
+      vec3 directLo = (kD * albedo / PI + specular) * sunRadiance * NdotL;
+
+      // Procedural Image-Based Lighting (Hemisphere Diffuse + Fresnel Specular Sky Reflection)
+      vec3 envIrradiance = sampleEnvSky(N, uDusk, uAbandoned);
+      vec3 R = reflect(-V, N);
+      vec3 envSpecColor  = mix(sampleEnvSky(R, uDusk, uAbandoned), envIrradiance, roughness * roughness);
+      vec3 F_ibl = fresnelSchlickRoughness(NdotV, F0, roughness);
+      vec3 kD_ibl = (vec3(1.0) - F_ibl) * (1.0 - metallic);
+
+      // Ground contact AO + face orientation AO + baked pixel crevice AO
+      float groundAO = mix(0.76, 1.0, smoothstep(0.0, 0.45, vWorldPos.y));
+      float hemiAO   = 0.78 + 0.22 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+      float ao = texAO * groundAO * hemiAO;
+
+      float iblIntensity = mix(1.05, 0.78, uDusk);
+      vec3 ambientDiffuse  = kD_ibl * albedo * envIrradiance * iblIntensity;
+      vec3 ambientSpecular = F_ibl * envSpecColor * mix(1.0, 0.18, roughness) * (1.05 - 0.35 * uDusk);
+
+      vec3 linearLit = (ambientDiffuse + ambientSpecular) * ao + directLo;
+
+      // Warm emissive windows & dim flickering porch bulb in Dusk mode
+      if (uDusk > 0.5 && vEmissive > 0.1) {
+        float flicker = uAbandoned > 0.5
+          ? (0.55 + 0.45 * step(0.18, fract(sin(floor(uTime * 11.0) * 78.233) * 43758.5453)))
+          : 1.0;
+        vec3 warmGlow = vec3(2.4, 1.45, 0.42) * vEmissive * (uAbandoned > 0.5 ? 0.65 * flicker : 1.15);
+        linearLit += warmGlow;
+      }
+
+      // ACES Filmic Tone Mapping + Gamma Correction + ultra-subtle pixel micro-dither
+      vec3 mapped = acesToneMap(linearLit);
+      finalColor = pow(mapped, vec3(1.0 / 2.2));
+      float microDither = (bayer4(gl_FragCoord.xy) - 0.5) * 0.022;
+      finalColor = clamp(finalColor + microDither, 0.0, 1.0);
+    } else {
+      // Classic Cel-Shaded Hybrid Pixel Art fallback when PBR toggle is OFF
+      float ndl = max(dot(geoN, L), 0.0);
+      float dither = (bayer4(gl_FragCoord.xy) - 0.5) * 0.14;
+      float cel = floor((ndl + dither) * 3.5 + 0.5) / 3.5;
+      float ao = (0.82 + 0.18 * clamp(geoN.y * 0.5 + 0.5, 0.0, 1.0)) * texAO;
+
+      vec3 dayAmbient  = mix(vec3(0.46, 0.50, 0.56), vec3(0.38, 0.43, 0.40), uAbandoned);
+      vec3 daySun      = mix(vec3(0.72, 0.69, 0.62), vec3(0.58, 0.57, 0.50), uAbandoned);
+      vec3 duskAmbient = mix(vec3(0.16, 0.21, 0.34), vec3(0.12, 0.16, 0.18), uAbandoned);
+      vec3 duskSun     = mix(vec3(0.42, 0.28, 0.36), vec3(0.28, 0.24, 0.22), uAbandoned);
+
+      vec3 lit = baseSrgb * (mix(dayAmbient, duskAmbient, uDusk) + mix(daySun, duskSun, uDusk) * cel) * ao;
+      if (uDusk > 0.5 && vEmissive > 0.1) {
+        float flicker = uAbandoned > 0.5
+          ? (0.55 + 0.45 * step(0.18, fract(sin(floor(uTime * 11.0) * 78.233) * 43758.5453)))
+          : 1.0;
+        vec3 warmGlow = vec3(1.0, 0.78, 0.38) * vEmissive * (uAbandoned > 0.5 ? 0.72 * flicker : 1.15);
+        lit = mix(lit, warmGlow, uAbandoned > 0.5 ? 0.62 : 0.78);
+      }
+      finalColor = lit;
+    }
+
+    outColor = vec4(finalColor, 1.0);
+  }`;
+
+  // --- Fullscreen Pixelation Post-Pass Shader ---
+  const postVS = `#version 300 es
+  precision highp float;
+  out vec2 vUv;
+  void main() {
+    vec2 pos[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+    vUv = pos[gl_VertexID] * 0.5 + 0.5;
+    gl_Position = vec4(pos[gl_VertexID], 0.0, 1.0);
+  }`;
+
+  const postFS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uSceneTex;
+  out vec4 outColor;
+  void main() {
+    outColor = texture(uSceneTex, vUv);
+  }`;
+
+  // --- Wireframe / Collider Line Shader ---
+  const lineVS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec3 aColor;
+  uniform mat4 uViewProj;
+  out vec3 vColor;
+  void main() {
+    vColor = aColor;
+    gl_Position = uViewProj * vec4(aPos, 1.0);
+  }`;
+
+  const lineFS = `#version 300 es
+  precision highp float;
+  in vec3 vColor;
+  out vec4 outColor;
+  void main() {
+    outColor = vec4(vColor, 1.0);
+  }`;
+
+  const sceneProg = createProgram(sceneVS, sceneFS);
+  const postProg = createProgram(postVS, postFS);
+  const lineProg = createProgram(lineVS, lineFS);
+  const pbrTex = createPixelArtPBRTextures(gl);
+
+  // Offscreen FBO for Hybrid Pixel Art downsampling
+  const fbo = gl.createFramebuffer();
+  const fboTex = gl.createTexture();
+  const fboDepth = gl.createRenderbuffer();
+  let fboW = 1, fboH = 1;
+
+  function resizeFBO(w, h) {
+    if (w === fboW && h === fboH) return;
+    fboW = Math.max(1, w);
+    fboH = Math.max(1, h);
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fboW, fboH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    gl.bindRenderbuffer(gl.RENDERBUFFER, fboDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, fboW, fboH);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fboDepth);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  // VAOs & Buffers
+  const houseVAO = gl.createVertexArray();
+  const bufs = {
+    pos: gl.createBuffer(), norm: gl.createBuffer(), uv: gl.createBuffer(),
+    col: gl.createBuffer(), layer: gl.createBuffer(), emis: gl.createBuffer(),
+    idx: gl.createBuffer()
+  };
+  let houseIndexCount = 0;
+
+  const gridVAO = gl.createVertexArray();
+  const gridPosBuf = gl.createBuffer();
+  const gridColBuf = gl.createBuffer();
+  let gridVertCount = 0;
+
+  const colliderVAO = gl.createVertexArray();
+  const colliderPosBuf = gl.createBuffer();
+  const colliderColBuf = gl.createBuffer();
+  let colliderVertCount = 0;
+
+  const postVAO = gl.createVertexArray();
+
+  // =========================================================================
+  // 6. STATE, CAMERA & GEOMETRY UPLOAD
+  // =========================================================================
+  const state = {
+    lotW: 6.0,
+    lotD: 10.0,
+    height: 3.6,
+    variant: 'C',
+    pixelScale: 2,
+    abandoned: true,
+    overgrowth: 0.8,
+    cutawayRoof: false,
+    showColliders: false,
+    showGrid: true,
+    duskMode: false,
+    pbrEnabled: true,
+    autoRotate: false
+  };
+
+  const cam = {
+    yaw: 0.62,
+    pitch: 0.44,
+    dist: 17.0,
+    target: [0, 1.8, 0]
+  };
+
+  let currentMeshData = null;
+
+  function pushBoxEdges(verts, cols, x, y, z, w, h, d, rgb) {
+    const hx = w * 0.5, hy = h * 0.5, hz = d * 0.5;
+    const c = [
+      [x-hx, y-hy, z-hz], [x+hx, y-hy, z-hz], [x+hx, y+hy, z-hz], [x-hx, y+hy, z-hz],
+      [x-hx, y-hy, z+hz], [x+hx, y-hy, z+hz], [x+hx, y+hy, z+hz], [x-hx, y+hy, z+hz]
+    ];
+    const edges = [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7]
+    ];
+    for (const [a, b] of edges) {
+      verts.push(...c[a], ...c[b]);
+      cols.push(...rgb, ...rgb);
+    }
+  }
+
+  function rebuildOverlayLines() {
+    const uploadLines = (vao, posBuf, colBuf, verts, cols) => {
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cols), gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      gl.bindVertexArray(null);
+    };
+
+    const gVerts = [], gCols = [];
+    if (state.showGrid) {
+      const gSize = 12;
+      const gCol = state.duskMode ? [0.16, 0.22, 0.32] : [0.32, 0.39, 0.42];
+      for (let i = -gSize; i <= gSize; i++) {
+        gVerts.push(i, -0.02, -gSize, i, -0.02, gSize);
+        gCols.push(...gCol, ...gCol);
+        gVerts.push(-gSize, -0.02, i, gSize, -0.02, i);
+        gCols.push(...gCol, ...gCol);
+      }
+    }
+    gridVertCount = gVerts.length / 3;
+    uploadLines(gridVAO, gridPosBuf, gridColBuf, gVerts, gCols);
+
+    const cVerts = [], cCols = [];
+    if (state.showColliders && currentMeshData) {
+      for (const col of currentMeshData.colliders) {
+        const rgb = col.kind === 'gate' ? [0.96, 0.62, 0.04] : [0.22, 0.74, 0.97];
+        pushBoxEdges(cVerts, cCols, col.x, col.y, col.z, col.w, col.h, col.d, rgb);
+      }
+    }
+    colliderVertCount = cVerts.length / 3;
+    uploadLines(colliderVAO, colliderPosBuf, colliderColBuf, cVerts, cCols);
+  }
+
+  function rebuildHouse() {
+    currentMeshData = buildAdaptiveModernHouseMesh(state);
+    const m = currentMeshData;
+
+    gl.bindVertexArray(houseVAO);
+    const bindAttr = (buf, loc, data, size) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+    bindAttr(bufs.pos, 0, m.positions, 3);
+    bindAttr(bufs.norm, 1, m.normals, 3);
+    bindAttr(bufs.uv, 2, m.uvs, 2);
+    bindAttr(bufs.col, 3, m.colors, 3);
+    bindAttr(bufs.layer, 4, m.texLayers, 1);
+    bindAttr(bufs.emis, 5, m.emissives, 1);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufs.idx);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.indices, gl.DYNAMIC_DRAW);
+    houseIndexCount = m.indices.length;
+    gl.bindVertexArray(null);
+
+    rebuildOverlayLines();
+    updateReadoutUI(m);
+  }
+
+  function updateReadoutUI(m) {
+    document.getElementById('rdType').textContent = m.metadata.tierName;
+    document.getElementById('rdArea').textContent =
+      `Kavling ${m.metadata.lotArea.toFixed(1)} m² · Bangunan ~${m.metadata.buildingArea.toFixed(1)} m² · ${m.metadata.isTwoStorey ? '2 Lantai' : '1 Lantai'}`;
+    const tagsEl = document.getElementById('rdTags');
+    tagsEl.innerHTML = m.metadata.features.map((f, i) => {
+      const cls = i % 3 === 1 ? 'tag emerald' : (i % 3 === 2 ? 'tag amber' : 'tag');
+      return `<span class="${cls}">${f}</span>`;
+    }).join('');
+    document.getElementById('rdTris').textContent = m.metadata.triCount.toLocaleString('id-ID');
+    document.getElementById('rdCols').textContent = m.colliders.length;
+    document.getElementById('rdOpenings').textContent = m.metadata.openingCount;
+  }
+
+  // =========================================================================
+  // 7. ORBIT / PAN / ZOOM CONTROLS (Mouse + Touch)
+  // =========================================================================
+  let dragMode = null;
+  let lastX = 0, lastY = 0;
+  let pinchDist = 0;
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('mousedown', e => {
+    dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener('mouseup', () => { dragMode = null; });
+  window.addEventListener('mousemove', e => {
+    if (!dragMode) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (dragMode === 'orbit') {
+      cam.yaw -= dx * 0.007;
+      cam.pitch = Math.max(0.12, Math.min(1.42, cam.pitch + dy * 0.007));
+    } else if (dragMode === 'pan') {
+      const s = cam.dist * 0.0014;
+      const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+      cam.target[0] -= rx * dx * s;
+      cam.target[2] -= rz * dx * s;
+      cam.target[1] += dy * s;
+    }
+  });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    cam.dist = Math.max(6.5, Math.min(34.0, cam.dist * (1 + Math.sign(e.deltaY) * 0.09)));
+  }, { passive: false });
+
+  // Touch support
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      dragMode = 'orbit';
+      lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      dragMode = 'pinch';
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 1 && dragMode === 'orbit') {
+      const dx = e.touches[0].clientX - lastX;
+      const dy = e.touches[0].clientY - lastY;
+      lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+      cam.yaw -= dx * 0.008;
+      cam.pitch = Math.max(0.12, Math.min(1.42, cam.pitch + dy * 0.008));
+    } else if (e.touches.length === 2 && dragMode === 'pinch') {
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (pinchDist > 0) cam.dist = Math.max(6.5, Math.min(34.0, cam.dist * (pinchDist / d)));
+      pinchDist = d;
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchend', () => { dragMode = null; });
+
+  // =========================================================================
+  // 8. UI BINDINGS, PRESETS & EXPORT BUILDER JS
+  // =========================================================================
+  const slLotW = document.getElementById('slLotW');
+  const slLotD = document.getElementById('slLotD');
+  const slHeight = document.getElementById('slHeight');
+  const slPixel = document.getElementById('slPixel');
+  const slOvergrowth = document.getElementById('slOvergrowth');
+
+  const syncSliders = () => {
+    slLotW.value = state.lotW;
+    slLotD.value = state.lotD;
+    slHeight.value = state.height;
+    slPixel.value = state.pixelScale;
+    slOvergrowth.value = Math.round(state.overgrowth * 100);
+    document.getElementById('valLotW').textContent = state.lotW.toFixed(2) + ' m';
+    document.getElementById('valLotD').textContent = state.lotD.toFixed(2) + ' m';
+    document.getElementById('valHeight').textContent = state.height.toFixed(2) + ' m' + (state.height >= 5.0 ? ' (2 Lt)' : '');
+    document.getElementById('valPixel').textContent = state.pixelScale === 1 ? '1x Sharp 3D' : `${state.pixelScale}x Hybrid`;
+    document.getElementById('valOvergrowth').textContent = Math.round(state.overgrowth * 100) + '%';
+    document.getElementById('btnVarC').classList.toggle('active', state.variant === 'C');
+    document.getElementById('btnVarC2').classList.toggle('active', state.variant === 'C2');
+  };
+
+  slLotW.addEventListener('input', () => { state.lotW = parseFloat(slLotW.value); syncSliders(); rebuildHouse(); });
+  slLotD.addEventListener('input', () => { state.lotD = parseFloat(slLotD.value); syncSliders(); rebuildHouse(); });
+  slHeight.addEventListener('input', () => { state.height = parseFloat(slHeight.value); syncSliders(); rebuildHouse(); });
+  slPixel.addEventListener('input', () => { state.pixelScale = parseInt(slPixel.value, 10); syncSliders(); });
+  slOvergrowth.addEventListener('input', () => { state.overgrowth = parseInt(slOvergrowth.value, 10) / 100; syncSliders(); rebuildHouse(); });
+
+  document.getElementById('btnVarC').addEventListener('click', () => { state.variant = 'C'; syncSliders(); rebuildHouse(); });
+  document.getElementById('btnVarC2').addEventListener('click', () => { state.variant = 'C2'; syncSliders(); rebuildHouse(); });
+
+  const bindToggle = (id, key, extraClass, onToggle) => {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => {
+      state[key] = !state[key];
+      el.classList.toggle('active', state[key]);
+      if (extraClass) el.classList.toggle(extraClass, state[key]);
+      if (onToggle) onToggle();
+    });
+  };
+
+  bindToggle('btnAbandoned', 'abandoned', 'emerald', rebuildHouse);
+  bindToggle('btnCutaway', 'cutawayRoof', null, rebuildHouse);
+  bindToggle('btnColliders', 'showColliders', null, rebuildOverlayLines);
+  bindToggle('btnGrid', 'showGrid', null, rebuildOverlayLines);
+  bindToggle('btnDusk', 'duskMode', 'amber', rebuildOverlayLines);
+  bindToggle('btnPbr', 'pbrEnabled', null, null);
+  bindToggle('btnAutoRotate', 'autoRotate', null, null);
+
+  document.getElementById('btnCollapse').addEventListener('click', () => {
+    const p = document.getElementById('studioPanel');
+    p.classList.toggle('collapsed');
+    document.getElementById('btnCollapse').textContent = p.classList.contains('collapsed') ? '+' : '−';
+  });
+
+  const PRESETS = {
+    mini:  { lotW: 4.5, lotD: 7.5, height: 3.4, variant: 'C' },
+    t30c:  { lotW: 6.0, lotD: 10.0, height: 3.6, variant: 'C' },
+    t30c2: { lotW: 6.0, lotD: 10.0, height: 3.6, variant: 'C2' },
+    t45:   { lotW: 8.0, lotD: 11.0, height: 4.0, variant: 'C' },
+    t70:   { lotW: 10.5, lotD: 12.5, height: 4.2, variant: 'C' },
+    lt2:   { lotW: 6.0, lotD: 10.0, height: 6.2, variant: 'C2' }
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.assign(state, PRESETS[btn.dataset.preset]);
+      syncSliders();
+      rebuildHouse();
+    });
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const snippet = `// Generated by Adaptive Hybrid Pixel Art 3D House Builder
+// Preset: ${currentMeshData.metadata.tierName}
+export const ADAPTIVE_HOUSE_CONFIG = ${JSON.stringify({
+  lotW: state.lotW,
+  lotD: state.lotD,
+  height: state.height,
+  variant: state.variant,
+  cutawayRoof: state.cutawayRoof,
+  abandoned: state.abandoned,
+  overgrowth: state.overgrowth
+}, null, 2)};
+
+export ${buildAdaptiveModernHouseMesh.toString()}
+`;
+    // Copy to clipboard via execCommand fallback
+    const ta = document.createElement('textarea');
+    ta.value = snippet;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+
+    // Trigger standalone .js download
+    const blob = new Blob([snippet], { type: 'application/javascript' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `AdaptiveHouse_${state.lotW}x${state.lotD}_${state.variant}.js`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Builder JS disalin & diunduh!');
+  });
+
+  // =========================================================================
+  // 9. RENDER LOOP
+  // =========================================================================
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function render() {
+    resizeCanvas();
+    if (state.autoRotate && !dragMode) {
+      cam.yaw += 0.004;
+    }
+    const scaledW = Math.max(1, Math.floor(canvas.width / state.pixelScale));
+    const scaledH = Math.max(1, Math.floor(canvas.height / state.pixelScale));
+    resizeFBO(scaledW, scaledH);
+
+    const eye = [
+      cam.target[0] + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist,
+      cam.target[1] + Math.sin(cam.pitch) * cam.dist,
+      cam.target[2] + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist
+    ];
+    const proj = Mat4.perspective(0.72, canvas.width / canvas.height, 0.2, 120.0);
+    const view = Mat4.lookAt(eye, cam.target, [0, 1, 0]);
+    const viewProj = Mat4.multiply(proj, view);
+
+    // 1. Render 3D Scene into Offscreen Pixelated FBO
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, fboW, fboH);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    if (state.duskMode) {
+      if (state.abandoned) gl.clearColor(0.05, 0.08, 0.11, 1.0);
+      else gl.clearColor(0.06, 0.09, 0.17, 1.0);
+    } else {
+      if (state.abandoned) gl.clearColor(0.46, 0.53, 0.50, 1.0);
+      else gl.clearColor(0.54, 0.72, 0.88, 1.0);
+    }
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    gl.useProgram(sceneProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(sceneProg, 'uViewProj'), false, viewProj);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uCamPos'), eye);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunDir'), state.duskMode ? [-0.6, 0.35, 0.7] : [0.55, 0.85, 0.45]);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uDusk'), state.duskMode ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uAbandoned'), state.abandoned ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uOvergrowth'), state.overgrowth);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uPbrEnabled'), state.pbrEnabled ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uTime'), performance.now() * 0.001);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, pbrTex.albedoTex);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uAlbedoArray'), 0);
+
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, pbrTex.normalTex);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uNormalArray'), 1);
+
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, pbrTex.pbrTex);
+    gl.uniform1i(gl.getUniformLocation(sceneProg, 'uPbrArray'), 2);
+
+    gl.bindVertexArray(houseVAO);
+    gl.drawElements(gl.TRIANGLES, houseIndexCount, gl.UNSIGNED_INT, 0);
+    gl.bindVertexArray(null);
+
+    // Draw Ground Grid inside scene pass so depth testing occludes it cleanly behind the house
+    if (gridVertCount > 0) {
+      gl.useProgram(lineProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, 'uViewProj'), false, viewProj);
+      gl.bindVertexArray(gridVAO);
+      gl.drawArrays(gl.LINES, 0, gridVertCount);
+      gl.bindVertexArray(null);
+    }
+
+    // 2. Blit Offscreen FBO to Screen with GL_NEAREST
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
+
+    gl.useProgram(postProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fboTex);
+    gl.uniform1i(gl.getUniformLocation(postProg, 'uSceneTex'), 0);
+    gl.bindVertexArray(postVAO);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+
+    // 3. Draw Crisp Collider Wireframes on top when toggled ON
+    if (colliderVertCount > 0) {
+      gl.useProgram(lineProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, 'uViewProj'), false, viewProj);
+      gl.bindVertexArray(colliderVAO);
+      gl.drawArrays(gl.LINES, 0, colliderVertCount);
+      gl.bindVertexArray(null);
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  window.onload = () => {
+    syncSliders();
+    rebuildHouse();
+    render();
+  };
+})();
+</script>
+</body>
+</html>
