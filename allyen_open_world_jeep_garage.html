@@ -292,6 +292,262 @@
     #minimap { width: 110px; height: 110px; }
     .minimap-cap { display: none; }
   }
+
+  /* === Mobile: wajib landscape + kontrol sentuh adaptive === */
+  #rotateOverlay, #startOverlay {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    align-items: center; justify-content: center; text-align: center;
+    background: rgba(20,34,29,.92); backdrop-filter: blur(6px);
+    color: #fff5d6; padding: 24px;
+  }
+  #rotateOverlay { z-index: 110; }
+  #rotateOverlay .box, #startOverlay .box { max-width: 420px; }
+  #rotateOverlay .phone { font-size: 64px; display: block; animation: rotPhone 1.6s ease-in-out infinite; }
+  @keyframes rotPhone { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
+  #rotateOverlay h2, #startOverlay h2 { margin: 14px 0 6px; font-size: 24px; }
+  #rotateOverlay p, #startOverlay p { margin: 0; color: #c7d6b6; font-size: 15px; line-height: 1.5; }
+  #btnStartGame {
+    margin-top: 20px; padding: 16px 34px; font-size: 19px; font-weight: 800;
+    color: #47332a; background: #ffb84e; border: 3px solid #604333; border-radius: 14px;
+    box-shadow: 0 4px #4c352b; cursor: pointer; touch-action: manipulation;
+  }
+  #btnStartGame:active { transform: translateY(3px); box-shadow: 0 1px #4c352b; }
+  @media (pointer: coarse) and (orientation: portrait) {
+    #rotateOverlay { display: flex; }
+    #glCanvas { filter: blur(5px) brightness(.6); }
+  }
+  #touchUI { display: none; }
+  @media (pointer: coarse) and (orientation: landscape) {
+    #touchUI { display: block; }
+    .controls-hint { display: none; }
+    .minimap-wrap { display: none; }
+    .hud-top-right { display: none; }
+    .badge-card { width: min(230px, 34vw); padding: 8px 10px; }
+    .hud-top-left { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); }
+    .hud-top-right { top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); }
+  }
+  #joyZone {
+    position: fixed; left: 0; bottom: 0; width: 46vw; height: 72dvh; z-index: 20;
+    touch-action: none; -webkit-tap-highlight-color: transparent;
+  }
+  #joyBase, #joyKnob {
+    position: fixed; z-index: 21; border-radius: 50%; pointer-events: none;
+    display: none; transform: translate(-50%,-50%);
+  }
+  #joyBase {
+    width: 34vmin; height: 34vmin; max-width: 170px; max-height: 170px;
+    border: 3px solid rgba(255,245,214,.55); background: rgba(38,59,53,.35);
+  }
+  #joyKnob {
+    width: 15vmin; height: 15vmin; max-width: 76px; max-height: 76px;
+    background: rgba(255,184,78,.85); border: 3px solid #604333;
+    box-shadow: 0 3px 10px rgba(0,0,0,.45);
+  }
+  #aimZone {
+    position: fixed; right: 0; bottom: 0; width: 46vw; height: 78dvh; z-index: 20;
+    touch-action: none; -webkit-tap-highlight-color: transparent;
+  }
+  #aimBase, #aimKnob {
+    position: fixed; z-index: 21; border-radius: 50%; pointer-events: none;
+    display: none; transform: translate(-50%,-50%);
+  }
+  #aimBase {
+    width: 34vmin; height: 34vmin; max-width: 170px; max-height: 170px;
+    border: 3px solid rgba(255,150,90,.75);
+    background: radial-gradient(circle, rgba(255,90,40,.10) 0 68%, rgba(255,90,40,.38) 70% 100%);
+  }
+  #aimKnob {
+    width: 15vmin; height: 15vmin; max-width: 76px; max-height: 76px;
+    background: rgba(255,110,50,.9); border: 3px solid #5c2e1a;
+    box-shadow: 0 3px 10px rgba(0,0,0,.45);
+    display: none; align-items: center; justify-content: center; font-size: 6vmin;
+  }
+  #aimKnob.firing { background: #ff3b1f; }
+  .pedals {
+    position: fixed; z-index: 22; display: none; gap: 2.2vmin; align-items: flex-end;
+    right: calc(3vmin + env(safe-area-inset-right));
+    bottom: calc(3.5dvh + env(safe-area-inset-bottom));
+  }
+  body:not(.on-foot) .pedals { display: flex; }
+  body.on-foot .pedals { display: none; }
+  .pedal {
+    width: 19vmin; height: 30vmin; max-width: 96px; max-height: 150px; min-width: 62px; min-height: 96px;
+    border-radius: 18px; border: 3px solid #604333; background: rgba(120,220,140,.88);
+    color: #17351f; font: 800 3.6vmin 'Trebuchet MS', sans-serif; line-height: 1.15;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,.4); padding: 4px;
+  }
+  .pedal.brake { height: 24vmin; max-height: 122px; background: rgba(255,120,110,.9); color: #4a1710; }
+  .pedal.held { filter: brightness(1.25); transform: scale(.95); }
+  body:not(.on-foot) .foot-only { display: none; }
+  body:not(.on-foot) .touch-btns { right: calc(min(44vmin, 224px) + env(safe-area-inset-right)); }
+  body.on-foot .drive-only { display: none; }
+  .touch-btns {
+    position: fixed; z-index: 22; display: flex; gap: 2.2vmin; align-items: flex-end;
+    right: calc(3vmin + env(safe-area-inset-right));
+    bottom: calc(3.5dvh + env(safe-area-inset-bottom));
+  }
+  .touch-col { display: flex; flex-direction: column; gap: 2.2vmin; align-items: center; }
+  .tbtn {
+    width: 17vmin; height: 17vmin; max-width: 88px; max-height: 88px; min-width: 56px; min-height: 56px;
+    border-radius: 50%; border: 3px solid #604333; background: rgba(255,240,198,.88);
+    color: #47332a; font: 800 3.4vmin 'Trebuchet MS', sans-serif; line-height: 1.1;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none;
+    box-shadow: 0 3px 10px rgba(0,0,0,.4); padding: 4px;
+  }
+  .tbtn.big { width: 22vmin; height: 22vmin; max-width: 112px; max-height: 112px; background: rgba(255,150,60,.92); font-size: 4vmin; }
+  .tbtn.small { width: 12.5vmin; height: 12.5vmin; max-width: 64px; max-height: 64px; min-width: 46px; min-height: 46px; font-size: 3vmin; background: rgba(199,214,182,.88); }
+  .tbtn.held { background: #ffb84e; transform: scale(.93); }
+  .touch-row-small {
+    position: fixed; z-index: 22; display: flex; gap: 1.4vmin;
+    left: 50%; transform: translateX(-50%);
+    top: calc(1.2dvh + env(safe-area-inset-top));
+  }
+  .touch-row-small .tbtn.small {
+    width: 10.5vmin; height: 10.5vmin; max-width: 54px; max-height: 54px;
+    min-width: 42px; min-height: 42px; font-size: 2.05vmin; letter-spacing: 0; opacity: .96;
+  }
+  #touchUI, #touchUI * { -webkit-touch-callout: none; }
+  #touchToast {
+    position: fixed; z-index: 40; left: 50%; top: 14dvh; transform: translateX(-50%);
+    max-width: 86vw; padding: 12px 18px; border-radius: 14px; text-align: center;
+    background: rgba(38,59,53,.95); border: 2px solid #ffb84e; color: #fff5d6;
+    font: 700 15px/1.45 'Trebuchet MS', sans-serif; display: none; pointer-events: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,.45);
+  }
+
+  /* === UI MEKANIK BENGKEL: pelat baja, baut, hazard, gauge === */
+  :root{--steel:#20262b;--steel2:#39434b;--steel3:#59656e;--hazard:#f5b301;--lamp:#69f0ae;--warn:#ff5a36;--plate-ink:#f4f1e6}
+  body{font-family:'Arial Narrow','Trebuchet MS',system-ui,sans-serif}
+  .badge-card,.minimap-wrap,.controls-hint,#garageDrawer,#touchToast{
+    color:var(--plate-ink);border:2px solid #11161a;outline:1px solid #8b969e;border-radius:3px;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+    background:
+      radial-gradient(circle at 9px 9px,#d7dde2 0 2px,#69737b 2.5px 4px,#171c20 4.5px 5.5px,transparent 6px),
+      radial-gradient(circle at calc(100% - 9px) 9px,#d7dde2 0 2px,#69737b 2.5px 4px,#171c20 4.5px 5.5px,transparent 6px),
+      radial-gradient(circle at 9px calc(100% - 9px),#d7dde2 0 2px,#69737b 2.5px 4px,#171c20 4.5px 5.5px,transparent 6px),
+      radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#d7dde2 0 2px,#69737b 2.5px 4px,#171c20 4.5px 5.5px,transparent 6px),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+      linear-gradient(145deg,#454f57,#252c32 58%,#171d22);
+    box-shadow:inset 0 1px #9aa5ad,inset 0 -3px #0d1114,0 5px 0 rgba(0,0,0,.38),0 12px 24px rgba(0,0,0,.38);
+    backdrop-filter:none;
+  }
+  .badge-card{padding:13px 15px 11px}
+  .badge-card::before,#garageDrawer::before,#startOverlay .box::before,#rotateOverlay .box::before{
+    content:'';display:block;height:9px;margin:-5px -7px 9px;
+    background:repeating-linear-gradient(135deg,var(--hazard) 0 12px,#15181b 12px 24px);
+    border:1px solid #0d1114;box-shadow:inset 0 1px rgba(255,255,255,.35);
+  }
+  .title-row h1,.g-head h2,#startOverlay h2,#rotateOverlay h2{
+    font-family:'Arial Black',Impact,'Trebuchet MS',sans-serif;letter-spacing:.08em;text-transform:uppercase;
+    color:#f7f3df;text-shadow:2px 2px 0 #11161a,-1px 0 #6b767f;
+  }
+  .pill,#driftBadge{border-radius:2px;background:#14191d;color:var(--hazard);border:1px solid #78838b;box-shadow:inset 0 0 0 2px #242b31}
+  .stat-box,.upg-card,.toggle-row{
+    border-radius:2px;border:1px solid #11161a;outline:1px solid #68737c;color:#eef2e8;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),linear-gradient(160deg,#333d45,#1d242a);
+    box-shadow:inset 0 1px #7d8891,inset 0 -3px #10151a;
+  }
+  .stat-box .lbl,.upg-desc,.slider-top,.zone-line{color:#cbd3d6}
+  .stat-box .val{font-family:'Courier New',monospace;color:#b9ffd2;text-shadow:0 0 7px rgba(105,240,174,.55)}
+  .zone-line b{color:var(--hazard)}
+  .sbar-track{height:9px;border-radius:1px;background:#0d1114;border:1px solid #78838b;box-shadow:inset 0 2px 3px #000}
+  .sbar-fill{background:repeating-linear-gradient(90deg,#69f0ae 0 7px,#1d5c3a 7px 9px)}
+  .body-condition{display:grid;grid-template-columns:58px 1fr;gap:9px;align-items:center;margin-top:9px;padding:7px 8px;background:#12181d;border:1px solid #68737c;box-shadow:inset 0 2px 5px #000}
+  .gauge{position:relative;width:54px;height:38px;border:2px solid #9aa5ad;border-radius:54px 54px 4px 4px;background:radial-gradient(circle at 50% 88%,#39434b 0 20%,#151b20 21% 62%,#59656e 63% 66%,#11161a 67%);overflow:hidden}
+  .gauge::before{content:'';position:absolute;inset:5px 6px 8px;border-radius:50%;background:repeating-conic-gradient(from 270deg at 50% 88%,#f4f1e6 0 2deg,transparent 2deg 18deg);-webkit-mask:radial-gradient(circle at 50% 88%,transparent 0 58%,#000 59% 72%,transparent 73%);mask:radial-gradient(circle at 50% 88%,transparent 0 58%,#000 59% 72%,transparent 73%)}
+  .gauge-needle{position:absolute;left:calc(50% - 2px);bottom:5px;width:4px;height:27px;background:var(--warn);transform-origin:50% 100%;transform:rotate(-72deg);box-shadow:0 0 5px rgba(255,90,54,.8);transition:transform .18s linear}
+  .gauge::after{content:'';position:absolute;left:calc(50% - 6px);bottom:0;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#e8edf0 0 25%,#69737b 27% 58%,#11161a 60%)}
+  .condition-bars{display:grid;gap:5px;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .condition-row{display:grid;grid-template-columns:42px 1fr 30px;gap:6px;align-items:center}
+  .condition-track{height:8px;background:#05080a;border:1px solid #68737c;overflow:hidden}
+  .condition-fill{height:100%;width:0;transition:width .2s linear}
+  #mudFill{background:repeating-linear-gradient(90deg,#8a5a2b 0 6px,#4b2d16 6px 8px)}
+  #snowFill{background:repeating-linear-gradient(90deg,#fff 0 6px,#9fc8dd 6px 8px)}
+  .lamp{display:inline-block;width:9px;height:9px;border-radius:50%;background:#39434b;border:1px solid #aeb8bf;box-shadow:inset 0 1px 2px #000;vertical-align:-1px;margin-right:4px}
+  .lamp.on{background:var(--lamp);box-shadow:0 0 8px var(--lamp)}
+  .lamp.warn.on{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+  .btn,.step-btn,.g-tab{
+    border-radius:2px;border:2px solid #11161a;color:#f4f1e6;text-transform:uppercase;letter-spacing:.06em;
+    clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+    background:
+      radial-gradient(circle at 7px 7px,#d7dde2 0 1.5px,#59656e 2px 3px,transparent 3.5px),
+      radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#d7dde2 0 1.5px,#59656e 2px 3px,transparent 3.5px),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4px),
+      linear-gradient(180deg,#59656e,#30383f 55%,#1c2329);
+    box-shadow:inset 0 1px #aeb8bf,inset 0 -3px #0d1114,0 3px 0 #090c0f;
+  }
+  .btn.garage-cta,#btnStartGame{background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 5px),linear-gradient(180deg,#ffd23f,#e69a00 58%,#9a5b00);color:#171106;border-color:#11161a}
+  .btn.active,.step-btn.active,.g-tab.active{background:linear-gradient(180deg,#2f7d4f,#17452c);color:#eaffef;border-color:#0b2015;box-shadow:inset 0 1px #8fe3ae,inset 0 -3px #08170e,0 0 9px rgba(105,240,174,.35)}
+  .btn:active,.step-btn:active{transform:translateY(2px);box-shadow:inset 0 2px 5px #000}
+  #garageDrawer{background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),linear-gradient(150deg,#39434b,#1d242a 65%,#12181d)}
+  #garageDrawer::before{margin:0;height:11px;flex:0 0 auto}
+  .g-head{background:linear-gradient(180deg,#4a555f,#242c33);border-bottom:3px solid #11161a}
+  .g-head .sub{color:var(--hazard);font-family:'Courier New',monospace}
+  .g-tabs{background:#11161a;gap:2px;padding:3px}
+  .car-option{border-radius:2px;border:2px solid #11161a;color:#f4f1e6;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),linear-gradient(160deg,#454f57,#20262c)}
+  .car-option small{color:#cbd3d6}.car-option[aria-pressed="true"]{border-color:var(--hazard);box-shadow:inset 0 0 0 2px #11161a,0 0 0 2px var(--hazard)}
+  .swatch{border-radius:2px;border:2px solid #11161a;box-shadow:inset 0 1px rgba(255,255,255,.55),0 2px 0 #090c0f}
+  .toggle-pill{border-radius:2px;background:#11161a;border:1px solid #78838b}
+  .toggle-pill::after{border-radius:2px;background:linear-gradient(180deg,#e8edf0,#69737b)}
+  .toggle-row.on .toggle-pill{background:#17452c}
+  input[type=range]{accent-color:var(--hazard)}
+  .kbd{border-radius:2px;background:#11161a;border:1px solid #78838b;border-bottom-width:3px;color:#b9ffd2}
+  #garagePrompt,#flipPrompt{border-radius:2px;border:2px solid #11161a;color:#171106;background:repeating-linear-gradient(135deg,var(--hazard) 0 16px,#f7c948 16px 32px);box-shadow:0 4px 0 #090c0f}
+  #flipPrompt{color:#fff;background:repeating-linear-gradient(135deg,#c81e1e 0 16px,#7f1d1d 16px 32px)}
+  .minimap-wrap{padding:8px}.minimap-cap{color:#d7dde2;font-family:'Courier New',monospace;text-transform:uppercase}
+  #minimap{border:2px solid #11161a;outline:1px solid #78838b;border-radius:1px}
+  #rotateOverlay,#startOverlay{background:repeating-linear-gradient(135deg,rgba(245,179,1,.13) 0 18px,transparent 18px 36px),rgba(10,14,17,.94);backdrop-filter:none}
+  #rotateOverlay .box,#startOverlay .box{padding:24px 26px 26px;color:#f4f1e6;border:2px solid #11161a;outline:1px solid #8b969e;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),linear-gradient(150deg,#454f57,#20262c 62%,#12181d);box-shadow:inset 0 1px #9aa5ad,0 8px 0 rgba(0,0,0,.4)}
+  #startOverlay p,#rotateOverlay p{color:#d7dde2}
+  #btnStartGame{border-radius:2px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));font-family:'Arial Black',Impact,sans-serif;letter-spacing:.06em}
+  #joyBase,#aimBase{
+    border:3px solid #aeb8bf;outline:2px solid #11161a;
+    background:
+      repeating-conic-gradient(from 0deg,rgba(244,241,230,.75) 0 2deg,transparent 2deg 15deg),
+      radial-gradient(circle,transparent 0 58%,rgba(17,22,26,.72) 59% 68%,rgba(89,101,110,.55) 69% 78%,rgba(17,22,26,.78) 79%);
+    box-shadow:inset 0 0 0 3px rgba(17,22,26,.8),0 5px 14px rgba(0,0,0,.5);
+  }
+  #aimBase{border-color:#ffb59d;background:repeating-conic-gradient(from 0deg,rgba(255,181,157,.8) 0 2deg,transparent 2deg 15deg),radial-gradient(circle,transparent 0 58%,rgba(90,20,8,.72) 59% 68%,rgba(255,90,54,.42) 69% 78%,rgba(17,22,26,.8) 79%)}
+  #joyKnob,#aimKnob{
+    border:3px solid #11161a;color:#171106;
+    background:radial-gradient(circle at 35% 28%,#fff3b0 0 12%,#f5b301 13% 48%,#8a5a00 72%,#2b1d05 100%);
+    box-shadow:inset 0 2px rgba(255,255,255,.65),inset 0 -5px rgba(0,0,0,.35),0 5px 12px rgba(0,0,0,.55);
+  }
+  #aimKnob{background:radial-gradient(circle at 35% 28%,#ffd7c2 0 12%,#ff6a3d 13% 50%,#8f2410 74%,#2b0d05 100%)}
+  #aimKnob.firing{background:radial-gradient(circle,#fff 0 12%,#ff2d16 14% 58%,#641105 100%);box-shadow:0 0 18px rgba(255,45,22,.85)}
+  .tbtn{
+    border-radius:8px;border:3px solid #11161a;color:#f4f1e6;text-transform:uppercase;letter-spacing:.04em;
+    clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+    background:
+      radial-gradient(circle at 9px 9px,#d7dde2 0 2px,#59656e 2.5px 4px,transparent 4.5px),
+      radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#d7dde2 0 2px,#59656e 2.5px 4px,transparent 4.5px),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4px),
+      linear-gradient(160deg,rgba(89,101,110,.94),rgba(32,38,43,.94) 62%,rgba(17,22,26,.96));
+    box-shadow:inset 0 1px #aeb8bf,inset 0 -4px #090c0f,0 4px 0 rgba(0,0,0,.45);
+  }
+  .tbtn.big{background:radial-gradient(circle at 9px 9px,#fff 0 2px,#8a5a00 2.5px 4px,transparent 4.5px),repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 5px),linear-gradient(160deg,#ffd23f,#e69a00 62%,#8a5a00);color:#171106}
+  .tbtn.small{background:linear-gradient(160deg,rgba(69,79,87,.94),rgba(24,30,35,.96))}
+  .tbtn.held{background:linear-gradient(160deg,#ffe066,#f5b301 62%,#8a5a00);color:#171106;transform:translateY(3px) scale(.97)}
+  .pedal{
+    border-radius:6px;border:3px solid #11161a;color:#eaffef;text-transform:uppercase;letter-spacing:.08em;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
+    background:
+      repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 5px,rgba(255,255,255,.18) 5px 7px,transparent 7px 15px),
+      linear-gradient(90deg,#17452c,#2f7d4f 52%,#12351f);
+    box-shadow:inset 3px 0 rgba(255,255,255,.22),inset -4px 0 rgba(0,0,0,.35),0 5px 0 #090c0f;
+  }
+  .pedal.brake{color:#ffe9e5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 5px,rgba(255,255,255,.18) 5px 7px,transparent 7px 15px),linear-gradient(90deg,#641105,#b91c1c 52%,#450a0a)}
+  .pedal.held{filter:brightness(1.35);transform:translateY(4px) scale(.98)}
+  #touchToast{border-radius:2px}
+  @media (pointer:coarse) and (orientation:landscape){
+    .badge-card{width:min(248px,36vw);padding:10px 11px 8px}
+    .body-condition{grid-template-columns:46px 1fr;padding:5px 6px;margin-top:6px}
+    .gauge{width:44px;height:32px}.gauge-needle{height:22px}
+  }
+
 </style>
 </head>
 <body>
@@ -316,6 +572,14 @@
       <div class="sbar-wrap"><div class="sbar-track"><div class="sbar-fill" id="sbFR"></div></div><span class="sbar-lbl">FR</span></div>
       <div class="sbar-wrap"><div class="sbar-track"><div class="sbar-fill" id="sbRL"></div></div><span class="sbar-lbl">RL</span></div>
       <div class="sbar-wrap"><div class="sbar-track"><div class="sbar-fill" id="sbRR"></div></div><span class="sbar-lbl">RR</span></div>
+    </div>
+    <div class="body-condition" aria-label="Kondisi bodi kendaraan">
+      <div class="gauge" aria-hidden="true"><div class="gauge-needle" id="bodyNeedle"></div></div>
+      <div class="condition-bars">
+        <div class="condition-row"><span><i class="lamp warn" id="mudLamp"></i>Lumpur</span><div class="condition-track"><div class="condition-fill" id="mudFill"></div></div><span id="mudPct">0%</span></div>
+        <div class="condition-row"><span><i class="lamp" id="snowLamp"></i>Salju</span><div class="condition-track"><div class="condition-fill" id="snowFill"></div></div><span id="snowPct">0%</span></div>
+        <div><i class="lamp" id="surfaceLamp"></i><span id="surfaceState">BODI BERSIH</span></div>
+      </div>
     </div>
     <div class="zone-line">
       <span>Zona: <b id="hudZone">Perumahan Allyen</b></span>
@@ -426,6 +690,11 @@
         <button class="step-btn" id="btnJetpack" aria-pressed="false">Pasang jetpack</button>
       </div>
       <div class="upg-card">
+        <div class="upg-top"><span class="upg-name">Cuci Bodi / Steam</span><span class="upg-lvl" id="lblWash">Bersih</span></div>
+        <div class="upg-desc">Membersihkan lumpur tanah dan tumpukan salju dari bodi, spakbor, kap, dan atap.</div>
+        <button class="step-btn" id="btnWashBody">Cuci bodi sekarang</button>
+      </div>
+      <div class="upg-card">
         <div class="upg-name">Warna Cat Bodi</div>
         <div class="swatch-row" id="bodySwatches"></div>
       </div>
@@ -467,6 +736,48 @@
       </div>
       <button class="btn" id="btnTeleportGarage" style="justify-content:center;">📍 Parkir di Dalam Bengkel</button>
     </div>
+  </div>
+</div>
+
+
+<div id="rotateOverlay"><div class="box">
+  <span class="phone">📱</span>
+  <h2>Putar HP ke Landscape</h2>
+  <p>Allyen Open World wajib dimainkan mendatar.<br>Putar HP kamu, game lanjut otomatis.</p>
+</div></div>
+
+<div id="startOverlay"><div class="box">
+  <h2>🚙 ALLYEN OPEN WORLD</h2>
+  <p>🕹️ Kiri: analog gerak / setir. Kanan: analog bidik — dorong sampai mentok buat nembak.<br>🚙 Nyetir: tahan pedal GAS / REM di kanan bawah.<br><br>🚀 Jetpack: pas di mobil tap 🔧 Bengkel → tab Kustomisasi → Pasang jetpack, lalu keluar mobil dan TAHAN tombol Lompat/Jet buat terbang.</p>
+  <button id="btnStartGame">▶ MULAI MAIN</button>
+</div></div>
+
+<div id="touchToast"></div>
+<div id="touchUI">
+  <div id="aimZone"></div>
+  <div id="joyZone"></div>
+  <div id="joyBase"></div>
+  <div id="joyKnob"></div>
+  <div id="aimBase"></div>
+  <div id="aimKnob">🎯</div>
+  <div class="touch-row-small">
+    <button class="tbtn small" data-tap="c">📷<br>Kamera</button>
+    <button class="tbtn small" data-tap="q">↻<br>Putar</button>
+    <button class="tbtn small" data-tap="g">🔧<br>Bengkel</button>
+    <button class="tbtn small" data-tap="f">🔄<br>Balik</button>
+  </div>
+  <div class="touch-btns">
+    <div class="touch-col">
+      <button class="tbtn drive-only" data-hold="Shift">💨<br>Drift</button>
+      <button class="tbtn" data-tap="e">🚪<br>Masuk</button>
+    </div>
+    <div class="touch-col foot-only">
+      <button class="tbtn big" data-hold=" " id="btnJumpJet" style="font-size:2.7vmin">⬆<br>Lompat/Jet</button>
+    </div>
+  </div>
+  <div class="pedals">
+    <button class="pedal brake" data-pedal="brake">🛑<br>REM</button>
+    <button class="pedal" data-pedal="gas">🚀<br>GAS</button>
   </div>
 </div>
 
@@ -604,6 +915,7 @@
         ax,           ay,           az,           1
       ]);
     },
+    _normOut: new Float32Array(9),
     normalMat3(m) {
       const a00 = m[0], a01 = m[1], a02 = m[2];
       const a10 = m[4], a11 = m[5], a12 = m[6];
@@ -613,14 +925,16 @@
       const b11 = -a22 * a10 + a12 * a20;
       const b21 = a21 * a10 - a11 * a20;
       let det = a00 * b01 + a01 * b11 + a02 * b21;
-      if (Math.abs(det) < 1e-8) return new Float32Array([1,0,0, 0,1,0, 0,0,1]);
+      const out = this._normOut;
+      if (Math.abs(det) < 1e-8) {
+        out[0]=1; out[1]=0; out[2]=0; out[3]=0; out[4]=1; out[5]=0; out[6]=0; out[7]=0; out[8]=1;
+        return out;
+      }
       det = 1.0 / det;
-
-      return new Float32Array([
-        b01 * det, b11 * det, b21 * det,
-        (-a22 * a01 + a02 * a21) * det, (a22 * a00 - a02 * a20) * det, (-a21 * a00 + a01 * a20) * det,
-        (a12 * a01 - a02 * a11) * det, (-a12 * a00 + a02 * a10) * det, (a11 * a00 - a01 * a10) * det
-      ]);
+      out[0] = b01 * det; out[1] = b11 * det; out[2] = b21 * det;
+      out[3] = (-a22 * a01 + a02 * a21) * det; out[4] = (a22 * a00 - a02 * a20) * det; out[5] = (-a21 * a00 + a01 * a20) * det;
+      out[6] = (a12 * a01 - a02 * a11) * det; out[7] = (-a12 * a00 + a02 * a10) * det; out[8] = (a11 * a00 - a01 * a10) * det;
+      return out;
     }
   };
 
@@ -2326,7 +2640,7 @@
       vBase += 5;
     }
 
-    const MAX_TUFTS = 22000;
+    const MAX_TUFTS = window.matchMedia('(pointer: coarse)').matches ? 7500 : 22000;
     const instPosScale = new Float32Array(MAX_TUFTS * 4);
     const instMeta     = new Float32Array(MAX_TUFTS * 4);
     let count = 0;
@@ -2924,6 +3238,45 @@
     dust.addBox(0, 0, 0, 1.0, 1.0, 1.0, 0xc7a77d, 10, 0, 0.5);
     const snowDust = new MeshBuilder();
     snowDust.addBox(0, 0, 0, 1.0, 1.0, 1.0, 0xf4faff, 16, 0, 0.5);
+    const waterDrop = new MeshBuilder();
+    waterDrop.addBox(0, 0, 0, 0.72, 1.45, 0.72, 0xbdf3ff, 5, 0.65);
+    waterDrop.addBox(0, 0.48, 0, 0.42, 0.55, 0.42, 0xffffff, 5, 0.9);
+    const waterRipple = new MeshBuilder();
+    waterRipple.addBox(0, 0, -0.48, 1.0, 0.035, 0.09, 0xd9fbff, 5, 0.55);
+    waterRipple.addBox(0, 0,  0.48, 1.0, 0.035, 0.09, 0xd9fbff, 5, 0.55);
+    waterRipple.addBox(-0.48, 0, 0, 0.09, 0.035, 1.0, 0xbdf3ff, 5, 0.55);
+    waterRipple.addBox( 0.48, 0, 0, 0.09, 0.035, 1.0, 0xbdf3ff, 5, 0.55);
+    // Lumpur menempel rendah: pintu bawah, spakbor, bumper dan belakang.
+    const mudPatch = new MeshBuilder();
+    const mudCols = [0x4b2d16, 0x65401f, 0x7a5228, 0x38220f];
+    for (const side of [-1, 1]) {
+      const spots = [
+        [0.16, 1.55, 0.34, 0.22], [0.30, 1.18, 0.28, 0.34], [0.20, 0.72, 0.42, 0.26],
+        [0.42, 0.28, 0.30, 0.30], [0.18, -0.18, 0.48, 0.24], [0.36, -0.68, 0.34, 0.36],
+        [0.22, -1.16, 0.44, 0.28], [0.46, -1.55, 0.30, 0.26], [0.58, 1.28, 0.20, 0.18],
+        [0.60, -1.18, 0.22, 0.18]
+      ];
+      spots.forEach(([y, z, d, h], i) => {
+        mudPatch.addBox(side * 0.79, y, z, 0.055, h, d, mudCols[i % mudCols.length], 10);
+        mudPatch.addBox(side * 0.80, y + h * 0.34, z + d * 0.22, 0.045, h * 0.42, d * 0.45, mudCols[(i + 2) % mudCols.length], 10);
+      });
+      mudPatch.addBox(side * 0.91, 0.50, 1.24, 0.34, 0.10, 0.92, 0x54351b, 10);
+      mudPatch.addBox(side * 0.91, 0.50, -1.16, 0.34, 0.10, 0.92, 0x65401f, 10);
+    }
+    mudPatch.addBox(0, 0.24, 1.99, 1.30, 0.30, 0.055, 0x54351b, 10);
+    mudPatch.addBox(-0.38, 0.43, 2.00, 0.42, 0.18, 0.045, 0x7a5228, 10);
+    mudPatch.addBox(0, 0.28, -1.84, 1.42, 0.38, 0.055, 0x4b2d16, 10);
+    mudPatch.addBox(0.42, 0.52, -1.85, 0.48, 0.20, 0.045, 0x65401f, 10);
+    // Salju menumpuk di permukaan atas; digambar terpisah di kap dan atap.
+    const snowPatch = new MeshBuilder();
+    const snowSpots = [
+      [-0.38,-0.34,0.52,0.38],[0.05,-0.42,0.62,0.34],[0.43,-0.28,0.44,0.42],
+      [-0.45,0.08,0.48,0.44],[-0.02,0.02,0.70,0.52],[0.45,0.14,0.46,0.38],
+      [-0.30,0.43,0.58,0.34],[0.28,0.45,0.64,0.36],[0,0.28,0.42,0.30]
+    ];
+    snowSpots.forEach(([x,z,w,d],i) => {
+      snowPatch.addBox(x, 0.035 + (i % 3) * 0.012, z, w, 0.07 + (i % 2) * 0.025, d, i % 3 ? 0xffffff : 0xe8f5ff, 16);
+    });
 
     const accV8 = new MeshBuilder();
     accV8.addBox(0, 0.08, -0.37, 0.66, 0.16, 0.68, 0x1e242b, 1);
@@ -2956,7 +3309,8 @@
     return {
       wheel: wh.upload(gl), monsterWheel: buildMonsterWheel(gl), coil: coil.upload(gl), piston: piston.upload(gl),
       shockTube: shockTube.upload(gl), arm: arm.upload(gl), dust: dust.upload(gl),
-      snowDust: snowDust.upload(gl), accV8: accV8.upload(gl), accSnorkel: accSnorkel.upload(gl),
+      snowDust: snowDust.upload(gl), waterDrop: waterDrop.upload(gl), waterRipple: waterRipple.upload(gl),
+      mudPatch: mudPatch.upload(gl), snowPatch: snowPatch.upload(gl), accV8: accV8.upload(gl), accSnorkel: accSnorkel.upload(gl),
       accWinch: accWinch.upload(gl), accCargo: accCargo.upload(gl), accSpots: accSpots.upload(gl)
     };
   }
@@ -2967,6 +3321,11 @@
     document.body.innerHTML = '<div style="padding:24px;color:#f87171;font-family:sans-serif;">WebGL2 tidak didukung oleh browser ini.</div>';
     return;
   }
+  const IS_MOBILE = window.matchMedia('(pointer: coarse)').matches;
+  const MAX_PARTICLES = IS_MOBILE ? 140 : 240;
+  const SNOWFLAKE_COUNT = IS_MOBILE ? 40 : 70;
+  const MAX_SPRITES = MAX_PARTICLES + SNOWFLAKE_COUNT;
+  const MAX_RIPPLES = IS_MOBILE ? 36 : 64;
 
   function compileShader(type, src) {
     const sh = gl.createShader(type);
@@ -3915,6 +4274,143 @@
   }`;
   const grassProg     = createProgram(grassVS, grassFS);
   const waterProg     = createProgram(waterVS, waterFS);
+
+  // === Lightweight Soft Round Sprite Particles (1 draw call: air, lumpur, salju) ===
+  const spriteVS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec4 aPosSize;   // xyz, worldSize
+  layout(location = 1) in vec4 aColorLife; // rgb, alpha
+  layout(location = 2) in float aKind;     // 0=water, 1=mud/dust, 2=snow
+  uniform mat4 uViewProj;
+  uniform float uPointScale;
+  uniform float uIsOrtho;
+  out vec4 vColorLife;
+  out float vKind;
+  void main() {
+    vec4 clip = uViewProj * vec4(aPosSize.xyz, 1.0);
+    gl_Position = clip;
+    float pSize = uIsOrtho > 0.5 ? (aPosSize.w * uPointScale) : (aPosSize.w * uPointScale / max(0.5, clip.w));
+    gl_PointSize = clamp(pSize, 2.0, 96.0);
+    vColorLife = aColorLife;
+    vKind = aKind;
+  }`;
+  const spriteFS = `#version 300 es
+  precision highp float;
+  in vec4 vColorLife;
+  in float vKind;
+  out vec4 outColor;
+  void main() {
+    vec2 uv = gl_PointCoord - 0.5;
+    float r = length(uv) * 2.0;
+    if (r > 1.0) discard;
+    vec3 col = vColorLife.rgb;
+    float alpha = vColorLife.a;
+    if (vKind < 0.5) {
+      // Water droplet: soft round glossy drop + highlight specular dot
+      float edge = smoothstep(1.0, 0.25, r);
+      float spec = exp(-dot(uv - vec2(-0.16, -0.18), uv - vec2(-0.16, -0.18)) * 22.0);
+      float core = smoothstep(0.85, 0.15, r);
+      col = mix(col * 0.85, col * 1.18, core) + vec3(0.45, 0.52, 0.55) * spec * 0.9;
+      alpha *= edge * 0.88;
+    } else if (vKind < 1.5) {
+      // Mud/dirt splash: soft round organic puff (no blocky edges)
+      float edge = smoothstep(1.0, 0.12, r);
+      float shade = 0.78 + 0.28 * smoothstep(0.45, -0.35, uv.y);
+      col *= shade;
+      alpha *= edge * 0.78;
+    } else {
+      // Snow puff / falling snowflake: soft fluffy radial disc
+      float edge = smoothstep(1.0, 0.08, r);
+      col = mix(col * 0.9, vec3(1.0), smoothstep(0.65, 0.0, r) * 0.35);
+      alpha *= edge * 0.82;
+    }
+    if (alpha < 0.02) discard;
+    outColor = vec4(col, alpha);
+  }`;
+  const spriteProg = createProgram(spriteVS, spriteFS);
+  const spritePosSizeBuf = new Float32Array(MAX_SPRITES * 4);
+  const spriteColLifeBuf = new Float32Array(MAX_SPRITES * 4);
+  const spriteKindBuf    = new Float32Array(MAX_SPRITES);
+  const spriteVAO = gl.createVertexArray();
+  gl.bindVertexArray(spriteVAO);
+  const sPosGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, sPosGL);
+  gl.bufferData(gl.ARRAY_BUFFER, spritePosSizeBuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  const sColGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, sColGL);
+  gl.bufferData(gl.ARRAY_BUFFER, spriteColLifeBuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+  const sKindGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, sKindGL);
+  gl.bufferData(gl.ARRAY_BUFFER, spriteKindBuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  const uSpriteLoc = {
+    viewProj: gl.getUniformLocation(spriteProg, 'uViewProj'),
+    pointScale: gl.getUniformLocation(spriteProg, 'uPointScale'),
+    isOrtho: gl.getUniformLocation(spriteProg, 'uIsOrtho')
+  };
+
+  // === Lightweight Soft Circular Water Ripples (1 instanced draw call) ===
+  const rippleVS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec2 aCorner;      // -0.5..0.5
+  layout(location = 1) in vec4 aRipplePos;   // xyz, radius
+  layout(location = 2) in float aAlpha;
+  uniform mat4 uViewProj;
+  out vec2 vLocal;
+  out float vAlpha;
+  void main() {
+    vec3 wp = aRipplePos.xyz + vec3(aCorner.x * aRipplePos.w * 2.0, 0.0, aCorner.y * aRipplePos.w * 2.0);
+    gl_Position = uViewProj * vec4(wp, 1.0);
+    vLocal = aCorner;
+    vAlpha = aAlpha;
+  }`;
+  const rippleFS = `#version 300 es
+  precision highp float;
+  in vec2 vLocal;
+  in float vAlpha;
+  out vec4 outColor;
+  void main() {
+    float r = length(vLocal) * 2.0;
+    if (r > 1.0) discard;
+    float dOuter = (r - 0.80) / 0.11;
+    float dInner = (r - 0.48) / 0.08;
+    float ring = exp(-dOuter * dOuter) + exp(-dInner * dInner) * 0.35;
+    float a = ring * vAlpha * 0.78;
+    if (a < 0.02) discard;
+    outColor = vec4(0.86, 0.98, 1.0, a);
+  }`;
+  const rippleProg = createProgram(rippleVS, rippleFS);
+  const ripplePosBuf   = new Float32Array(MAX_RIPPLES * 4);
+  const rippleAlphaBuf = new Float32Array(MAX_RIPPLES);
+  const rippleVAO = gl.createVertexArray();
+  gl.bindVertexArray(rippleVAO);
+  const rQuadGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, rQuadGL);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5,-0.5, 0.5,-0.5, 0.5,0.5, -0.5,-0.5, 0.5,0.5, -0.5,0.5]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const rPosGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, rPosGL);
+  gl.bufferData(gl.ARRAY_BUFFER, ripplePosBuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(1, 1);
+  const rAlphaGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, rAlphaGL);
+  gl.bufferData(gl.ARRAY_BUFFER, rippleAlphaBuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(2, 1);
+  gl.bindVertexArray(null);
+  const uRippleLoc = {
+    viewProj: gl.getUniformLocation(rippleProg, 'uViewProj')
+  };
   const pbrTex        = createUnifiedPBRTextures(gl);
   const terrainMeshes = buildTerrainMesh(gl);
   const buildingsMesh = buildWorldBuildings(gl);
@@ -3939,7 +4435,7 @@
     void main() {}`);
   const sunDepth = gl.createTexture();
   const sunTarget = gl.createFramebuffer();
-  const sunMapSize = 2048;
+  const sunMapSize = IS_MOBILE ? 1024 : 2048;
   gl.bindTexture(gl.TEXTURE_2D, sunDepth);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, sunMapSize, sunMapSize);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -4132,7 +4628,8 @@
     car: vehicles[0], springColorHex: 0xffffff, rimColorHex: 0xffffff,
     upgrades: { engine: 1, suspension: 1, tires: 1, brakes: 1 },
     accessories: { snorkel: false, winch: false, cargo: false, spotlights: false },
-    stiffness: 26.0, damping: 4.6, restLen: 0.62
+    stiffness: 26.0, damping: 4.6, restLen: 0.62,
+    bodyDirt: 0, bodySnow: 0, surface: 'aspal', splashTotal: 0, rippleTotal: 0
   };
 
   const jeep = {
@@ -4160,6 +4657,7 @@
     { x: 11, z: 18.7, type: 0 }
   ];
   const aliens = [];
+  window.__allyen = { state, player, jeep, aim, shots, aliens, particles: null };
   const alienShadow = new Float32Array(alienSpawns.length*4);
 
   function spawnAliens() {
@@ -4179,6 +4677,7 @@
     teleportJeep(0,2,0);
     player.health = 100;
     player.hurt = 0;
+    washBody();
     player.fuel = 3;
     player.refill = 0;
     player.jetLocked = !!keys[' '];
@@ -4357,8 +4856,9 @@
   }
 
   function stepPlayer(dt, elapsed = dt) {
-    const horizontal = Number(!!(keys.d || keys.arrowright)) - Number(!!(keys.a || keys.arrowleft));
-    const forward = Number(!!(keys.w || keys.arrowup)) - Number(!!(keys.s || keys.arrowdown));
+    const ta = window.__touchAxis || {x:0,y:0};
+    const horizontal = Math.max(-1, Math.min(1, Number(!!(keys.d || keys.arrowright)) - Number(!!(keys.a || keys.arrowleft)) + ta.x));
+    const forward = Math.max(-1, Math.min(1, Number(!!(keys.w || keys.arrowup)) - Number(!!(keys.s || keys.arrowdown)) - ta.y));
     const yaw = state.camMode === 'iso' ? state.isoYaw : cam.orbitYaw;
     const c = Math.cos(yaw), s = Math.sin(yaw);
     const step = dt * (keys.shift ? 7.4 : 4.1) / Math.max(1, Math.hypot(horizontal, forward));
@@ -4400,6 +4900,15 @@
     }
     const dx = player.x - x, dz = player.z - z;
     player.speed = Math.hypot(dx,dz) / dt;
+    const footSurface = surfaceAt(player.x, player.z);
+    if (player.grounded && footSurface.water && player.speed > 0.55) {
+      state.footSplashAcc = (state.footSplashAcc || 0) + dt * (2.2 + player.speed * 1.7);
+      while (state.footSplashAcc >= 1) {
+        state.footSplashAcc -= 1;
+        const inv = 1 / Math.max(0.001, player.speed);
+        spawnSplash(player.x, player.z, player.speed * 1.35, dx / dt * inv, dz / dt * inv, 0.55);
+      }
+    } else state.footSplashAcc = 0;
     if (player.speed > .01) {
       player.legYaw = Math.atan2(dx,dz);
       player.stride += Math.hypot(dx,dz) * 3.45;
@@ -4431,7 +4940,54 @@
   const COM_LOCAL_Y = 0.44;
 
   const particles = [];
-  const snowflakes = Array.from({ length: 70 }, () => ({
+  window.__allyen.particles = particles;
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  function surfaceAt(x, z) {
+    const ground = getTerrainHeight(x, z);
+    const river = getRiverInfo(x, z);
+    const water = ground < WATER_LEVEL - 0.03 && river.dist < RIVER_HALF_W + 1.2;
+    const snow = state.snowMode ? 1 : clamp01((-31 - z) / 11);
+    const dirt = !water && snow < 0.65 && !isInFlatZone(x, z, 0.5);
+    return { ground, riverDist: river.dist, water, snow, dirt,
+      name: water ? 'air sungai' : snow > 0.55 ? 'salju' : dirt ? 'tanah' : 'aspal' };
+  }
+  function pushParticle(p) {
+    if (particles.length >= MAX_PARTICLES) {
+      particles[Math.floor(Math.random() * particles.length)] = p;
+      p.maxLife = p.life;
+      return;
+    }
+    p.maxLife = p.life;
+    particles.push(p);
+  }
+  function spawnSplash(x, z, speed, dirX = 0, dirZ = 0, strength = 1) {
+    const energy = clamp01((speed - 0.45) / 7.5);
+    if (energy <= 0) return;
+    const drops = Math.max(2, Math.round((IS_MOBILE ? (2 + energy * 4) : (3 + energy * 6)) * strength));
+    for (let i = 0; i < drops; i++) {
+      const side = (Math.random() - 0.5) * 2;
+      pushParticle({
+        type: 'water', x: x + (Math.random() - 0.5) * 0.34, y: WATER_LEVEL + 0.08, z: z + (Math.random() - 0.5) * 0.34,
+        vx: -dirX * (0.35 + energy * 1.5) + side * (0.45 + energy),
+        vy: 1.15 + Math.random() * (1.25 + energy * 2.5),
+        vz: -dirZ * (0.35 + energy * 1.5) + (Math.random() - 0.5) * (0.8 + energy * 1.5),
+        scale: 0.13 + Math.random() * 0.15 + energy * 0.09,
+        life: 0.42 + Math.random() * 0.38, gravity: 7.8
+      });
+      state.splashTotal++;
+    }
+    pushParticle({
+      type: 'ripple', x, y: WATER_LEVEL + 0.025, z, vx: 0, vy: 0, vz: 0,
+      scale: 0.48 + energy * 0.5, grow: 1.5 + energy * 2.0,
+      life: 0.72, gravity: 0
+    });
+    state.rippleTotal++;
+  }
+  function washBody() {
+    state.bodyDirt = 0;
+    state.bodySnow = 0;
+  }
+  const snowflakes = Array.from({ length: SNOWFLAKE_COUNT }, () => ({
     ox: (Math.random() - 0.5) * 34, oy: Math.random() * 14 + 2, oz: (Math.random() - 0.5) * 34,
     size: 0.07 + Math.random() * 0.06, speed: 1.6 + Math.random() * 1.4
   }));
@@ -4515,6 +5071,7 @@
     pos: [24, 26, 26], target: [0, 0.5, 2], fov: 52 * Math.PI / 180,
     orbitYaw: 0.78, orbitPitch: 0.42, orbitDist: 10.5, garageYaw: 0.87
   };
+  window.__allyen.cam = cam;
 
   let dragging = false, lastMX = 0, lastMY = 0;
   function pointMouse(e) {
@@ -4565,8 +5122,10 @@
 
   function stepPhysics(dt, timeSec) {
     const parked = state.garageOpen || player.onFoot;
-    const fwdIn  = parked ? 0 : ((keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0));
-    const turnIn = parked ? 0 : ((keys['a'] || keys['arrowleft'] ? 1 : 0) - (keys['d'] || keys['arrowright'] ? 1 : 0));
+    const ta2 = window.__touchAxis || {x:0,y:0};
+    const pedals = window.__touchPedals || {gas:0,brake:0};
+    const fwdIn  = parked ? 0 : Math.max(-1, Math.min(1, (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + (pedals.gas ? 1 : 0) - (pedals.brake ? 1 : 0)));
+    const turnIn = parked ? 0 : Math.max(-1, Math.min(1, (keys['a'] || keys['arrowleft'] ? 1 : 0) - (keys['d'] || keys['arrowright'] ? 1 : 0) - ta2.x));
     const handbrake = !parked && (!!keys['shift'] || !!keys[' ']);
 
     const engMul   = state.upgrades.engine === 1 ? 1.0 : (state.upgrades.engine === 2 ? 1.32 : 1.68);
@@ -4799,28 +5358,77 @@
     jeep.speed = Math.hypot(jeep.vx, jeep.vz);
     jeep.wheelSpin += (fwdSpeed / wRad) * dt;
 
-    const inWater = (jeep.y < WATER_LEVEL + 0.75) && (getTerrainHeight(jeep.x, jeep.z) < WATER_LEVEL - 0.04);
+    const jeepSurface = surfaceAt(jeep.x, jeep.z);
+    const inWater = jeepSurface.water && jeep.y < WATER_LEVEL + 0.95;
     if (inWater) { const wDrag = Math.max(0, 1 - dt * 1.15); jeep.vx *= wDrag; jeep.vz *= wDrag; }
-    const spawnProb = inWater ? (jeep.speed > 1.2 ? 0.88 : 0.0) : (jeep.driftFactor > 0.2 ? 0.85 : (jeep.speed > 2.2 ? 0.22 : 0.0));
+    state.surface = jeepSurface.name;
+
+    // Kondisi bodi berubah bertahap dari permukaan yang benar-benar dilewati.
+    const speedFactor = clamp01(jeep.speed / 7.5);
+    if (!parked && groundedCount > 0 && jeep.speed > 0.7) {
+      if (inWater) {
+        state.bodyDirt = clamp01(state.bodyDirt - dt * (0.10 + speedFactor * 0.18));
+        state.bodySnow = clamp01(state.bodySnow - dt * (0.16 + speedFactor * 0.24));
+      } else if (jeepSurface.snow > 0.08) {
+        state.bodySnow = clamp01(state.bodySnow + dt * jeepSurface.snow * (0.018 + speedFactor * 0.052));
+        state.bodyDirt = clamp01(state.bodyDirt - dt * 0.006);
+      } else if (jeepSurface.dirt) {
+        const wetBank = jeepSurface.riverDist < RIVER_HALF_W + 3.2 ? 1.65 : 1.0;
+        state.bodyDirt = clamp01(state.bodyDirt + dt * wetBank * (0.012 + speedFactor * 0.045 + jeep.driftFactor * 0.035));
+        state.bodySnow = clamp01(state.bodySnow - dt * 0.010);
+      } else {
+        state.bodySnow = clamp01(state.bodySnow - dt * 0.008);
+      }
+    }
+
+    // Cipratan dari tiap roda yang menyentuh air; jumlah dan tinggi ikut kecepatan.
+    let wetWheels = 0;
+    if (!parked && jeep.speed > 0.65) {
+      const dirLen = Math.max(0.001, jeep.speed);
+      for (const w of jeep.wheels) {
+        const ws = surfaceAt(w.hubWorld[0], w.hubWorld[2]);
+        if (!w.grounded || !ws.water || w.hubWorld[1] > WATER_LEVEL + wRad * 1.25) continue;
+        wetWheels++;
+        w.splashAcc = (w.splashAcc || 0) + dt * (3.0 + jeep.speed * 2.15);
+        while (w.splashAcc >= 1) {
+          w.splashAcc -= 1;
+          spawnSplash(w.hubWorld[0], w.hubWorld[2], jeep.speed, jeep.vx / dirLen, jeep.vz / dirLen, 0.72);
+        }
+      }
+    }
+    state.wetWheels = wetWheels;
+
+    const spawnProb = !inWater && (jeep.driftFactor > 0.2 ? (IS_MOBILE ? 0.6 : 0.85) : (jeep.speed > 2.2 ? (IS_MOBILE ? 0.16 : 0.24) : 0.0));
     if (spawnProb > 0 && groundedCount > 0 && Math.random() < spawnProb) {
       const rw = jeep.wheels[Math.random() < 0.5 ? 2 : 3];
       const isSnow = state.snowMode || jeep.z < -33.0;
       const isDriftSmoke = jeep.driftFactor > 0.25 && !onDirt && !isSnow;
-      particles.push({
-        x: rw.hubWorld[0], y: rw.hubWorld[1] - wRad * 0.65, z: rw.hubWorld[2],
-        vx: (Math.random() - 0.5) * (1.2 + jeep.driftFactor * 1.5) - jeep.vx * 0.12,
-        vy: 0.65 + Math.random() * (0.85 + jeep.driftFactor * 0.8),
-        vz: (Math.random() - 0.5) * (1.2 + jeep.driftFactor * 1.5) - jeep.vz * 0.12,
-        scale: (0.18 + Math.random() * 0.18) * (1.0 + jeep.driftFactor * 0.75),
-        life: 0.55 + jeep.driftFactor * 0.35,
-        isSnow: isSnow || isDriftSmoke || inWater
+      const wetMud = !isSnow && !isDriftSmoke && onDirt && jeepSurface.riverDist < RIVER_HALF_W + 3.8;
+      pushParticle({
+        type: isSnow || isDriftSmoke ? 'snow' : 'dust',
+        x: rw.hubWorld[0] + (Math.random() - 0.5) * 0.22,
+        y: rw.hubWorld[1] - wRad * 0.58,
+        z: rw.hubWorld[2] + (Math.random() - 0.5) * 0.22,
+        vx: (Math.random() - 0.5) * (1.2 + jeep.driftFactor * 1.5) - jeep.vx * 0.14,
+        vy: (wetMud ? 1.1 : 0.72) + Math.random() * (0.95 + jeep.driftFactor * 0.85),
+        vz: (Math.random() - 0.5) * (1.2 + jeep.driftFactor * 1.5) - jeep.vz * 0.14,
+        scale: (wetMud ? 0.24 : 0.28) + Math.random() * 0.22 + jeep.driftFactor * 0.16,
+        life: 0.48 + jeep.driftFactor * 0.30,
+        gravity: wetMud ? 5.2 : 1.8,
+        isSnow: isSnow || isDriftSmoke,
+        wetMud
       });
     }
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-      p.vy -= 1.6 * dt; p.life -= dt;
-      if (p.life <= 0) particles.splice(i, 1);
+      p.vy -= (p.gravity ?? 1.6) * dt; p.life -= dt;
+      if (p.type === 'ripple') p.scale += (p.grow || 1) * dt;
+      if (p.life <= 0) {
+        const last = particles.length - 1;
+        if (i !== last) particles[i] = particles[last];
+        particles.pop();
+      }
     }
     for (const sf of snowflakes) {
       sf.oy -= sf.speed * dt;
@@ -4938,9 +5546,48 @@
     const bob = moving && player.grounded ? .068 * Math.abs(Math.sin(player.stride)) : 0;
     const base = foot ? Mat4.translate(player.x,player.y + bob,player.z) : mount;
     const height = foot ? 1.34 : .43;
-    let angle = aimYaw(base,height,view,proj,foot ? player.yaw : aim.turret);
-    let pitch = 0;
-    const target = alienAtCursor(view,proj);
+    const twin = window.__twinAim || null;
+    const twinActive = !!(twin && twin.active && twin.mag > .18);
+    let angle, pitch = 0, target = null;
+    if (twinActive) {
+      // Arah bidik relatif kamera saat analog kanan mulai disentuh (refYaw dikunci
+      // supaya kamera yang mengikuti pelan-pelan tidak bikin arahnya berputar).
+      const refYaw = (typeof twin.refYaw === 'number') ? twin.refYaw :
+        (state.camMode === 'iso' ? state.isoYaw : cam.orbitYaw);
+      const c = Math.cos(refYaw), s = Math.sin(refYaw);
+      const horiz = twin.x, fwd = -twin.y;
+      let desired = Math.atan2(horiz*c - fwd*s, -(horiz*s + fwd*c));
+      // Aim assist ringan: tarik bidikan ke alien terdekat dalam kerucut arah analog.
+      const origin = foot ? player : jeep;
+      const range = foot ? 42 : 64;
+      let best = null, bestDiff = .45, bestDist = Infinity;
+      for (const alien of aliens) {
+        if (alien.hp <= 0) continue;
+        const dx = alien.x - origin.x, dz = alien.z - origin.z;
+        const dist = Math.hypot(dx,dz);
+        if (dist > range || dist < .5) continue;
+        let diff = Math.atan2(dx,dz) - desired;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        if (Math.abs(diff) < bestDiff && dist < bestDist + 6) { best = alien; bestDiff = Math.abs(diff); bestDist = dist; }
+      }
+      if (best) {
+        let diff = Math.atan2(best.x-origin.x, best.z-origin.z) - desired;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        desired += diff * .72 * (1 - Math.abs(diff)/.45);
+        target = [best.x, best.y + best.height*.56, best.z];
+        twin.assist = true;
+      } else twin.assist = false;
+      twin.desiredYaw = desired;
+      const wanted = foot ? desired : Math.atan2(Math.sin(desired-jeep.yaw), Math.cos(desired-jeep.yaw));
+      const current = foot ? player.yaw : aim.turret;
+      let turn = Math.atan2(Math.sin(wanted-current), Math.cos(wanted-current));
+      angle = current + turn * Math.min(1, dt*16);
+    } else if (twin && twin.ever) {
+      angle = foot ? player.yaw : aim.turret; // analog dilepas: arah terakhir dipertahankan
+    } else {
+      angle = aimYaw(base,height,view,proj,foot ? player.yaw : aim.turret);
+      target = alienAtCursor(view,proj);
+    }
     const pivot = Mat4.transformPoint(base,0,height,0);
     if (target) {
       const dx = target[0]-pivot[0], dy = target[1]-pivot[1], dz = target[2]-pivot[2];
@@ -4970,7 +5617,8 @@
     const bore = Mat4.multiply(pose,tilt);
     aim.cooldown = Math.max(0,aim.cooldown-dt);
     aim.recoil = Math.max(0,aim.recoil-dt*10);
-    if ((aim.held || aim.tap) && !aim.cooldown && (foot || !jeep.isFlipped)) {
+    const twinFiring = !!(twin && twin.active && twin.mag > .7);
+    if ((aim.held || aim.tap || twinFiring) && !aim.cooldown && (foot || !jeep.isFlipped)) {
       fireRound(bore,height,foot ? 1.22 : 1.80,foot);
       aim.cooldown = foot ? .135 : .085;
       aim.recoil = 1;
@@ -5040,6 +5688,15 @@
     }
 
     if (state.camMode === 'iso') {
+      const twinCam = window.__twinAim;
+      if (twinCam && twinCam.active && twinCam.mag > .3 && twinCam.mag <= .7 && typeof twinCam.desiredYaw === 'number') {
+        // Kamera bergeser pelan ke belakang arah bidik (maks ~0,55 rad/detik),
+        // tapi BEKU selama menembak (mag > .7): rotasi kamera tidak ikut berputar.
+        // Sesudah tembak berhenti kamera lanjut halus dari posisi beku (rate-limited).
+        const wanted = twinCam.desiredYaw - Math.PI;
+        let diff = Math.atan2(Math.sin(wanted-state.isoYaw), Math.cos(wanted-state.isoYaw));
+        state.isoYaw += Math.max(-dt*.55, Math.min(dt*.55, diff * Math.min(1, dt*1.6)));
+      }
       const lookX = player.onFoot ? player.x : jeep.x + jeep.vx * .18;
       const lookY = player.onFoot ? player.y + .9 : jeep.y + .45;
       const lookZ = player.onFoot ? player.z : jeep.z + jeep.vz * .18;
@@ -5085,7 +5742,14 @@
   const wheelPrevBuf = new Float32Array(16);
   const grassWheelBuf = new Float32Array(16);
 
+  let trackFadeAccum = 0;
   function updateTrackMap(dt) {
+    trackFadeAccum += dt;
+    if (player.onFoot || state.garageOpen || (jeep.speed < 0.08 && jeep.driftFactor < 0.05 && trackFadeAccum < 0.28)) {
+      return;
+    }
+    const effDt = Math.min(0.28, trackFadeAccum);
+    trackFadeAccum = 0;
     const dstIdx = 1 - trackIdx;
     for (let i = 0; i < 4; i++) {
       const w = jeep.wheels[i];
@@ -5119,7 +5783,7 @@
     gl.bindTexture(gl.TEXTURE_2D, trackTexs[trackIdx]);
     gl.uniform1i(uTrackLoc.prevTrack, 0);
     gl.uniform1f(uTrackLoc.worldHalf, WORLD_HALF);
-    gl.uniform1f(uTrackLoc.fadeStep, dt * 0.032);
+    gl.uniform1f(uTrackLoc.fadeStep, effDt * 0.032);
     gl.uniform4fv(uTrackLoc.wheelCurr, wheelCurrBuf);
     gl.uniform4fv(uTrackLoc.wheelPrev, wheelPrevBuf);
 
@@ -5131,50 +5795,106 @@
   }
 
   const mmCanvas = document.getElementById('minimap');
+  const mmWrap = mmCanvas.parentElement;
   const mmCtx = mmCanvas.getContext('2d');
   const garagePrompt = document.getElementById('garagePrompt');
   const flipPrompt = document.getElementById('flipPrompt');
   const driftBadge = document.getElementById('driftBadge');
+  const hudEl = {
+    seat: document.getElementById('btnSeat'),
+    clock: document.getElementById('hudClock'),
+    aliens: document.getElementById('hudAliens'),
+    health: document.getElementById('hudHealth'),
+    fuel: document.getElementById('jetFuel'),
+    jetStatus: document.getElementById('jetStatus'),
+    speed: document.getElementById('hudSpeed'),
+    mudFill: document.getElementById('mudFill'),
+    snowFill: document.getElementById('snowFill'),
+    mudPct: document.getElementById('mudPct'),
+    snowPct: document.getElementById('snowPct'),
+    mudLamp: document.getElementById('mudLamp'),
+    snowLamp: document.getElementById('snowLamp'),
+    surfaceLamp: document.getElementById('surfaceLamp'),
+    bodyNeedle: document.getElementById('bodyNeedle'),
+    surfaceState: document.getElementById('surfaceState'),
+    washLabel: document.getElementById('lblWash'),
+    gear: document.getElementById('hudGear'),
+    zone: document.getElementById('hudZone'),
+    sb: ['sbFL', 'sbFR', 'sbRL', 'sbRR'].map(id => document.getElementById(id))
+  };
+  const hudPrev = {};
+  const setText = (el, key, val) => { if (hudPrev[key] !== val) { hudPrev[key] = val; el.textContent = val; } };
+  const setWidth = (el, key, val) => { if (hudPrev[key] !== val) { hudPrev[key] = val; el.style.width = val; } };
+  const setDisp = (el, key, val) => { if (hudPrev[key] !== val) { hudPrev[key] = val; el.style.display = val; } };
+  const setCls = (el, cls, key, on) => { if (hudPrev[key] !== on) { hudPrev[key] = on; el.classList.toggle(cls, on); } };
+  let lastHudMs = 0;
 
-  function updateHUD(light) {
+  function updateHUD(light, nowMs) {
+    if (nowMs && nowMs - lastHudMs < (IS_MOBILE ? 110 : 80)) return;
+    lastHudMs = nowMs || performance.now();
+
     const actor = player.onFoot ? player : jeep;
-    const seat = document.getElementById('btnSeat');
     const distance = distanceToCar(player.x, player.z);
-    seat.disabled = jeep.isFlipped || (player.onFoot && !canBoard());
-    seat.textContent = !player.onFoot ? 'Keluar [E]' : distance > entryRange ? 'Mobil · ' + Math.ceil(distance) + ' m' :
-      !player.grounded ? 'Mendarat dulu' : 'Masuk [E]';
+    const seatDisabled = jeep.isFlipped || (player.onFoot && !canBoard());
+    if (hudPrev.seatDis !== seatDisabled) { hudPrev.seatDis = seatDisabled; hudEl.seat.disabled = seatDisabled; }
+    setText(hudEl.seat, 'seat', !player.onFoot ? 'Keluar [E]' : distance > entryRange ? 'Mobil · ' + Math.ceil(distance) + ' m' :
+      !player.grounded ? 'Mendarat dulu' : 'Masuk [E]');
     const kmh = Math.round(actor.speed * 3.6);
     const minutes = Math.floor(light.hour * 60);
-    const hh = String(Math.floor(minutes/60)).padStart(2,'0');
-    const mm = String(minutes%60).padStart(2,'0');
-    document.getElementById('hudClock').textContent = hh + ':' + mm;
-    document.getElementById('hudAliens').textContent = aliens.filter(alien => alien.hp > 0).length;
-    const health = document.getElementById('hudHealth');
-    health.textContent = player.health || 'KO';
-    health.classList.toggle('hurt',player.hurt > 0);
-    const fuel = document.getElementById('jetFuel');
-    fuel.hidden = !player.jetpack;
-    fuel.value = player.fuel;
-    document.getElementById('jetStatus').textContent = !player.jetpack ? 'Pasang di bengkel' :
+    setText(hudEl.clock, 'clock', String(Math.floor(minutes/60)).padStart(2,'0') + ':' + String(minutes%60).padStart(2,'0'));
+    let aliveCount = 0;
+    for (let i = 0; i < aliens.length; i++) if (aliens[i].hp > 0) aliveCount++;
+    setText(hudEl.aliens, 'aliens', String(aliveCount));
+    setText(hudEl.health, 'hp', player.health ? String(player.health) : 'KO');
+    setCls(hudEl.health, 'hurt', 'hurt', player.hurt > 0);
+    const fuelHidden = !player.jetpack;
+    if (hudPrev.fuelH !== fuelHidden) { hudPrev.fuelH = fuelHidden; hudEl.fuel.hidden = fuelHidden; }
+    if (!fuelHidden) {
+      const fVal = Math.round(player.fuel * 20) / 20;
+      if (hudPrev.fuelV !== fVal) { hudPrev.fuelV = fVal; hudEl.fuel.value = fVal; }
+    }
+    setText(hudEl.jetStatus, 'jet', !player.jetpack ? 'Pasang di bengkel' :
       player.refill > 0 ? 'Isi ulang ' + Math.ceil(player.refill) + ' dtk' :
-      player.jetLocked ? 'Lepas Space' : player.fuel.toFixed(1) + ' / 3 dtk';
-    document.getElementById('hudSpeed').textContent = kmh + ' km/h';
-    document.getElementById('hudGear').textContent = player.onFoot ? (player.boosting ? 'Terbang' : !player.grounded ? 'Lompat' : !kmh ? 'Diam' : keys.shift ? 'Lari' : 'Jalan') :
-      kmh < 2 ? 'N' : (kmh < 20 ? '1st' : (kmh < 42 ? '2nd' : '3rd'));
+      player.jetLocked ? 'Lepas Space' : player.fuel.toFixed(1) + ' / 3 dtk');
+    setText(hudEl.speed, 'spd', kmh + ' km/h');
+    const dirtPct = Math.round(state.bodyDirt * 100), snowPct = Math.round(state.bodySnow * 100);
+    setWidth(hudEl.mudFill, 'mudW', dirtPct + '%');
+    setWidth(hudEl.snowFill, 'snowW', snowPct + '%');
+    setText(hudEl.mudPct, 'mudP', dirtPct + '%');
+    setText(hudEl.snowPct, 'snowP', snowPct + '%');
+    setCls(hudEl.mudLamp, 'on', 'mudL', dirtPct > 12);
+    setCls(hudEl.snowLamp, 'on', 'snowL', snowPct > 12);
+    setCls(hudEl.surfaceLamp, 'on', 'surfL', state.surface === 'air sungai' || dirtPct > 55 || snowPct > 55);
+    const needleDeg = Math.round(-72 + Math.max(state.bodyDirt, state.bodySnow) * 144);
+    if (hudPrev.needle !== needleDeg) {
+      hudPrev.needle = needleDeg;
+      hudEl.bodyNeedle.style.transform = 'rotate(' + needleDeg + 'deg)';
+    }
+    setText(hudEl.surfaceState, 'surfS',
+      state.surface === 'air sungai' ? 'CIPRATAN · BODI TERCUCI' :
+      snowPct > 55 ? 'SALJU MENUMPUK' : dirtPct > 55 ? 'LUMPUR TEBAL' :
+      snowPct > 12 ? 'KENA SALJU' : dirtPct > 12 ? 'BODI KOTOR' : 'BODI BERSIH');
+    if (hudEl.washLabel) {
+      setText(hudEl.washLabel, 'wash', dirtPct + snowPct === 0 ? 'Bersih' : 'Lumpur ' + dirtPct + '% · Salju ' + snowPct + '%');
+    }
+    setText(hudEl.gear, 'gear', player.onFoot ? (player.boosting ? 'Terbang' : !player.grounded ? 'Lompat' : !kmh ? 'Diam' : keys.shift ? 'Lari' : 'Jalan') :
+      kmh < 2 ? 'N' : (kmh < 20 ? '1st' : (kmh < 42 ? '2nd' : '3rd')));
 
-    const sbIds = ['sbFL', 'sbFR', 'sbRL', 'sbRR'];
-    for (let i = 0; i < 4; i++) {
-      document.getElementById(sbIds[i]).style.width = Math.min(100, Math.round((jeep.wheels[i].comp / Math.max(0.1, state.restLen)) * 100)) + '%';
+    if (!player.onFoot && !state.garageOpen) {
+      const invRest = 100 / Math.max(0.1, state.restLen);
+      for (let i = 0; i < 4; i++) {
+        setWidth(hudEl.sb[i], 'sb' + i, Math.min(100, Math.round(jeep.wheels[i].comp * invRest)) + '%');
+      }
     }
 
     const nearGarage = Math.hypot(actor.x - GARAGE.bayX, actor.z - GARAGE.bayZ) < GARAGE.radius;
-    garagePrompt.style.display = (nearGarage && !player.onFoot && !state.garageOpen && !jeep.isFlipped) ? 'block' : 'none';
-    flipPrompt.style.display = (jeep.isFlipped && !state.garageOpen) ? 'block' : 'none';
+    setDisp(garagePrompt, 'gP', (nearGarage && !player.onFoot && !state.garageOpen && !jeep.isFlipped) ? 'block' : 'none');
+    setDisp(flipPrompt, 'fP', (jeep.isFlipped && !state.garageOpen) ? 'block' : 'none');
     if (jeep.driftFactor > 0.18 && !jeep.isFlipped) {
-      driftBadge.style.display = 'inline-block';
-      driftBadge.textContent = '🔥 DRIFT ' + Math.round(jeep.driftAngleDeg) + '°';
+      setDisp(driftBadge, 'dB', 'inline-block');
+      setText(driftBadge, 'dT', '🔥 DRIFT ' + Math.round(jeep.driftAngleDeg) + '°');
     } else {
-      driftBadge.style.display = 'none';
+      setDisp(driftBadge, 'dB', 'none');
     }
 
     let zone = 'Padang Rumput Off-Road';
@@ -5183,7 +5903,10 @@
     else if (actor.z < -42) zone = 'Zona Salju Selatan';
     else if (actor.x > 22 && actor.z > -26 && actor.z < 18) zone = 'Kompleks Terbengkalai';
     else if (isInFlatZone(actor.x, actor.z, 1.0)) zone = 'Perumahan Allyen';
-    document.getElementById('hudZone').textContent = zone;
+    setText(hudEl.zone, 'zone', zone);
+
+    // Skip minimap 2D redraw when hidden (e.g. mobile landscape / garage open)
+    if (mmWrap && mmWrap.offsetParent === null) return;
 
     const W = mmCanvas.width, H = mmCanvas.height;
     mmCtx.fillStyle = state.snowMode ? '#bed3d4' : '#92ad6a';
@@ -5274,6 +5997,7 @@
       cam.garageYaw = jeep.yaw + 0.87;
       document.querySelector('[data-tab="cars"]').click();
     } else {
+      washBody(); // keluar bengkel = bodi selesai dicuci/steam
       document.activeElement.blur();
     }
   }
@@ -5287,6 +6011,7 @@
   document.getElementById('btnRotIso').onclick = () => { state.isoYaw += Math.PI * 0.25; };
   document.getElementById('btnReset').onclick = resetPlay;
   document.getElementById('btnTeleportGarage').onclick = () => teleportJeep(GARAGE.bayX, GARAGE.bayZ, -Math.PI * 0.5);
+  document.getElementById('btnWashBody').onclick = () => { washBody(); document.activeElement.blur(); };
 
   document.getElementById('btnPbr').onclick = (e) => {
     state.pbrEnabled = !state.pbrEnabled;
@@ -5426,7 +6151,7 @@
   const identityNorm = new Float32Array([1,0,0, 0,1,0, 0,0,1]);
 
   function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
     const w = Math.floor(window.innerWidth * dpr);
     const h = Math.floor(window.innerHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -5526,6 +6251,7 @@
   let lastTime = performance.now();
 
   function frame(nowMs) {
+    if (window.__allyenPaused) { lastTime = nowMs; requestAnimationFrame(frame); return; }
     const elapsed = Math.max(0.001,(nowMs-lastTime)*.001);
     const dt = Math.min(0.033,elapsed);
     lastTime = nowMs;
@@ -5569,7 +6295,7 @@
     const fogOrigin = (state.camMode === 'iso' && !state.garageOpen) ? [actor.x, actor.y, actor.z] : cam.pos;
     const chassisMat = buildChassisMatrix();
     const rig = updateWeapons(dt,view,proj,chassisMat);
-    updateHUD(light);
+    updateHUD(light, nowMs);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.viewport(0, 0, fboW, fboH);
@@ -5676,6 +6402,20 @@
     if (state.accessories.cargo) drawMesh(jeepMeshes.accCargo, at(0, car.roof, car.gunZ - 0.67));
     if (state.accessories.spotlights) drawMesh(jeepMeshes.accSpots, at(0, 0, car.nose - 2.04), .3+dusk*1.1);
 
+    // Overlay kondisi bodi mengikuti matriks chassis dan ukuran mobil aktif.
+    if (state.bodyDirt > 0.015) {
+      const d = state.bodyDirt;
+      const mudMat = Mat4.multiply(chassisMat, Mat4.scale(car.width, 0.45 + d * 0.75, 0.62 + d * 0.42));
+      drawMesh(jeepMeshes.mudPatch, mudMat, 0.0);
+    }
+    if (state.bodySnow > 0.015) {
+      const sn = state.bodySnow;
+      const snowScale = Mat4.scale(car.width * (0.55 + sn * 0.55), 0.45 + sn * 1.15, 0.55 + sn * 0.65);
+      drawMesh(jeepMeshes.snowPatch, Mat4.multiply(at(0, car.hood + 0.015, car.nose - 0.78), snowScale), 0.08);
+      drawMesh(jeepMeshes.snowPatch, Mat4.multiply(at(0, car.roof + 0.015, car.gunZ - 0.28), snowScale), 0.08);
+      drawMesh(jeepMeshes.snowPatch, Mat4.multiply(at(0, Math.max(car.hood, car.roof - 0.48), car.rear + 0.42), snowScale), 0.05);
+    }
+
     const tireScale = getTireScale();
     const chassisRotMat = buildChassisRotMatrix();
     const rVec = [chassisRotMat[0], chassisRotMat[1], chassisRotMat[2]];
@@ -5723,19 +6463,119 @@
       gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.useProgram(sceneProg);
     }
 
-    gl.uniform1f(uLoc.useBodyTint, 0.0);
-    gl.uniform1f(uLoc.outlineMask, 0.0);
-    for (const p of particles) {
-      const s = p.scale * Math.min(1, p.life / 0.25);
-      if (s <= 0.02) continue;
-      drawMesh(p.isSnow ? jeepMeshes.snowDust : jeepMeshes.dust, Mat4.multiply(Mat4.translate(p.x, p.y, p.z), Mat4.scale(s, s, s)), 0.0);
+    // Render all circular water ripples + round soft sprites (air, lumpur, salju) in 2 batched draw calls!
+    let spriteCount = 0;
+    let rippleCount = 0;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const fade = Math.min(1, p.life / Math.max(0.18, (p.maxLife || 0.5) * 0.42));
+      if (p.type === 'ripple') {
+        if (rippleCount < MAX_RIPPLES) {
+          const r4 = rippleCount * 4;
+          ripplePosBuf[r4 + 0] = p.x;
+          ripplePosBuf[r4 + 1] = p.y;
+          ripplePosBuf[r4 + 2] = p.z;
+          ripplePosBuf[r4 + 3] = p.scale;
+          rippleAlphaBuf[rippleCount] = fade;
+          rippleCount++;
+        }
+        continue;
+      }
+      if (spriteCount >= MAX_SPRITES) continue;
+      const s = p.scale * (0.65 + 0.45 * fade);
+      if (s <= 0.025) continue;
+      const i4 = spriteCount * 4;
+      spritePosSizeBuf[i4 + 0] = p.x;
+      spritePosSizeBuf[i4 + 1] = p.y;
+      spritePosSizeBuf[i4 + 2] = p.z;
+      if (p.type === 'water') {
+        spritePosSizeBuf[i4 + 3] = s * 1.45;
+        spriteColLifeBuf[i4 + 0] = 0.66;
+        spriteColLifeBuf[i4 + 1] = 0.91;
+        spriteColLifeBuf[i4 + 2] = 0.99;
+        spriteColLifeBuf[i4 + 3] = fade;
+        spriteKindBuf[spriteCount] = 0.0;
+      } else if (p.type === 'snow' || p.isSnow) {
+        spritePosSizeBuf[i4 + 3] = s * 1.75;
+        spriteColLifeBuf[i4 + 0] = 0.94;
+        spriteColLifeBuf[i4 + 1] = 0.97;
+        spriteColLifeBuf[i4 + 2] = 1.00;
+        spriteColLifeBuf[i4 + 3] = fade * 0.85;
+        spriteKindBuf[spriteCount] = 2.0;
+      } else {
+        // Mud / soil splash: soft round warm earthy brown/ochre droplet
+        spritePosSizeBuf[i4 + 3] = s * (p.wetMud ? 1.55 : 1.85);
+        if (p.wetMud) {
+          spriteColLifeBuf[i4 + 0] = 0.38;
+          spriteColLifeBuf[i4 + 1] = 0.25;
+          spriteColLifeBuf[i4 + 2] = 0.14;
+        } else {
+          spriteColLifeBuf[i4 + 0] = 0.62;
+          spriteColLifeBuf[i4 + 1] = 0.49;
+          spriteColLifeBuf[i4 + 2] = 0.35;
+        }
+        spriteColLifeBuf[i4 + 3] = fade * (p.wetMud ? 0.92 : 0.72);
+        spriteKindBuf[spriteCount] = 1.0;
+      }
+      spriteCount++;
     }
     if (state.snowMode || actor.z < -30.0) {
-      for (const sf of snowflakes) {
+      for (let i = 0; i < snowflakes.length && spriteCount < MAX_SPRITES; i++) {
+        const sf = snowflakes[i];
         const sx = actor.x + sf.ox, sz = actor.z + sf.oz;
         const sy = Math.max(getTerrainHeight(sx, sz) + 0.1, actor.y + sf.oy - 1.5);
-        drawMesh(jeepMeshes.snowDust, Mat4.multiply(Mat4.translate(sx, sy, sz), Mat4.scale(sf.size, sf.size, sf.size)), 0.25);
+        const i4 = spriteCount * 4;
+        spritePosSizeBuf[i4 + 0] = sx;
+        spritePosSizeBuf[i4 + 1] = sy;
+        spritePosSizeBuf[i4 + 2] = sz;
+        spritePosSizeBuf[i4 + 3] = sf.size * 1.9;
+        spriteColLifeBuf[i4 + 0] = 0.96;
+        spriteColLifeBuf[i4 + 1] = 0.99;
+        spriteColLifeBuf[i4 + 2] = 1.00;
+        spriteColLifeBuf[i4 + 3] = 0.85;
+        spriteKindBuf[spriteCount] = 2.0;
+        spriteCount++;
       }
+    }
+
+    if (rippleCount > 0 || spriteCount > 0) {
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+      gl.depthMask(false);
+      gl.disable(gl.CULL_FACE);
+
+      if (rippleCount > 0) {
+        gl.useProgram(rippleProg);
+        gl.uniformMatrix4fv(uRippleLoc.viewProj, false, viewProj);
+        gl.bindVertexArray(rippleVAO);
+        gl.bindBuffer(gl.ARRAY_BUFFER, rPosGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, ripplePosBuf.subarray(0, rippleCount * 4));
+        gl.bindBuffer(gl.ARRAY_BUFFER, rAlphaGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, rippleAlphaBuf.subarray(0, rippleCount));
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, rippleCount);
+      }
+
+      if (spriteCount > 0) {
+        const isIsoNow = state.camMode === 'iso' && !state.garageOpen;
+        const hhNow = player.onFoot ? player.zoom : state.isoZoom;
+        const pointScale = isIsoNow ? (fboH / (2.0 * hhNow)) : (fboH / (2.0 * Math.tan(cam.fov * 0.5)));
+        gl.useProgram(spriteProg);
+        gl.uniformMatrix4fv(uSpriteLoc.viewProj, false, viewProj);
+        gl.uniform1f(uSpriteLoc.pointScale, pointScale);
+        gl.uniform1f(uSpriteLoc.isOrtho, isIsoNow ? 1.0 : 0.0);
+        gl.bindVertexArray(spriteVAO);
+        gl.bindBuffer(gl.ARRAY_BUFFER, sPosGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, spritePosSizeBuf.subarray(0, spriteCount * 4));
+        gl.bindBuffer(gl.ARRAY_BUFFER, sColGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, spriteColLifeBuf.subarray(0, spriteCount * 4));
+        gl.bindBuffer(gl.ARRAY_BUFFER, sKindGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, spriteKindBuf.subarray(0, spriteCount));
+        gl.drawArrays(gl.POINTS, 0, spriteCount);
+      }
+
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.CULL_FACE);
     }
 
     gl.bindVertexArray(null);
@@ -5772,6 +6612,162 @@
   }
 
   requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+(function () {
+  var coarse = window.matchMedia('(pointer: coarse)');
+  window.__touchAxis = { x: 0, y: 0 };
+  window.__twinAim = { x: 0, y: 0, mag: 0, active: false, ever: false, refYaw: null, desiredYaw: null, assist: false };
+  window.__touchPedals = { gas: 0, brake: 0 };
+  function isPortrait() { return window.innerHeight > window.innerWidth; }
+  function syncPause() { window.__allyenPaused = coarse.matches && isPortrait(); }
+  window.addEventListener('resize', syncPause);
+  window.addEventListener('orientationchange', function () { setTimeout(syncPause, 60); });
+  syncPause();
+  setInterval(syncPause, 400);
+
+  var start = document.getElementById('startOverlay');
+  if (coarse.matches) start.style.display = 'flex';
+  document.getElementById('btnStartGame').addEventListener('click', function () {
+    start.style.display = 'none';
+    var el = document.documentElement;
+    var fs = el.requestFullscreen ? el.requestFullscreen() : Promise.reject();
+    Promise.resolve(fs).then(function () {
+      if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
+    }).catch(function () { /* browser menolak: overlay portrait tetap menjaga */ });
+  });
+
+  function key(type, k) {
+    window.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true }));
+  }
+  var toast = document.getElementById('touchToast');
+  var toastTimer = null;
+  function showToast(msg, ms) {
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.style.display = 'none'; }, ms || 6500);
+  }
+  document.getElementById('touchUI').addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  // Tahan Lompat/Jet tapi jetpack belum terpasang -> kasih tahu caranya, jangan diam saja.
+  var jumpBtn = document.getElementById('btnJumpJet');
+  var jumpHintTimer = null;
+  jumpBtn.addEventListener('pointerdown', function () {
+    clearTimeout(jumpHintTimer);
+    jumpHintTimer = setTimeout(function () {
+      var fuel = document.getElementById('jetFuel');
+      var seat = document.getElementById('btnSeat').textContent;
+      var onFoot = seat.indexOf('Masuk') === 0 || seat.indexOf('Mendarat') === 0;
+      if (onFoot && fuel.hidden) {
+        showToast('🚀 Jetpack belum terpasang bro. Masuk mobil dulu, tap 🔧 Bengkel → tab Kustomisasi → Pasang jetpack. Habis itu keluar mobil dan tahan tombol ini buat terbang.');
+      }
+    }, 650);
+  });
+  ['pointerup','pointercancel'].forEach(function (ev) {
+    jumpBtn.addEventListener(ev, function () { clearTimeout(jumpHintTimer); });
+  });
+  // Tap Bengkel pas jalan kaki: bengkel cuma bisa dibuka dari dalam mobil, kasih tahu.
+  document.querySelector('button[data-tap="g"]').addEventListener('pointerdown', function () {
+    var seat = document.getElementById('btnSeat').textContent;
+    if (seat.indexOf('Masuk') === 0 || seat.indexOf('Mendarat') === 0) {
+      showToast('🔧 Bengkel cuma bisa dibuka pas di dalam mobil bro. Masuk mobil dulu ya.');
+    }
+  });
+  document.querySelectorAll('[data-tap]').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); b.classList.add('held'); key('keydown', b.dataset.tap);
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function (ev) {
+      b.addEventListener(ev, function () { b.classList.remove('held'); key('keyup', b.dataset.tap); });
+    });
+  });
+  document.querySelectorAll('[data-hold]').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {}
+      b.classList.add('held'); key('keydown', b.dataset.hold);
+    });
+    ['pointerup','pointercancel'].forEach(function (ev) {
+      b.addEventListener(ev, function () { b.classList.remove('held'); key('keyup', b.dataset.hold); });
+    });
+  });
+
+  // Pedal Gas/Rem (mode nyetir): tahan = jalan / mundur.
+  document.querySelectorAll('[data-pedal]').forEach(function (b) {
+    var name = b.dataset.pedal;
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {}
+      b.classList.add('held'); window.__touchPedals[name] = 1;
+    });
+    ['pointerup','pointercancel'].forEach(function (ev) {
+      b.addEventListener(ev, function () {
+        b.classList.remove('held'); window.__touchPedals[name] = 0;
+      });
+    });
+  });
+
+  // Twin-stick floating: basis analog muncul di titik sentuh, tidak fix.
+  // Kiri = gerak/setir, kanan = bidik (dorong >70% radius = nembak otomatis).
+  function makeStick(zoneId, baseId, knobId, onMove, onStart, onEnd) {
+    var zone = document.getElementById(zoneId);
+    var base = document.getElementById(baseId);
+    var knob = document.getElementById(knobId);
+    var id = null, ox = 0, oy = 0;
+    function radius() { return Math.min(85, window.innerHeight * 0.17); }
+    zone.addEventListener('pointerdown', function (e) {
+      if (id !== null) return;
+      e.preventDefault();
+      id = e.pointerId; ox = e.clientX; oy = e.clientY;
+      try { zone.setPointerCapture(id); } catch (_) {}
+      base.style.display = 'block';
+      knob.style.display = knobId === 'aimKnob' ? 'flex' : 'block';
+      base.style.left = knob.style.left = ox + 'px';
+      base.style.top = knob.style.top = oy + 'px';
+      if (onStart) onStart();
+      onMove(0, 0, 0);
+    });
+    zone.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== id) return;
+      var dx = e.clientX - ox, dy = e.clientY - oy;
+      var r = radius(), d = Math.hypot(dx, dy);
+      if (d > r) { dx = dx / d * r; dy = dy / d * r; }
+      knob.style.left = (ox + dx) + 'px';
+      knob.style.top = (oy + dy) + 'px';
+      onMove(dx / r, dy / r, Math.min(1, d / r));
+    });
+    function end(e) {
+      if (e.pointerId !== id) return;
+      id = null;
+      base.style.display = knob.style.display = 'none';
+      knob.classList.remove('firing');
+      if (onEnd) onEnd();
+    }
+    zone.addEventListener('pointerup', end);
+    zone.addEventListener('pointercancel', end);
+  }
+
+  makeStick('joyZone', 'joyBase', 'joyKnob', function (ax, ay) {
+    if (Math.hypot(ax, ay) < 0.12) { ax = 0; ay = 0; }
+    window.__touchAxis.x = ax;
+    window.__touchAxis.y = ay;
+  }, null, function () {
+    window.__touchAxis.x = 0; window.__touchAxis.y = 0;
+  });
+
+  makeStick('aimZone', 'aimBase', 'aimKnob', function (ax, ay, mag) {
+    var t = window.__twinAim;
+    t.x = ax; t.y = ay; t.mag = mag; t.active = true;
+    document.getElementById('aimKnob').classList.toggle('firing', mag > 0.7);
+  }, function () {
+    var t = window.__twinAim;
+    t.ever = true;
+    var a = window.__allyen;
+    t.refYaw = a ? (a.state.camMode === 'iso' ? a.state.isoYaw : a.cam.orbitYaw) : null;
+  }, function () {
+    var t = window.__twinAim;
+    t.x = 0; t.y = 0; t.mag = 0; t.active = false;
+  });
 })();
 </script>
 </body>
