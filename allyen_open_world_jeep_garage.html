@@ -381,7 +381,7 @@
   .pedal.brake { height: 24vmin; max-height: 122px; background: rgba(255,120,110,.9); color: #4a1710; }
   .pedal.held { filter: brightness(1.25); transform: scale(.95); }
   body:not(.on-foot) .foot-only { display: none; }
-  body:not(.on-foot) .touch-btns { right: calc(min(44vmin, 224px) + env(safe-area-inset-right)); }
+  body:not(.on-foot) .touch-btns { right: calc(min(24vmin, 126px) + env(safe-area-inset-right)); }
   body.on-foot .drive-only { display: none; }
   .touch-btns {
     position: fixed; z-index: 22; display: flex; gap: 2.2vmin; align-items: flex-end;
@@ -542,10 +542,71 @@
   .pedal.brake{color:#ffe9e5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 5px,rgba(255,255,255,.18) 5px 7px,transparent 7px 15px),linear-gradient(90deg,#641105,#b91c1c 52%,#450a0a)}
   .pedal.held{filter:brightness(1.35);transform:translateY(4px) scale(.98)}
   #touchToast{border-radius:2px}
+  .money-strip{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:4px 8px;
+    background:#13181c;border:1px solid #48545e;border-radius:3px;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
+  .money-strip .m-lbl{font-size:10px;letter-spacing:.9px;color:#9fb0bc;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+  .money-strip .m-val{font:800 15px/1 'Courier New',monospace;color:#f5b301;text-shadow:0 0 8px rgba(245,179,1,.35)}
+  .money-strip .m-gain{font:800 11px/1 'Courier New',monospace;color:#69f0ae;opacity:0;transition:opacity .25s ease;margin-left:6px}
+  .money-strip .m-gain.show{opacity:1}
+  .garage-wallet{margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:3px 8px;
+    background:#12171b;border:1px solid #f5b301;border-radius:3px;font:800 13px/1 'Courier New',monospace;color:#f5b301}
+  .upg-msg{display:none;margin:0 0 8px;padding:6px 9px;border-radius:3px;font-size:12px;font-weight:700;
+    background:#2a1915;border:1px solid #ff5a36;color:#ffd2c7}
+  .upg-msg.ok{background:#132a1e;border-color:#69f0ae;color:#c9ffe2}
+  .step-btn.locked{opacity:.88;border-style:dashed}
+  .step-btn .price-tag{display:block;font-size:10px;color:#f5b301;font-family:'Courier New',monospace;margin-top:2px}
+  .step-btn.active .price-tag,.step-btn.owned .price-tag{color:#69f0ae}
+  /* === COMPACT MECHANIC HUD (kiri atas ringkas, tidak mengganggu layar) === */
+  .hud-top-left{top:8px;left:8px;gap:4px}
+  #mainHud .badge-card{
+    width:auto;min-width:176px;max-width:228px;padding:5px 8px 5px;
+    clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));
+    background:
+      radial-gradient(circle at 5px 5px,#d7dde2 0 1.2px,#69737b 1.6px 2.6px,#171c20 3px 3.6px,transparent 4px),
+      radial-gradient(circle at calc(100% - 5px) 5px,#d7dde2 0 1.2px,#69737b 1.6px 2.6px,#171c20 3px 3.6px,transparent 4px),
+      radial-gradient(circle at 5px calc(100% - 5px),#d7dde2 0 1.2px,#69737b 1.6px 2.6px,#171c20 3px 3.6px,transparent 4px),
+      radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),#d7dde2 0 1.2px,#69737b 1.6px 2.6px,#171c20 3px 3.6px,transparent 4px),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),
+      linear-gradient(145deg,rgba(69,79,87,.92),rgba(37,44,50,.92) 58%,rgba(23,29,34,.94));
+    box-shadow:inset 0 1px #9aa5ad,inset 0 -2px #0d1114,0 3px 0 rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.3);
+  }
+  #mainHud .badge-card::before{height:4px;margin:-2px -4px 5px;background:repeating-linear-gradient(135deg,var(--hazard) 0 8px,#15181b 8px 16px)}
+  .hud-compact-top{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+  .hud-mini{
+    display:inline-flex;align-items:baseline;gap:3px;padding:2px 5px;
+    background:#13181c;border:1px solid #48545e;border-radius:2px;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.6);white-space:nowrap;
+  }
+  .hud-mini .m-k{font-size:9px;font-weight:800;letter-spacing:.4px;color:#9fb0bc;text-transform:uppercase}
+  .hud-mini .m-v{font:800 12px/1.1 'Courier New',monospace;color:#b9ffd2;text-shadow:0 0 6px rgba(105,240,174,.4);font-variant-numeric:tabular-nums}
+  .hud-mini .m-v.gold{color:#f5b301;text-shadow:0 0 6px rgba(245,179,1,.35)}
+  .hud-mini .m-v.spd{color:#e6f4ff;text-shadow:none}
+  .hud-mini .m-gain{font:800 10px/1 'Courier New',monospace;color:#69f0ae;opacity:0;transition:opacity .25s ease;margin-left:2px;max-width:0;overflow:hidden}
+  .hud-mini .m-gain.show{opacity:1;max-width:56px}
+  .hud-compact-sub{
+    margin-top:3px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+    font-size:10px;line-height:1.15;color:#cbd3d6;white-space:nowrap;
+  }
+  .hud-compact-sub b{color:var(--hazard);font-family:'Courier New',monospace}
+  .hud-compact-sub .lamp{width:6px;height:6px;margin-right:3px;vertical-align:0}
+  .hud-compact-sub #driftBadge{font-size:9px;padding:1px 4px;line-height:1.1}
+  #jetHud{margin-top:3px}
+  #jetHud .hud-jet-line{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#cbd3d6;line-height:1.1}
+  #jetHud .hud-jet-line b{color:var(--hazard)}
+  #jetFuel{height:4px;margin-top:2px}
+  .hud-legacy-sink{display:none !important}
   @media (pointer:coarse) and (orientation:landscape){
-    .badge-card{width:min(248px,36vw);padding:10px 11px 8px}
-    .body-condition{grid-template-columns:46px 1fr;padding:5px 6px;margin-top:6px}
-    .gauge{width:44px;height:32px}.gauge-needle{height:22px}
+    .hud-top-left{top:calc(5px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left))}
+    #mainHud .badge-card{min-width:150px;max-width:min(204px,32vw);padding:4px 6px 4px;opacity:.92}
+    #mainHud .badge-card::before{height:3px;margin:-2px -3px 4px}
+    .hud-compact-top{gap:3px}
+    .hud-mini{padding:1.5px 4px;gap:2px}
+    .hud-mini .m-k{font-size:8px}
+    .hud-mini .m-v{font-size:10.5px}
+    .hud-compact-sub{margin-top:2px;font-size:9px;gap:4px}
+    #jetHud{margin-top:2px}
+    #jetHud .hud-jet-line{font-size:8.5px}
+    #jetFuel{height:3px;margin-top:1px}
   }
 
 </style>
@@ -555,41 +616,29 @@
 
 <div class="hud-top-left" id="mainHud">
   <div class="badge-card">
-    <div class="title-row">
-      <h1>ALLYEN 4×4</h1>
-      <div>
-        <span id="driftBadge">🔥 DRIFT 0°</span>
-        <span class="pill" id="camBadge">ISOMETRIK</span>
-      </div>
+    <div class="hud-compact-top">
+      <span class="hud-mini" title="Health"><span class="m-k">HP</span><b class="m-v" id="hudHealth">100/100</b></span>
+      <span class="hud-mini" title="Uang upgrade"><b class="m-v gold" id="hudMoney">$0</b><span class="m-gain" id="hudMoneyGain">+$0</span></span>
+      <span class="hud-mini" title="Kecepatan"><b class="m-v spd" id="hudSpeed">0 km/h</b></span>
     </div>
-    <div class="stats-grid">
-      <div class="stat-box"><div class="lbl">Kecepatan</div><div class="val" id="hudSpeed">0</div></div>
-      <div class="stat-box"><div class="lbl"><span class="driving">Gigi</span><span class="walking">Gerak</span></div><div class="val" id="hudGear">N</div></div>
-      <div class="stat-box"><div class="lbl">Rumah</div><div class="val" id="hudHouses">12</div></div>
+    <div class="hud-compact-sub">
+      <span><i class="lamp on"></i><b id="hudGear">N</b> · M:<b id="hudAliens">0</b></span>
+      <span id="driftBadge">DRIFT 0°</span>
     </div>
-    <div class="shock-bars">
-      <div class="sbar-wrap"><div class="sbar-track"><div class="sbar-fill" id="sbFL"></div></div><span class="sbar-lbl">FL</span></div>
-      <div class="sbar-wrap"><div class="sbar-track"><div class="sbar-fill" id="sbFR"></div></div><span class="sbar-lbl">FR</span></div>
-      <div class="sbar-wrap"><div class="sbar-track"><div class="sbar-fill" id="sbRL"></div></div><span class="sbar-lbl">RL</span></div>
-      <div class="sbar-wrap"><div class="sbar-track"><div class="sbar-fill" id="sbRR"></div></div><span class="sbar-lbl">RR</span></div>
-    </div>
-    <div class="body-condition" aria-label="Kondisi bodi kendaraan">
-      <div class="gauge" aria-hidden="true"><div class="gauge-needle" id="bodyNeedle"></div></div>
-      <div class="condition-bars">
-        <div class="condition-row"><span><i class="lamp warn" id="mudLamp"></i>Lumpur</span><div class="condition-track"><div class="condition-fill" id="mudFill"></div></div><span id="mudPct">0%</span></div>
-        <div class="condition-row"><span><i class="lamp" id="snowLamp"></i>Salju</span><div class="condition-track"><div class="condition-fill" id="snowFill"></div></div><span id="snowPct">0%</span></div>
-        <div><i class="lamp" id="surfaceLamp"></i><span id="surfaceState">BODI BERSIH</span></div>
-      </div>
-    </div>
-    <div class="zone-line">
-      <span>Zona: <b id="hudZone">Perumahan Allyen</b></span>
-      <span id="hudPbr">PBR · 2x</span>
-    </div>
-    <div class="zone-line"><span>Mobil: <b id="hudCar"></b></span><span class="driving">G · Ganti mobil</span><span class="walking">Jalan kaki</span></div>
-    <div class="zone-line" id="combatHud"><span>HP <b id="hudHealth">100</b> · Alien <b id="hudAliens"></b></span><b id="hudClock">09:00</b></div>
     <div id="jetHud" class="walking">
-      <div class="zone-line"><b>Jetpack</b><span id="jetStatus">Pasang di bengkel</span></div>
+      <div class="hud-jet-line"><b>Jet</b><span id="jetStatus">Pasang di bengkel</span></div>
       <progress id="jetFuel" aria-label="Isi tabung jetpack" max="3" value="3" hidden></progress>
+    </div>
+    <div class="hud-legacy-sink" hidden aria-hidden="true">
+      <span id="camBadge">ISOMETRIK</span>
+      <span id="hudHouses">12</span>
+      <div id="sbFL"></div><div id="sbFR"></div><div id="sbRL"></div><div id="sbRR"></div>
+      <div id="bodyNeedle"></div>
+      <i id="mudLamp"></i><div id="mudFill"></div><span id="mudPct">0%</span>
+      <i id="snowLamp"></i><div id="snowFill"></div><span id="snowPct">0%</span>
+      <i id="surfaceLamp"></i><span id="surfaceState">BODI BERSIH</span>
+      <b id="hudZone">Perumahan Allyen</b><span id="hudPbr">PBR · 2x</span>
+      <b id="hudCar"></b><b id="hudClock">09:00</b>
     </div>
   </div>
 </div>
@@ -633,6 +682,7 @@
     <div>
       <h2>🔧 BENGKEL ALLYEN 4x4</h2>
       <div class="sub" id="garageCar"></div>
+      <div class="garage-wallet">💰 KAS: <span id="garageMoney">$0</span></div>
     </div>
     <button class="btn" id="btnCloseGarage">✕ Tutup</button>
   </div>
@@ -645,9 +695,37 @@
   <div class="g-body">
     <div class="g-section active" id="tab-cars" role="group" aria-label="Pilih mobil"></div>
     <div class="g-section" id="tab-upgrade">
+      <div class="upg-msg" id="upgMsg"></div>
       <div class="upg-card">
-        <div class="upg-top"><span class="upg-name">Mesin (Engine)</span><span class="upg-lvl" id="lblEng">Lv 1 · Stock I4</span></div>
-        <div class="upg-desc">Menambah torsi, akselerasi &amp; memasang hood scoop V8.</div>
+        <div class="upg-top"><span class="upg-name">🔫 Senjata (Weapon)</span><span class="upg-lvl" id="lblWeapon">Lv 1 · Standar</span></div>
+        <div class="upg-desc">Meningkatkan damage peluru, kecepatan tembak &amp; jarak jangkauan senapan &amp; turret.</div>
+        <div class="upg-steps" data-upg="weapon">
+          <button class="step-btn active" data-val="1">Lv 1 Std</button>
+          <button class="step-btn" data-val="2">Lv 2 Heavy</button>
+          <button class="step-btn" data-val="3">Lv 3 Plasma</button>
+        </div>
+      </div>
+      <div class="upg-card">
+        <div class="upg-top"><span class="upg-name">🛡️ Armor &amp; Health</span><span class="upg-lvl" id="lblArmor">Lv 1 · 100 HP</span></div>
+        <div class="upg-desc">Menambah maks HP player &amp; mengurangi damage serangan monster/alien.</div>
+        <div class="upg-steps" data-upg="armor">
+          <button class="step-btn active" data-val="1">Lv 1 Std</button>
+          <button class="step-btn" data-val="2">Lv 2 Kevlar</button>
+          <button class="step-btn" data-val="3">Lv 3 Exo</button>
+        </div>
+      </div>
+      <div class="upg-card">
+        <div class="upg-top"><span class="upg-name">🚀 Jetpack Thruster</span><span class="upg-lvl" id="lblJetUpg">Lv 1 · 3 dtk</span></div>
+        <div class="upg-desc">Memperbesar tabung gas jetpack, mempercepat isi ulang &amp; daya dorong terbang.</div>
+        <div class="upg-steps" data-upg="jetpack">
+          <button class="step-btn active" data-val="1">Lv 1 Std</button>
+          <button class="step-btn" data-val="2">Lv 2 Dual</button>
+          <button class="step-btn" data-val="3">Lv 3 Turbo</button>
+        </div>
+      </div>
+      <div class="upg-card">
+        <div class="upg-top"><span class="upg-name">⚙️ Mesin (Engine)</span><span class="upg-lvl" id="lblEng">Lv 1 · Stock I4</span></div>
+        <div class="upg-desc">Menambah torsi, top speed, akselerasi &amp; memasang hood scoop V8.</div>
         <div class="upg-steps" data-upg="engine">
           <button class="step-btn active" data-val="1">Lv 1 Stock</button>
           <button class="step-btn" data-val="2">Lv 2 Turbo</button>
@@ -655,7 +733,7 @@
         </div>
       </div>
       <div class="upg-card">
-        <div class="upg-top"><span class="upg-name">Suspensi (Shock)</span><span class="upg-lvl" id="lblSusp">Lv 1 · Stock</span></div>
+        <div class="upg-top"><span class="upg-name">🔩 Suspensi (Shock)</span><span class="upg-lvl" id="lblSusp">Lv 1 · Stock</span></div>
         <div class="upg-desc">Menambah jarak travel shock breaker &amp; ground clearance.</div>
         <div class="upg-steps" data-upg="suspension">
           <button class="step-btn active" data-val="1">Lv 1 Stock</button>
@@ -664,7 +742,7 @@
         </div>
       </div>
       <div class="upg-card">
-        <div class="upg-top"><span class="upg-name">Ban Off-Road</span><span class="upg-lvl" id="lblTire">Lv 1 · 33" MT</span></div>
+        <div class="upg-top"><span class="upg-name">🛞 Ban Off-Road</span><span class="upg-lvl" id="lblTire">Lv 1 · 33" MT</span></div>
         <div class="upg-desc">Memperbesar ukuran ban &amp; cengkeraman lumpur/salju.</div>
         <div class="upg-steps" data-upg="tires">
           <button class="step-btn active" data-val="1">Lv 1 33"</button>
@@ -673,7 +751,7 @@
         </div>
       </div>
       <div class="upg-card">
-        <div class="upg-top"><span class="upg-name">Sistem Rem</span><span class="upg-lvl" id="lblBrake">Lv 1 · Standar</span></div>
+        <div class="upg-top"><span class="upg-name">🛑 Sistem Rem</span><span class="upg-lvl" id="lblBrake">Lv 1 · Standar</span></div>
         <div class="upg-desc">Daya henti lebih pakem saat menuruni bukit &amp; belok tajam.</div>
         <div class="upg-steps" data-upg="brakes">
           <button class="step-btn active" data-val="1">Lv 1 Std</button>
@@ -748,7 +826,7 @@
 
 <div id="startOverlay"><div class="box">
   <h2>🚙 ALLYEN OPEN WORLD</h2>
-  <p>🕹️ Kiri: analog gerak / setir. Kanan: analog bidik — dorong sampai mentok buat nembak.<br>🚙 Nyetir: tahan pedal GAS / REM di kanan bawah.<br><br>🚀 Jetpack: pas di mobil tap 🔧 Bengkel → tab Kustomisasi → Pasang jetpack, lalu keluar mobil dan TAHAN tombol Lompat/Jet buat terbang.</p>
+  <p>🕹️ Kiri: analog gerak / gas mobil ke segala arah. Kanan: analog bidik — dorong sampai mentok buat nembak.<br>🚙 Nyetir: arahkan analog kiri ke mana saja untuk melaju; tombol REM &amp; Drift di kanan bawah.<br><br>🚀 Jetpack: pas di mobil tap 🔧 Bengkel → tab Kustomisasi → Pasang jetpack, lalu keluar mobil dan TAHAN tombol Lompat/Jet buat terbang.</p>
   <button id="btnStartGame">▶ MULAI MAIN</button>
 </div></div>
 
@@ -777,7 +855,6 @@
   </div>
   <div class="pedals">
     <button class="pedal brake" data-pedal="brake">🛑<br>REM</button>
-    <button class="pedal" data-pedal="gas">🚀<br>GAS</button>
   </div>
 </div>
 
@@ -2146,7 +2223,10 @@
     return mb;
   }
 
-  const WORLD_HALF = 68.0;
+  const WORLD_HALF = 220.0;
+  const CHUNK_SIZE = 44.0;
+  const CHUNK_GRID = 10; // 10x10 = 100 chunks covering 440x440m (~10.5x area)
+  const TRACK_HALF = 68.0;
   const GARAGE = { x: 15.0, z: -2.0, bayX: 14.5, bayZ: -2.0, w: 9.0, d: 8.4, radius: 5.2 };
 
   const HOUSE_CONFIGS = [
@@ -2169,6 +2249,145 @@
 
   const worldColliders = [];
   const rockColliders = [];
+  const COLLIDER_CELL = 16.0;
+  const colliderGrid = new Map();
+  let _colliderStamp = 1;
+  const _colliderQueryOut = [];
+  function clearWorldColliders() {
+    worldColliders.length = 0;
+    colliderGrid.clear();
+  }
+  function addWorldCollider(c) {
+    c._stamp = 0;
+    worldColliders.push(c);
+    const x0 = Math.floor(c.minX / COLLIDER_CELL), x1 = Math.floor(c.maxX / COLLIDER_CELL);
+    const z0 = Math.floor(c.minZ / COLLIDER_CELL), z1 = Math.floor(c.maxZ / COLLIDER_CELL);
+    for (let gx = x0; gx <= x1; gx++) {
+      for (let gz = z0; gz <= z1; gz++) {
+        const key = (gx + 512) * 1024 + (gz + 512);
+        let bucket = colliderGrid.get(key);
+        if (!bucket) { bucket = []; colliderGrid.set(key, bucket); }
+        bucket.push(c);
+      }
+    }
+  }
+  function queryColliders(x, z, r) {
+    _colliderQueryOut.length = 0;
+    const stamp = ++_colliderStamp;
+    const x0 = Math.floor((x - r) / COLLIDER_CELL), x1 = Math.floor((x + r) / COLLIDER_CELL);
+    const z0 = Math.floor((z - r) / COLLIDER_CELL), z1 = Math.floor((z + r) / COLLIDER_CELL);
+    for (let gx = x0; gx <= x1; gx++) {
+      for (let gz = z0; gz <= z1; gz++) {
+        const bucket = colliderGrid.get((gx + 512) * 1024 + (gz + 512));
+        if (!bucket) continue;
+        for (let i = 0; i < bucket.length; i++) {
+          const c = bucket[i];
+          if (c._stamp !== stamp) { c._stamp = stamp; _colliderQueryOut.push(c); }
+        }
+      }
+    }
+    return _colliderQueryOut;
+  }
+
+  // === MESH COLLIDER (mengikuti bentuk segitiga rumah, garasi, & mobil untuk player berjalan di atasnya) ===
+  function extractMeshCollider(mb) {
+    const pos = mb.positions, idx = mb.indices;
+    const walk = [], wall = [];
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, minZ = 1e9, maxZ = -1e9;
+    for (let i = 0; i < idx.length; i += 3) {
+      const i0 = idx[i] * 3, i1 = idx[i + 1] * 3, i2 = idx[i + 2] * 3;
+      const ax = pos[i0], ay = pos[i0 + 1], az = pos[i0 + 2];
+      const bx = pos[i1], by = pos[i1 + 1], bz = pos[i1 + 2];
+      const cx = pos[i2], cy = pos[i2 + 1], cz = pos[i2 + 2];
+      const ux = bx - ax, uy = by - ay, uz = bz - az;
+      const vx = cx - ax, vy = cy - ay, vz = cz - az;
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const nLen = Math.hypot(nx, ny, nz);
+      if (nLen < 1e-6) continue;
+      const nny = ny / nLen;
+      const tMinX = Math.min(ax, bx, cx), tMaxX = Math.max(ax, bx, cx);
+      const tMinY = Math.min(ay, by, cy), tMaxY = Math.max(ay, by, cy);
+      const tMinZ = Math.min(az, bz, cz), tMaxZ = Math.max(az, bz, cz);
+      if (tMinX < minX) minX = tMinX; if (tMaxX > maxX) maxX = tMaxX;
+      if (tMinY < minY) minY = tMinY; if (tMaxY > maxY) maxY = tMaxY;
+      if (tMinZ < minZ) minZ = tMinZ; if (tMaxZ > maxZ) maxZ = tMaxZ;
+      if (nny > 0.36) {
+        walk.push(ax, ay, az, bx, by, bz, cx, cy, cz, tMinX, tMaxX, tMinZ, tMaxZ);
+      }
+      if (Math.abs(nny) <= 0.65) {
+        wall.push(ax, ay, az, bx, by, bz, cx, cy, cz, tMinX, tMaxX, tMinY, tMaxY, tMinZ, tMaxZ);
+      }
+    }
+    return {
+      minX, maxX, minY, maxY, minZ, maxZ,
+      walkable: new Float32Array(walk),
+      walls: new Float32Array(wall)
+    };
+  }
+
+  function _dist2PtSegXZ(px, pz, x1, z1, x2, z2) {
+    const dx = x2 - x1, dz = z2 - z1;
+    const l2 = dx * dx + dz * dz;
+    if (l2 < 1e-8) return (px - x1) * (px - x1) + (pz - z1) * (pz - z1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / l2));
+    const ex = x1 + t * dx - px, ez = z1 + t * dz - pz;
+    return ex * ex + ez * ez;
+  }
+
+  const _footOff = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+  function sampleMeshColliderTopY(col, x, z, maxY, footR = 0.18) {
+    if (!col || x + footR < col.minX || x - footR > col.maxX || z + footR < col.minZ || z - footR > col.maxZ) return -Infinity;
+    const w = col.walkable;
+    let bestY = -Infinity;
+    for (let i = 0; i < w.length; i += 13) {
+      if (x + footR < w[i + 9] || x - footR > w[i + 10] || z + footR < w[i + 11] || z - footR > w[i + 12]) continue;
+      const ax = w[i], ay = w[i + 1], az = w[i + 2];
+      const bx = w[i + 3], by = w[i + 4], bz = w[i + 5];
+      const cx = w[i + 6], cy = w[i + 7], cz = w[i + 8];
+      const v0x = bx - ax, v0z = bz - az;
+      const v1x = cx - ax, v1z = cz - az;
+      const det = v0x * v1z - v1x * v0z;
+      if (Math.abs(det) < 1e-6) continue;
+      const inv = 1.0 / det;
+      for (let s = 0; s < 5; s++) {
+        const sx = x + _footOff[s][0] * footR;
+        const sz = z + _footOff[s][1] * footR;
+        const dx = sx - ax, dz = sz - az;
+        const u = (dx * v1z - v1x * dz) * inv;
+        const v = (v0x * dz - dx * v0z) * inv;
+        if (u >= -0.025 && v >= -0.025 && u + v <= 1.025) {
+          const ty = ay + u * (by - ay) + v * (cy - ay);
+          if (ty <= maxY && ty > bestY) bestY = ty;
+        }
+      }
+    }
+    return bestY;
+  }
+
+  function meshColBlocksCircle(col, x, z, r, minY, maxY) {
+    if (!col || x + r < col.minX || x - r > col.maxX || z + r < col.minZ || z - r > col.maxZ || maxY <= col.minY || minY >= col.maxY) return false;
+    const wl = col.walls;
+    const r2 = r * r;
+    for (let i = 0; i < wl.length; i += 15) {
+      if (wl[i + 12] <= minY || wl[i + 11] >= maxY) continue;
+      if (x + r < wl[i + 9] || x - r > wl[i + 10] || z + r < wl[i + 13] || z - r > wl[i + 14]) continue;
+      const ax = wl[i], az = wl[i + 2];
+      const bx = wl[i + 3], bz = wl[i + 5];
+      const cx = wl[i + 6], cz = wl[i + 8];
+      if (_dist2PtSegXZ(x, z, ax, az, bx, bz) < r2 ||
+          _dist2PtSegXZ(x, z, bx, bz, cx, cz) < r2 ||
+          _dist2PtSegXZ(x, z, cx, cz, ax, az) < r2) return true;
+      const v0x = bx - ax, v0z = bz - az, v1x = cx - ax, v1z = cz - az;
+      const det = v0x * v1z - v1x * v0z;
+      if (Math.abs(det) > 1e-6) {
+        const dx = x - ax, dz = z - az, inv = 1.0 / det;
+        const u = (dx * v1z - v1x * dz) * inv;
+        const v = (v0x * dz - dx * v0z) * inv;
+        if (u >= 0 && v >= 0 && u + v <= 1) return true;
+      }
+    }
+    return false;
+  }
 
   const WATER_LEVEL = -0.14;
   const RIVER_HALF_W = 5.2;
@@ -2178,23 +2397,85 @@
     [ 46,  -4], [ 45,  14], [ 38,  32], [ 24,  44], [  0,  42],
     [-26,  44], [-52,  46]
   ];
+  const RIVER_BRANCHES = [
+    // Cabang sungai utara mengalir membelah Hutan Rimba
+    [[24, 44], [34, 68], [46, 98], [32, 132], [44, 168], [38, 206]],
+    // Cabang sungai selatan-barat mengalir ke lembah tebing
+    [[-52, 46], [-72, 62], [-96, 86], [-118, 118], [-146, 152], [-178, 188]],
+    // Cabang sungai selatan ke zona salju
+    [[32, -34], [52, -58], [62, -92], [48, -132], [68, -172], [82, -206]]
+  ];
   const RIVER_SEGS = [];
-  for (let i = 0; i < RIVER_PTS.length - 1; i++) {
-    const ax = RIVER_PTS[i][0], az = RIVER_PTS[i][1];
-    const bx = RIVER_PTS[i + 1][0], bz = RIVER_PTS[i + 1][1];
-    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz) || 1;
-    RIVER_SEGS.push({ ax, az, dx, dz, len2: dx * dx + dz * dz, fx: dx / len, fz: dz / len });
+  function _addRiverPoly(pts) {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const ax = pts[i][0], az = pts[i][1];
+      const bx = pts[i + 1][0], bz = pts[i + 1][1];
+      const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz) || 1;
+      RIVER_SEGS.push({
+        ax, az, dx, dz, len2: dx * dx + dz * dz, fx: dx / len, fz: dz / len,
+        minX: Math.min(ax, bx) - 14, maxX: Math.max(ax, bx) + 14,
+        minZ: Math.min(az, bz) - 14, maxZ: Math.max(az, bz) + 14
+      });
+    }
   }
+  _addRiverPoly(RIVER_PTS);
+  for (const br of RIVER_BRANCHES) _addRiverPoly(br);
+
   function getRiverInfo(x, z) {
     let minD2 = 1e9, flowX = 1, flowZ = 0;
     for (let i = 0; i < RIVER_SEGS.length; i++) {
       const s = RIVER_SEGS[i];
+      // Fast bbox reject when we already have a close hit
+      if (minD2 < 196 && (x < s.minX || x > s.maxX || z < s.minZ || z > s.maxZ)) continue;
       const t = Math.max(0, Math.min(1, ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.len2));
       const px = s.ax + s.dx * t, pz = s.az + s.dz * t;
       const d2 = (x - px) * (x - px) + (z - pz) * (z - pz);
       if (d2 < minD2) { minD2 = d2; flowX = s.fx; flowZ = s.fz; }
     }
     return { dist: Math.sqrt(minD2), flowX, flowZ };
+  }
+
+  // Jalur jalan penghubung dari desa/bengkel ke Hutan (Utara), Pegunungan (Timur), Tebing (Barat), & Salju (Selatan)
+  function getRoadWeight(x, z, extraW = 0.0) {
+    const hw = 4.6 + extraW;
+    let w = 0.0;
+    // Jalan Utara -> Hutan Rimba (x ~ sin curve, z: 15..200)
+    if (z > 14 && z < 204) {
+      const cx = Math.sin((z - 16.0) * 0.025) * 14.0;
+      const d = Math.abs(x - cx);
+      if (d < hw + 3.0) {
+        const t = Math.max(0, Math.min(1, 1.0 - (d - hw) / 3.0));
+        w = Math.max(w, t * t * (3.0 - 2.0 * t));
+      }
+    }
+    // Jalan Timur -> Pegunungan Berbatu (z ~ 11.5 + switchback curve, x: 24..202)
+    if (x > 24 && x < 204) {
+      const cz = 11.5 + Math.sin((x - 26.0) * 0.028) * 18.0;
+      const d = Math.abs(z - cz);
+      if (d < hw + 3.5) {
+        const t = Math.max(0, Math.min(1, 1.0 - (d - hw) / 3.5));
+        w = Math.max(w, t * t * (3.0 - 2.0 * t));
+      }
+    }
+    // Jalan Barat -> Tebing Barat (z ~ 11.5 + curve, x: -202..-43)
+    if (x < -43 && x > -204) {
+      const cz = 11.5 + Math.sin((-x - 44.0) * 0.024) * 16.0;
+      const d = Math.abs(z - cz);
+      if (d < hw + 3.5) {
+        const t = Math.max(0, Math.min(1, 1.0 - (d - hw) / 3.5));
+        w = Math.max(w, t * t * (3.0 - 2.0 * t));
+      }
+    }
+    // Jalan Selatan -> Lembah & Pegunungan Salju (x ~ curve, z: -202..-24)
+    if (z < -24 && z > -204) {
+      const cx = Math.sin((-z - 25.0) * 0.022) * 12.0;
+      const d = Math.abs(x - cx);
+      if (d < hw + 3.0) {
+        const t = Math.max(0, Math.min(1, 1.0 - (d - hw) / 3.0));
+        w = Math.max(w, t * t * (3.0 - 2.0 * t));
+      }
+    }
+    return w;
   }
   const ROCK_RAMPS = [
     { x: -30.5, z:  -2.5, r: 2.8, ry: 0.85, yaw: 0.15 },
@@ -2213,26 +2494,24 @@
       RIVER_ROCKS.push({ x: rp.x, z: rp.z, r: rp.r, ry: rp.ry, seed: 500 + i * 37, inStream: false, isRamp: true, yaw: rp.yaw });
     }
     for (let i = 0; i < RIVER_SEGS.length; i++) {
+      if (i % 2 !== 0) continue;
       const s = RIVER_SEGS[i];
-      for (let k = 0; k < 5; k++) {
-        const t = (k + 0.15 + rRand() * 0.7) / 5;
+      for (let k = 0; k < 2; k++) {
+        const t = (k + 0.25 + rRand() * 0.5) / 2;
         const cx = s.ax + s.dx * t, cz = s.az + s.dz * t, perpX = -s.fz, perpZ = s.fx;
         if (Math.abs(cx) < 4.0 && cz < -27 && cz > -39) continue;
-        const side = rRand() < 0.5 ? -1 : 1, inStream = rRand() < 0.38;
-        const offset = inStream ? (rRand() - 0.5) * 4.6 : side * (RIVER_HALF_W - 0.8 + rRand() * 2.8);
+        const side = rRand() < 0.5 ? -1 : 1, inStream = rRand() < 0.28;
+        const offset = inStream ? (rRand() - 0.5) * 4.2 : side * (RIVER_HALF_W - 0.6 + rRand() * 2.4);
         const rx = cx + perpX * offset, rz = cz + perpZ * offset;
-        const isSmall = rRand() < 0.62;
-        const rad = isSmall ? (0.32 + rRand() * 0.38) : (0.72 + rRand() * 0.68);
-        const ry  = isSmall ? (rad * (0.36 + rRand() * 0.24)) : (rad * (0.42 + rRand() * 0.22));
+        const isSmall = rRand() < 0.68;
+        const rad = isSmall ? (0.32 + rRand() * 0.34) : (0.68 + rRand() * 0.52);
+        const ry  = isSmall ? (rad * (0.36 + rRand() * 0.22)) : (rad * (0.40 + rRand() * 0.20));
         RIVER_ROCKS.push({ x: rx, z: rz, r: rad, ry, seed: Math.floor(rRand() * 9999), inStream, isRamp: false, yaw: rRand() * Math.PI * 2 });
       }
     }
     const extraClusters = [
-      [-31.5,  1.5, 1.25, 0.52], [-29.0,  3.2, 0.65, 0.28], [-27.8,  2.1, 0.42, 0.18],
-      [-32.8, -14.0, 1.30, 0.55], [-31.0, -15.2, 0.55, 0.24], [-21.0, -31.0, 1.15, 0.48],
-      [ 26.0, -25.5, 1.20, 0.50], [ 24.5, -24.2, 0.52, 0.22], [ 38.0, -28.0, 1.35, 0.58],
-      [ 39.0,  18.0, 1.25, 0.52], [-14.0,  36.0, 1.35, 0.56], [ 14.0,  36.5, 1.15, 0.48],
-      [ -9.0, -28.5, 0.58, 0.24], [  5.5, -27.0, 0.48, 0.20], [ 19.0, -14.5, 0.62, 0.26]
+      [-31.5,  1.5, 1.15, 0.48], [-32.8, -14.0, 1.20, 0.50],
+      [ 26.0, -25.5, 1.10, 0.46], [ 38.0, -28.0, 1.25, 0.52], [-14.0,  36.0, 1.20, 0.50]
     ];
     for (const [bx, bz, br, bry] of extraClusters) RIVER_ROCKS.push({ x: bx, z: bz, r: br, ry: bry, seed: Math.floor(rRand() * 9999), inStream: false, isRamp: false, yaw: rRand() * Math.PI * 2 });
   })();
@@ -2259,6 +2538,10 @@
     return false;
   }
 
+  function _smoothstep(e0, e1, v) {
+    const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+    return t * t * (3.0 - 2.0 * t);
+  }
   function getTerrainInfo(x, z) {
     let h = 0.0, layer = 11;
     if (isInFlatZone(x, z, 2.2)) return { h: 0.0, layer: 12 };
@@ -2273,6 +2556,69 @@
         layer = 16;
       }
     }
+
+    // === BIOME 1: PEGUNUNGAN BERBATU TIMUR (x > 66) ===
+    const mtnMask = _smoothstep(64.0, 118.0, x);
+    if (mtnMask > 0.001) {
+      const r1 = 1.0 - Math.abs(Math.sin(x * 0.026 + z * 0.018) * Math.cos(x * 0.017 - z * 0.029));
+      const r2 = 1.0 - Math.abs(Math.sin(x * 0.058 - z * 0.044 + 1.3));
+      const peak = (r1 * r1 * 17.5 + r2 * 5.2 + Math.max(0, Math.sin(x * 0.014) * Math.cos(z * 0.016)) * 6.5);
+      h += peak * mtnMask;
+      if (mtnMask > 0.25 && h > 4.2 && layer !== 16) layer = 14;
+    }
+
+    // === BIOME 2: TEBING BERTINGKAT BARAT (x < -66) ===
+    const cliffMask = _smoothstep(64.0, 112.0, -x);
+    if (cliffMask > 0.001) {
+      const rawElev = ((-x - 64.0) * 0.145) + Math.sin(z * 0.032) * 3.8 + Math.cos(x * 0.041 + z * 0.027) * 2.4;
+      const clamped = Math.max(0.0, rawElev);
+      // Teras tebing bertingkat (stepped cliff plateaus 5.5m per tingkat)
+      const stepH = 5.6;
+      const tier = Math.floor(clamped / stepH);
+      const frac = (clamped - tier * stepH) / stepH;
+      const steepStep = _smoothstep(0.68, 0.96, frac);
+      const terraced = (tier + steepStep) * stepH;
+      h += terraced * cliffMask;
+      if (cliffMask > 0.2 && (steepStep > 0.08 && steepStep < 0.92 || terraced > 6.5)) layer = 14;
+    }
+
+    // === BIOME 3: HUTAN RIMBA UTARA (z > 62) ===
+    const forestMask = _smoothstep(60.0, 108.0, z);
+    if (forestMask > 0.001) {
+      const fRoll = (Math.sin(x * 0.034 + 0.7) * Math.cos(z * 0.031) * 3.6 + Math.sin(x * 0.072 - z * 0.065) * 1.45 + 2.4);
+      h += Math.max(0.0, fRoll) * forestMask;
+    }
+
+    // === BIOME 4: PEGUNUNGAN SALJU SELATAN (z < -76) ===
+    const southMtn = _smoothstep(74.0, 138.0, -z);
+    if (southMtn > 0.001) {
+      const sRidge = 1.0 - Math.abs(Math.sin(x * 0.028 - z * 0.022));
+      h += (sRidge * sRidge * 13.0 + Math.cos(x * 0.045 + z * 0.038) * 2.5 + 2.0) * southMtn;
+      layer = 16;
+    }
+
+    // === PERATAAN HALUS JALAN PENGHUBUNG ANTAR BIOMA (bisa dilalui mobil) ===
+    const roadW = getRoadWeight(x, z, 0.8);
+    if (roadW > 0.001) {
+      let targetRoadH = 0.0;
+      if (x > 26 && Math.abs(z - (11.5 + Math.sin((x - 26.0) * 0.028) * 18.0)) < 12.0) {
+        // Tanjakan landai ke pegunungan timur (maks ~12.5m)
+        targetRoadH = _smoothstep(48.0, 196.0, x) * 12.5 + Math.sin(x * 0.04) * 0.6;
+      } else if (x < -44 && Math.abs(z - (11.5 + Math.sin((-x - 44.0) * 0.024) * 16.0)) < 12.0) {
+        // Tanjakan ramp halus memotong tebing barat ke dataran atas (maks ~11.2m)
+        targetRoadH = _smoothstep(54.0, 188.0, -x) * 11.2;
+      } else if (z > 16 && Math.abs(x - Math.sin((z - 16.0) * 0.025) * 14.0) < 12.0) {
+        // Jalan hutan bergelombang lembut
+        targetRoadH = _smoothstep(56.0, 180.0, z) * 3.4 + Math.sin(z * 0.035) * 0.7;
+      } else if (z < -25 && Math.abs(x - Math.sin((-z - 25.0) * 0.022) * 12.0) < 12.0) {
+        // Jalan salju selatan landai
+        targetRoadH = _smoothstep(55.0, 188.0, -z) * 5.8;
+      }
+      h = h * (1.0 - roadW) + targetRoadH * roadW;
+      if (roadW > 0.45 && layer !== 16) layer = 10;
+    }
+
+    // === SUNGAI & CABANG SUNGAI ===
     const rInfo = getRiverInfo(x, z), bankOuter = RIVER_HALF_W + 3.4;
     if (rInfo.dist < bankOuter) {
       const t = Math.max(0, Math.min(1, (rInfo.dist - (RIVER_HALF_W * 0.38)) / (bankOuter - RIVER_HALF_W * 0.38)));
@@ -2281,21 +2627,25 @@
       h = bedDepth * (1.0 - smoothBank) + h * smoothBank;
       if (smoothBank < 0.78) layer = smoothBank < 0.42 ? 14 : 10;
     }
-    for (let i = 0; i < RIVER_ROCKS.length; i++) {
-      const rk = RIVER_ROCKS[i], dx = x - rk.x, dz = z - rk.z, d2 = dx * dx + dz * dz, outerR = rk.r * 1.18;
-      if (d2 < outerR * outerR) {
-        const u = Math.max(0, 1.0 - Math.sqrt(d2) / outerR);
-        let lift = u * u * (3.0 - 2.0 * u) * rk.ry;
-        if (rk.isRamp) {
-          const ca = Math.cos(-rk.yaw), sa = Math.sin(-rk.yaw);
-          const lz = (-dx * sa + dz * ca) / outerR;
-          lift *= Math.max(0.25, Math.min(1.25, 0.75 + lz * 0.48));
+
+    // === BATU SUNGAI DESA ===
+    if (Math.abs(x) < 68 && Math.abs(z) < 68) {
+      for (let i = 0; i < RIVER_ROCKS.length; i++) {
+        const rk = RIVER_ROCKS[i], dx = x - rk.x, dz = z - rk.z, d2 = dx * dx + dz * dz, outerR = rk.r * 1.18;
+        if (d2 < outerR * outerR) {
+          const u = Math.max(0, 1.0 - Math.sqrt(d2) / outerR);
+          let lift = u * u * (3.0 - 2.0 * u) * rk.ry;
+          if (rk.isRamp) {
+            const ca = Math.cos(-rk.yaw), sa = Math.sin(-rk.yaw);
+            const lz = (-dx * sa + dz * ca) / outerR;
+            lift *= Math.max(0.25, Math.min(1.25, 0.75 + lz * 0.48));
+          }
+          h += lift;
+          if (u > 0.32) layer = 14;
         }
-        h += lift;
-        if (u > 0.32) layer = 14;
       }
     }
-    if (h > 1.85 && layer !== 16) layer = 14;
+    if (h > 3.8 && layer !== 16 && roadW < 0.4) layer = 14;
     return { h, layer };
   }
 
@@ -2378,7 +2728,7 @@
         crown(x, y+4.03*size, z, 1.51*size, 1.26*size, colors[2]);
       }
       const radius = size * 0.20;
-      worldColliders.push({name:'Tree', minX:x-radius, maxX:x+radius, minZ:z-radius, maxZ:z+radius});
+      addWorldCollider({name:'Tree', minX:x-radius, maxX:x+radius, minZ:z-radius, maxZ:z+radius});
     }
     const roadside = [
       [-6.45, 3.3, 1.04, 2], [-6.90, -4.8, 0.92, 0], [-6.1,-12.1,1.25,3],
@@ -2446,78 +2796,145 @@
     return garden.upload(gl);
   }
 
-  function buildTerrainMesh(gl) {
+  // === 6-PLANE FRUSTUM CULLING (Gribb-Hartmann, zero GC) ===
+  const _frustumPlanes = Array.from({ length: 6 }, () => new Float32Array(4));
+  function extractFrustumPlanes(m) {
+    const p = _frustumPlanes;
+    // Left, Right, Bottom, Top, Near, Far from column-major viewProj
+    p[0][0] = m[3] + m[0]; p[0][1] = m[7] + m[4]; p[0][2] = m[11] + m[8];  p[0][3] = m[15] + m[12];
+    p[1][0] = m[3] - m[0]; p[1][1] = m[7] - m[4]; p[1][2] = m[11] - m[8];  p[1][3] = m[15] - m[12];
+    p[2][0] = m[3] + m[1]; p[2][1] = m[7] + m[5]; p[2][2] = m[11] + m[9];  p[2][3] = m[15] + m[13];
+    p[3][0] = m[3] - m[1]; p[3][1] = m[7] - m[5]; p[3][2] = m[11] - m[9];  p[3][3] = m[15] - m[13];
+    p[4][0] = m[3] + m[2]; p[4][1] = m[7] + m[6]; p[4][2] = m[11] + m[10]; p[4][3] = m[15] + m[14];
+    p[5][0] = m[3] - m[2]; p[5][1] = m[7] - m[6]; p[5][2] = m[11] - m[10]; p[5][3] = m[15] - m[14];
+    for (let i = 0; i < 6; i++) {
+      const len = Math.hypot(p[i][0], p[i][1], p[i][2]) || 1.0;
+      p[i][0] /= len; p[i][1] /= len; p[i][2] /= len; p[i][3] /= len;
+    }
+    return p;
+  }
+  function aabbInFrustum(planes, minX, minY, minZ, maxX, maxY, maxZ) {
+    for (let i = 0; i < 6; i++) {
+      const pl = planes[i];
+      const px = pl[0] >= 0 ? maxX : minX;
+      const py = pl[1] >= 0 ? maxY : minY;
+      const pz = pl[2] >= 0 ? maxZ : minZ;
+      if (pl[0] * px + pl[1] * py + pl[2] * pz + pl[3] < 0) return false;
+    }
+    return true;
+  }
+
+  // === CHUNK MANAGER (10x10 CHUNKS, LAZY TERRAIN LOD0/LOD1 + WATER + GRASS + BIOME PROPS) ===
+  function buildTerrainChunkMesh(gl, x0, z0, size, seg) {
     const mb = new MeshBuilder();
-    const SEG = 144, step = (WORLD_HALF * 2) / SEG;
-    const heights = new Float32Array((SEG + 1) * (SEG + 1)), layers = new Float32Array((SEG + 1) * (SEG + 1));
-    for (let iz = 0; iz <= SEG; iz++) {
-      const z = -WORLD_HALF + iz * step;
-      for (let ix = 0; ix <= SEG; ix++) {
-        const info = getTerrainInfo(-WORLD_HALF + ix * step, z);
-        heights[iz * (SEG + 1) + ix] = info.h; layers[iz * (SEG + 1) + ix] = info.layer;
+    const step = size / seg;
+    const N = seg + 1;
+    const heights = new Float32Array(N * N);
+    const layers  = new Float32Array(N * N);
+    let minY = 1e9, maxY = -1e9;
+    for (let iz = 0; iz <= seg; iz++) {
+      const z = z0 + iz * step;
+      for (let ix = 0; ix <= seg; ix++) {
+        const info = getTerrainInfo(x0 + ix * step, z);
+        const idx = iz * N + ix;
+        heights[idx] = info.h; layers[idx] = info.layer;
+        if (info.h < minY) minY = info.h;
+        if (info.h > maxY) maxY = info.h;
       }
     }
-    const getH = (ix, iz) => heights[Math.max(0, Math.min(SEG, iz)) * (SEG + 1) + Math.max(0, Math.min(SEG, ix))];
-    for (let iz = 0; iz <= SEG; iz++) {
-      const z = -WORLD_HALF + iz * step;
-      for (let ix = 0; ix <= SEG; ix++) {
-        const x = -WORLD_HALF + ix * step, h = getH(ix, iz);
-        const hL = getH(ix - 1, iz), hR = getH(ix + 1, iz), hD = getH(ix, iz - 1), hU = getH(ix, iz + 1);
-        let nx = hL - hR, ny = 2.0 * step, nz = hD - hU;
-        const nLen = Math.hypot(nx, ny, nz) || 1; nx /= nLen; ny /= nLen; nz /= nLen;
+    const eps = Math.max(0.6, step * 0.75);
+    for (let iz = 0; iz <= seg; iz++) {
+      const z = z0 + iz * step;
+      for (let ix = 0; ix <= seg; ix++) {
+        const x = x0 + ix * step, idx = iz * N + ix, h = heights[idx];
+        const hL = ix > 0 ? heights[idx - 1] : getTerrainHeight(x - eps, z);
+        const hR = ix < seg ? heights[idx + 1] : getTerrainHeight(x + eps, z);
+        const hD = iz > 0 ? heights[idx - N] : getTerrainHeight(x, z - eps);
+        const hU = iz < seg ? heights[idx + N] : getTerrainHeight(x, z + eps);
+        const sx = (ix > 0 && ix < seg) ? 2.0 * step : (step + eps);
+        const sz = (iz > 0 && iz < seg) ? 2.0 * step : (step + eps);
+        let nx = (hL - hR) / sx, ny = 1.0, nz = (hD - hU) / sz;
+        const nLen = Math.hypot(nx, ny, nz) || 1.0; nx /= nLen; ny /= nLen; nz /= nLen;
         mb.positions.push(x, h, z); mb.normals.push(nx, ny, nz); mb.uvs.push(x * 0.36, z * 0.36);
-        mb.colors.push(1, 1, 1); mb.texLayers.push(layers[iz * (SEG + 1) + ix]); mb.emissives.push(0);
+        mb.colors.push(1, 1, 1); mb.texLayers.push(layers[idx]); mb.emissives.push(0);
       }
     }
-    mb.vCount = (SEG + 1) * (SEG + 1);
-    for (let iz = 0; iz < SEG; iz++) {
-      for (let ix = 0; ix < SEG; ix++) {
-        const a = iz * (SEG + 1) + ix, b = a + 1, c = a + (SEG + 1), d = c + 1;
+    mb.vCount = N * N;
+    for (let iz = 0; iz < seg; iz++) {
+      for (let ix = 0; ix < seg; ix++) {
+        const a = iz * N + ix, b = a + 1, c = a + N, d = c + 1;
         mb.indices.push(a, c, b, b, c, d);
       }
     }
-    const props = new MeshBuilder();
-    rockColliders.length = 0;
-    for (let i = 0; i < 3; i++) props.addBox(0, 0.08, -10.0 - i * 4.2, 6.4, 0.16, 0.65, 0xfad4a5, 15, 0, 0.7);
-    const rockTints = [0xcbd5e1, 0xb8c4cc, 0xa8b5a2, 0x94a3b8];
-    for (let i = 0; i < RIVER_ROCKS.length; i++) {
-      const rk = RIVER_ROCKS[i], gh = getTerrainHeight(rk.x, rk.z) - rk.ry * 0.72;
-      addFacetedBoulder(props, rk.x, gh, rk.z, rk.r * 0.96, rk.ry * 0.92, rk.r * (rk.isRamp ? 1.12 : (0.86 + (i % 3) * 0.10)), rk.seed, rockTints[i % rockTints.length], 14);
-      if (rk.r > 0.75) {
-        const ox = Math.cos(rk.seed) * rk.r * 0.92, oz = Math.sin(rk.seed) * rk.r * 0.92;
-        addFacetedBoulder(props, rk.x + ox, getTerrainHeight(rk.x + ox, rk.z + oz) - 0.04, rk.z + oz, 0.28 + (i % 3) * 0.09, 0.16 + (i % 2) * 0.07, 0.26 + (i % 3) * 0.08, rk.seed + 7, 0xb6c2ba, 14);
+    // Edge skirt (1.8m drop) to prevent LOD seam cracks between adjacent chunks
+    const skirtDrop = 1.8;
+    const addSkirtEdge = (edgeIndices) => {
+      const base = mb.vCount;
+      for (let i = 0; i < edgeIndices.length; i++) {
+        const vi = edgeIndices[i];
+        mb.positions.push(mb.positions[vi * 3], mb.positions[vi * 3 + 1] - skirtDrop, mb.positions[vi * 3 + 2]);
+        mb.normals.push(mb.normals[vi * 3], mb.normals[vi * 3 + 1], mb.normals[vi * 3 + 2]);
+        mb.uvs.push(mb.uvs[vi * 2], mb.uvs[vi * 2 + 1]);
+        mb.colors.push(1, 1, 1);
+        mb.texLayers.push(mb.texLayers[vi]);
+        mb.emissives.push(0);
       }
+      mb.vCount += edgeIndices.length;
+      for (let i = 0; i < edgeIndices.length - 1; i++) {
+        const t0 = edgeIndices[i], t1 = edgeIndices[i + 1];
+        const b0 = base + i, b1 = base + i + 1;
+        mb.indices.push(t0, b0, t1, t1, b0, b1);
+      }
+    };
+    const eTop = [], eBot = [], eLeft = [], eRight = [];
+    for (let i = 0; i <= seg; i++) {
+      eTop.push(i);
+      eBot.push(seg * N + (seg - i));
+      eLeft.push((seg - i) * N);
+      eRight.push(i * N + seg);
     }
-    return { ground: mb.upload(gl), props: props.upload(gl) };
+    addSkirtEdge(eTop); addSkirtEdge(eBot); addSkirtEdge(eLeft); addSkirtEdge(eRight);
+    const mesh = mb.upload(gl);
+    mesh.minY = minY - 0.5;
+    mesh.maxY = maxY + 1.0;
+    return mesh;
   }
 
-  function buildWaterMesh(gl) {
-    const SEG = 160, step = (WORLD_HALF * 2) / SEG;
-    const positions = [], waterMeta = [], indices = [];
-    const vertMap = new Int32Array((SEG + 1) * (SEG + 1)).fill(-1);
-    let vCount = 0;
-    const heights = new Float32Array((SEG + 1) * (SEG + 1));
-    for (let iz = 0; iz <= SEG; iz++) {
-      const z = -WORLD_HALF + iz * step;
-      for (let ix = 0; ix <= SEG; ix++) heights[iz * (SEG + 1) + ix] = getTerrainHeight(-WORLD_HALF + ix * step, z);
+  function buildWaterChunkMesh(gl, x0, z0, size, seg = 16) {
+    const step = size / seg, N = seg + 1;
+    const heights = new Float32Array(N * N);
+    let hasWater = false;
+    for (let iz = 0; iz <= seg; iz++) {
+      const z = z0 + iz * step;
+      for (let ix = 0; ix <= seg; ix++) {
+        const h = getTerrainHeight(x0 + ix * step, z);
+        heights[iz * N + ix] = h;
+        if (h < WATER_LEVEL + 0.25) hasWater = true;
+      }
     }
+    if (!hasWater) return null;
+    const positions = [], waterMeta = [], indices = [];
+    const vertMap = new Int32Array(N * N).fill(-1);
+    let vCount = 0;
     function getVert(ix, iz) {
-      const key = iz * (SEG + 1) + ix;
+      const key = iz * N + ix;
       if (vertMap[key] !== -1) return vertMap[key];
-      const x = -WORLD_HALF + ix * step, z = -WORLD_HALF + iz * step;
-      const depth = WATER_LEVEL - heights[key], rInfo = getRiverInfo(x, z), rockDist = getNearestRockDist(x, z);
+      const x = x0 + ix * step, z = z0 + iz * step;
+      const depth = WATER_LEVEL - heights[key], rInfo = getRiverInfo(x, z);
+      const rockDist = (Math.abs(x) < 68 && Math.abs(z) < 68) ? getNearestRockDist(x, z) : 12.0;
       positions.push(x, WATER_LEVEL, z); waterMeta.push(depth, rockDist, rInfo.flowX, rInfo.flowZ);
       vertMap[key] = vCount; return vCount++;
     }
-    for (let iz = 0; iz < SEG; iz++) {
-      for (let ix = 0; ix < SEG; ix++) {
-        const k = iz * (SEG + 1) + ix;
-        if (Math.min(heights[k], heights[k + 1], heights[k + SEG + 1], heights[k + SEG + 2]) < WATER_LEVEL + 0.25) {
+    for (let iz = 0; iz < seg; iz++) {
+      for (let ix = 0; ix < seg; ix++) {
+        const k = iz * N + ix;
+        if (Math.min(heights[k], heights[k + 1], heights[k + N], heights[k + N + 1]) < WATER_LEVEL + 0.25) {
           const a = getVert(ix, iz), b = getVert(ix + 1, iz), c = getVert(ix, iz + 1), d = getVert(ix + 1, iz + 1);
           indices.push(a, c, b, b, c, d);
         }
       }
     }
+    if (indices.length === 0) return null;
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     const pBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
@@ -2528,10 +2945,31 @@
     return { vao, count: indices.length };
   }
 
-  function buildWorldBuildings(gl) {
-    const worldMB = new MeshBuilder();
-    worldColliders.length = 0;
+  function buildTerrainMesh(gl) {
+    const props = new MeshBuilder();
+    rockColliders.length = 0;
+    for (let i = 0; i < 3; i++) props.addBox(0, 0.08, -10.0 - i * 4.2, 6.4, 0.16, 0.65, 0xfad4a5, 15, 0, 0.7);
+    const rockTints = [0xcbd5e1, 0xb8c4cc, 0xa8b5a2, 0x94a3b8];
+    for (let i = 0; i < RIVER_ROCKS.length; i++) {
+      const rk = RIVER_ROCKS[i], gh = getTerrainHeight(rk.x, rk.z) - rk.ry * 0.72;
+      addFacetedBoulder(props, rk.x, gh, rk.z, rk.r * 0.96, rk.ry * 0.92, rk.r * (rk.isRamp ? 1.12 : (0.86 + (i % 3) * 0.10)), rk.seed, rockTints[i % rockTints.length], 14);
+      if (rk.r > 1.45) {
+        const ox = Math.cos(rk.seed) * rk.r * 0.92, oz = Math.sin(rk.seed) * rk.r * 0.92;
+        addFacetedBoulder(props, rk.x + ox, getTerrainHeight(rk.x + ox, rk.z + oz) - 0.04, rk.z + oz, 0.28 + (i % 3) * 0.09, 0.16 + (i % 2) * 0.07, 0.26 + (i % 3) * 0.08, rk.seed + 7, 0xb6c2ba, 14);
+      }
+    }
+    return { props: props.upload(gl) };
+  }
 
+  function buildWaterMesh(gl) {
+    // Water is now built lazily per visible chunk in worldChunks
+    return { vao: null, count: 0 };
+  }
+
+  // === BUILD PER-BUILDING LOD0 (FULL) + LOD1 (SIMPLIFIED PROXY) FOR FRUSTUM CULLING ===
+  function buildWorldBuildings(gl) {
+    clearWorldColliders();
+    const items = [];
     const cottages = [
       [0xffdc9d, 0xb7573c], [0x9ccabb, 0x436d77], [0xffdfb6, 0xca5c39],
       [0xf4b59b, 0x735678], [0xaed5cf, 0xbf6247], [0xf3c278, 0x4b7770]
@@ -2539,75 +2977,197 @@
     for (const [i, cfg] of HOUSE_CONFIGS.entries()) {
       const [wallColor, roofColor] = cottages[i % cottages.length];
       const houseMB = buildAdaptiveModernHouseMesh({ ...cfg, wallColor, roofColor });
-      worldMB.appendTransformed(houseMB, cfg.x, 0.0, cfg.z, cfg.yaw, HOUSE_LAYER_OFFSET);
+      const fullMB = new MeshBuilder();
+      fullMB.appendTransformed(houseMB, cfg.x, 0.0, cfg.z, cfg.yaw, HOUSE_LAYER_OFFSET);
 
       const c = Math.abs(Math.cos(cfg.yaw)), s = Math.abs(Math.sin(cfg.yaw));
       const worldW = cfg.lotW * c + cfg.lotD * s;
       const worldD = cfg.lotW * s + cfg.lotD * c;
-      worldColliders.push({
-        name: cfg.name, top: cfg.height + .75,
-        minX: cfg.x - worldW * 0.5, maxX: cfg.x + worldW * 0.5,
-        minZ: cfg.z - worldD * 0.5, maxZ: cfg.z + worldD * 0.5
+      const lod1MB = new MeshBuilder();
+      lod1MB.addBox(cfg.x, cfg.height * 0.45, cfg.z, worldW * 0.88, cfg.height * 0.9, worldD * 0.88, wallColor, 18, 0, 0.5);
+      lod1MB.addBox(cfg.x, cfg.height + 0.45, cfg.z, worldW * 0.96, 0.9, worldD * 0.96, roofColor, 20, 0, 0.5);
+
+      items.push({
+        name: cfg.name, cx: cfg.x, cz: cfg.z,
+        minX: cfg.x - worldW * 0.65, maxX: cfg.x + worldW * 0.65,
+        minY: -0.5, maxY: cfg.height + 2.8,
+        minZ: cfg.z - worldD * 0.65, maxZ: cfg.z + worldD * 0.65,
+        lod0: fullMB.upload(gl),
+        lod1: lod1MB.upload(gl)
+      });
+
+      const hMeshCol = extractMeshCollider(fullMB);
+      addWorldCollider({
+        name: cfg.name, top: Math.max(cfg.height + .75, hMeshCol.maxY),
+        minX: Math.min(cfg.x - worldW * 0.5, hMeshCol.minX), maxX: Math.max(cfg.x + worldW * 0.5, hMeshCol.maxX),
+        minZ: Math.min(cfg.z - worldD * 0.5, hMeshCol.minZ), maxZ: Math.max(cfg.z + worldD * 0.5, hMeshCol.maxZ),
+        meshCol: hMeshCol
       });
     }
 
+    const garMB = new MeshBuilder();
     const gx = GARAGE.x, gz = GARAGE.z;
     const gw = GARAGE.w, gd = GARAGE.d;
     const gH = 4.2;
 
-    worldMB.addBox(gx, 0.04, gz, gw + 1.2, 0.08, gd + 1.2, 0xffffff, 38, 0, 0.4);
-    worldMB.addBox(gx - gw * 0.5 - 1.6, 0.03, gz, 3.2, 0.06, gd, 0xffffff, 12, 0, 0.4);
-    worldMB.addBox(gx, 0.09, gz - gd * 0.36, gw - 1.4, 0.02, 0.22, 0xffffff, 15, 0, 0.6);
-    worldMB.addBox(gx, 0.09, gz + gd * 0.36, gw - 1.4, 0.02, 0.22, 0xffffff, 15, 0, 0.6);
+    garMB.addBox(gx, 0.04, gz, gw + 1.2, 0.08, gd + 1.2, 0xffffff, 38, 0, 0.4);
+    garMB.addBox(gx - gw * 0.5 - 1.6, 0.03, gz, 3.2, 0.06, gd, 0xffffff, 12, 0, 0.4);
+    garMB.addBox(gx, 0.09, gz - gd * 0.36, gw - 1.4, 0.02, 0.22, 0xffffff, 15, 0, 0.6);
+    garMB.addBox(gx, 0.09, gz + gd * 0.36, gw - 1.4, 0.02, 0.22, 0xffffff, 15, 0, 0.6);
 
-    worldMB.addBox(gx + gw * 0.5 - 0.15, gH * 0.5, gz, 0.30, gH, gd, 0xe2e8f0, 39, 0, 0.45);
-    worldMB.addBox(gx, gH * 0.5, gz + gd * 0.5 - 0.15, gw, gH, 0.30, 0xe2e8f0, 39, 0, 0.45);
-    worldMB.addBox(gx, gH * 0.5, gz - gd * 0.5 + 0.15, gw, gH, 0.30, 0xe2e8f0, 39, 0, 0.45);
+    garMB.addBox(gx + gw * 0.5 - 0.15, gH * 0.5, gz, 0.30, gH, gd, 0xe2e8f0, 39, 0, 0.45);
+    garMB.addBox(gx, gH * 0.5, gz + gd * 0.5 - 0.15, gw, gH, 0.30, 0xe2e8f0, 39, 0, 0.45);
+    garMB.addBox(gx, gH * 0.5, gz - gd * 0.5 + 0.15, gw, gH, 0.30, 0xe2e8f0, 39, 0, 0.45);
 
-    worldMB.addBox(gx - gw * 0.5 + 0.18, gH * 0.5, gz - gd * 0.5 + 0.20, 0.36, gH, 0.36, 0x1e293b, 1, 0, 0.5);
-    worldMB.addBox(gx - gw * 0.5 + 0.18, gH * 0.5, gz + gd * 0.5 - 0.20, 0.36, gH, 0.36, 0x1e293b, 1, 0, 0.5);
-    worldMB.addBox(gx - gw * 0.5 + 0.15, gH - 0.45, gz, 0.42, 0.90, gd + 0.2, 0xf97316, 6, 0, 0.4);
-    worldMB.addBox(gx - gw * 0.5 - 0.08, gH - 0.45, gz, 0.08, 0.34, gd * 0.65, 0xfff3c4, 5, 1.0, 0.5);
+    garMB.addBox(gx - gw * 0.5 + 0.18, gH * 0.5, gz - gd * 0.5 + 0.20, 0.36, gH, 0.36, 0x1e293b, 1, 0, 0.5);
+    garMB.addBox(gx - gw * 0.5 + 0.18, gH * 0.5, gz + gd * 0.5 - 0.20, 0.36, gH, 0.36, 0x1e293b, 1, 0, 0.5);
+    garMB.addBox(gx - gw * 0.5 + 0.15, gH - 0.45, gz, 0.42, 0.90, gd + 0.2, 0xf97316, 6, 0, 0.4);
+    garMB.addBox(gx - gw * 0.5 - 0.08, gH - 0.45, gz, 0.08, 0.34, gd * 0.65, 0xfff3c4, 5, 1.0, 0.5);
 
-    worldMB.addGableRoof(gx, gH, gz, gw, 1.84, gd, 0xbd5033, 0xffdaa2, 20, 18, 0.54);
+    garMB.addGableRoof(gx, gH, gz, gw, 1.84, gd, 0xbd5033, 0xffdaa2, 20, 18, 0.54);
     for (const s of [-1, 1]) {
       const z = gz + s * gd * 0.5;
-      worldMB.addBox(gx, gH - 0.07, z + s*0.50, gw + 1.14, 0.25, 0.18, 0xffdf9b, 18);
-      worldMB.addBox(gx, 0.38, z, gw + 0.08, 0.74, 0.24, 0xac5031, 18);
+      garMB.addBox(gx, gH - 0.07, z + s*0.50, gw + 1.14, 0.25, 0.18, 0xffdf9b, 18);
+      garMB.addBox(gx, 0.38, z, gw + 0.08, 0.74, 0.24, 0xac5031, 18);
       for (let i = -1; i <= 1; i++) {
         const x = gx + i * 2.58;
-        worldMB.addBox(x, 2.33, z + s*0.03, 2.11, 1.62, 0.16, 0x704331, 18);
+        garMB.addBox(x, 2.33, z + s*0.03, 2.11, 1.62, 0.16, 0x704331, 18);
         for (const pane of [-1,1]) {
-          worldMB.addBox(x + 0.48*pane, 2.33, z + s*0.13, 0.85, 1.33, 0.065, 0xffe4b5, 22, 0.79);
+          garMB.addBox(x + 0.48*pane, 2.33, z + s*0.13, 0.85, 1.33, 0.065, 0xffe4b5, 22, 0.79);
         }
-        worldMB.addBox(x, 2.38, z + s*0.17, 2.05, 0.09, 0.09, 0x784630, 18);
-        worldMB.addBox(x, 1.48, z + s*0.16, 2.29, 0.15, 0.37, 0xffce88, 18);
+        garMB.addBox(x, 2.38, z + s*0.17, 2.05, 0.09, 0.09, 0x784630, 18);
+        garMB.addBox(x, 1.48, z + s*0.16, 2.29, 0.15, 0.37, 0xffce88, 18);
       }
-      for (const end of [-1,1]) worldMB.addBox(gx + end * (gw/2-0.12), 2.1, z, 0.36, 4.2, 0.32, 0x794638, 18);
+      for (const end of [-1,1]) garMB.addBox(gx + end * (gw/2-0.12), 2.1, z, 0.36, 4.2, 0.32, 0x794638, 18);
     }
-    worldMB.addBox(gx + 2.34, gH + 1.60, gz - 1.04, 0.90, 1.92, 0.88, 0xf8cc9a, 19);
-    worldMB.addBox(gx + 2.34, gH + 2.55, gz - 1.04, 1.11, 0.22, 1.10, 0x97523e, 18);
-    worldMB.addBox(gx - gw*0.5 - 0.04, gH + 0.61, gz, 0.14, 0.77, 3.8, 0x416657, 18);
-    for (let i = -2; i <= 2; i++) worldMB.addBox(gx - gw*0.5 - 0.13, gH + 0.61, gz + i*0.64, 0.08, 0.34, 0.34, 0xffce77, 5, 1);
+    garMB.addBox(gx + 2.34, gH + 1.60, gz - 1.04, 0.90, 1.92, 0.88, 0xf8cc9a, 19);
+    garMB.addBox(gx + 2.34, gH + 2.55, gz - 1.04, 1.11, 0.22, 1.10, 0x97523e, 18);
+    garMB.addBox(gx - gw*0.5 - 0.04, gH + 0.61, gz, 0.14, 0.77, 3.8, 0x416657, 18);
+    for (let i = -2; i <= 2; i++) garMB.addBox(gx - gw*0.5 - 0.13, gH + 0.61, gz + i*0.64, 0.08, 0.34, 0.34, 0xffce77, 5, 1);
 
-    worldMB.addBox(gx + gw * 0.5 - 0.75, 0.65, gz - 2.2, 0.75, 1.30, 1.8, 0xdc2626, 9, 0, 0.5);
-    worldMB.addBox(gx + gw * 0.5 - 0.75, 0.55, gz + 2.0, 0.80, 1.10, 2.2, 0x475569, 1, 0, 0.5);
-    worldMB.addBox(gx + 0.4, 1.65, gz - 2.45, 0.26, 3.3, 0.26, 0x0284c7, 8, 0, 0.5);
-    worldMB.addBox(gx + 0.4, 1.65, gz + 2.45, 0.26, 3.3, 0.26, 0x0284c7, 8, 0, 0.5);
-    worldMB.addBox(gx - 0.8, gH - 0.12, gz - 1.4, 2.6, 0.10, 0.26, 0xfff8dc, 5, 1.0, 0.5);
-    worldMB.addBox(gx - 0.8, gH - 0.12, gz + 1.4, 2.6, 0.10, 0.26, 0xfff8dc, 5, 1.0, 0.5);
+    garMB.addBox(gx + gw * 0.5 - 0.75, 0.65, gz - 2.2, 0.75, 1.30, 1.8, 0xdc2626, 9, 0, 0.5);
+    garMB.addBox(gx + gw * 0.5 - 0.75, 0.55, gz + 2.0, 0.80, 1.10, 2.2, 0x475569, 1, 0, 0.5);
+    garMB.addBox(gx + 0.4, 1.65, gz - 2.45, 0.26, 3.3, 0.26, 0x0284c7, 8, 0, 0.5);
+    garMB.addBox(gx + 0.4, 1.65, gz + 2.45, 0.26, 3.3, 0.26, 0x0284c7, 8, 0, 0.5);
+    garMB.addBox(gx - 0.8, gH - 0.12, gz - 1.4, 2.6, 0.10, 0.26, 0xfff8dc, 5, 1.0, 0.5);
+    garMB.addBox(gx - 0.8, gH - 0.12, gz + 1.4, 2.6, 0.10, 0.26, 0xfff8dc, 5, 1.0, 0.5);
 
-    worldColliders.push(
-      { name: 'GarageBack',  minX: gx + gw * 0.5 - 0.45, maxX: gx + gw * 0.5 + 0.3, minZ: gz - gd * 0.5, maxZ: gz + gd * 0.5 },
-      { name: 'GarageNorth', minX: gx - gw * 0.5, maxX: gx + gw * 0.5, minZ: gz + gd * 0.5 - 0.4, maxZ: gz + gd * 0.5 + 0.3 },
-      { name: 'GarageSouth', minX: gx - gw * 0.5, maxX: gx + gw * 0.5, minZ: gz - gd * 0.5 - 0.3, maxZ: gz - gd * 0.5 + 0.4 }
-    );
+    const garLod1 = new MeshBuilder();
+    garLod1.addBox(gx, gH * 0.5, gz, gw, gH, gd, 0xe2e8f0, 39, 0, 0.45);
+    garLod1.addBox(gx, gH + 0.7, gz, gw + 0.6, 1.4, gd + 0.6, 0xbd5033, 20, 0, 0.5);
 
-    for (const rc of rockColliders) worldColliders.push(rc);
-    return worldMB.upload(gl);
+    items.push({
+      name: 'Garage', cx: gx, cz: gz,
+      minX: gx - gw * 0.75, maxX: gx + gw * 0.75,
+      minY: -0.5, maxY: gH + 3.0,
+      minZ: gz - gd * 0.75, maxZ: gz + gd * 0.75,
+      lod0: garMB.upload(gl),
+      lod1: garLod1.upload(gl)
+    });
+
+    const garMeshCol = extractMeshCollider(garMB);
+    addWorldCollider({ name: 'GarageMesh', forPlayerOnly: true, top: garMeshCol.maxY, minX: garMeshCol.minX, maxX: garMeshCol.maxX, minZ: garMeshCol.minZ, maxZ: garMeshCol.maxZ, meshCol: garMeshCol });
+    addWorldCollider({ name: 'GarageBack',  isGarageWall: true, minX: gx + gw * 0.5 - 0.45, maxX: gx + gw * 0.5 + 0.3, minZ: gz - gd * 0.5, maxZ: gz + gd * 0.5 });
+    addWorldCollider({ name: 'GarageNorth', isGarageWall: true, minX: gx - gw * 0.5, maxX: gx + gw * 0.5, minZ: gz + gd * 0.5 - 0.4, maxZ: gz + gd * 0.5 + 0.3 });
+    addWorldCollider({ name: 'GarageSouth', isGarageWall: true, minX: gx - gw * 0.5, maxX: gx + gw * 0.5, minZ: gz - gd * 0.5 - 0.3, maxZ: gz - gd * 0.5 + 0.4 });
+    for (const rc of rockColliders) addWorldCollider(rc);
+
+    return items;
   }
 
-  function buildGrassMesh(gl) {
+  // === CHUNKED WORLD OBJECTS (10x10 CHUNKS: TREES IN FOREST, ROCKS IN MOUNTAINS/CLIFFS) ===
+  function createWorldChunks() {
+    const chunks = [];
+    for (let cz = 0; cz < CHUNK_GRID; cz++) {
+      for (let cx = 0; cx < CHUNK_GRID; cx++) {
+        const x0 = -WORLD_HALF + cx * CHUNK_SIZE;
+        const z0 = -WORLD_HALF + cz * CHUNK_SIZE;
+        const centerX = x0 + CHUNK_SIZE * 0.5;
+        const centerZ = z0 + CHUNK_SIZE * 0.5;
+
+        // Estimate chunk vertical bounds quickly (5-point sample + biome margin)
+        let minY = 1e9, maxY = -1e9;
+        const pts = [[x0+4,z0+4],[x0+CHUNK_SIZE-4,z0+4],[x0+4,z0+CHUNK_SIZE-4],[x0+CHUNK_SIZE-4,z0+CHUNK_SIZE-4],[centerX,centerZ]];
+        for (const [px, pz] of pts) {
+          const h = getTerrainHeight(px, pz);
+          if (h < minY) minY = h;
+          if (h > maxY) maxY = h;
+        }
+
+        // Deterministic RNG per chunk
+        let seed = ((cx + 17) * 73856093 ^ (cz + 31) * 19349663) >>> 0;
+        const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+        const trees = [];
+        const rocks = [];
+        const isVillageCore = Math.abs(centerX) < 58 && Math.abs(centerZ) < 58;
+        const inForest = centerZ > 54 && centerX > -120 && centerX < 130;
+        const inMountain = centerX > 58;
+        const inCliffs = centerX < -60;
+        const inSnow = centerZ < -54;
+
+        // Dense trees in Forest, moderate in snow/outer meadow, sparse in rocky peaks
+        const treeQuota = isVillageCore ? 0 : (inForest ? 16 : (inSnow ? 7 : (inMountain ? 3 : (inCliffs ? 4 : 6))));
+        for (let i = 0; i < treeQuota; i++) {
+          const tx = x0 + 2.5 + rand() * (CHUNK_SIZE - 5.0);
+          const tz = z0 + 2.5 + rand() * (CHUNK_SIZE - 5.0);
+          if (isInFlatZone(tx, tz, 3.0) || getRoadWeight(tx, tz, 2.2) > 0.08) continue;
+          if (getRiverInfo(tx, tz).dist < RIVER_HALF_W + 3.2) continue;
+          const th = getTerrainHeight(tx, tz);
+          if (th < WATER_LEVEL + 0.35 || th > 17.5) continue;
+          const n = getTerrainNormal(tx, tz);
+          if (n[1] < 0.72) continue;
+          const sc = (inForest ? 0.95 : 0.80) + rand() * (inForest ? 0.95 : 0.65);
+          const snowTint = (tz < -44) ? 1.0 : 0.0;
+          const shade = 0.78 + rand() * 0.36;
+          trees.push({
+            x: tx, y: th - 0.15, z: tz, s: sc, yaw: rand() * Math.PI * 2,
+            r: snowTint ? 0.76 * shade : (0.18 + rand() * 0.12) * shade,
+            g: snowTint ? 0.88 * shade : (0.44 + rand() * 0.16) * shade,
+            b: snowTint ? 0.92 * shade : (0.19 + rand() * 0.08) * shade
+          });
+          const cr = 0.55 * sc;
+          addWorldCollider({ name: 'ForestTree', minX: tx - cr, maxX: tx + cr, minZ: tz - cr, maxZ: tz + cr, top: th + 4.8 * sc });
+        }
+
+        // Boulders concentrated sparsely in Mountains & Cliffs, minimal elsewhere
+        const rockQuota = isVillageCore ? 0 : (inMountain ? 4 : (inCliffs ? 3 : (inSnow ? (((cx + cz) & 1) === 0 ? 1 : 0) : (((cx * 3 + cz) % 5) === 0 ? 1 : 0))));
+        for (let i = 0; i < rockQuota; i++) {
+          const rx = x0 + 2.5 + rand() * (CHUNK_SIZE - 5.0);
+          const rz = z0 + 2.5 + rand() * (CHUNK_SIZE - 5.0);
+          if (isInFlatZone(rx, rz, 3.0) || getRoadWeight(rx, rz, 2.2) > 0.08) continue;
+          const rh = getTerrainHeight(rx, rz);
+          if (rh < WATER_LEVEL - 0.2) continue;
+          const sc = (inMountain || inCliffs ? 1.2 : 0.7) + rand() * (inMountain ? 2.6 : (inCliffs ? 2.1 : 1.1));
+          const shade = 0.72 + rand() * 0.34;
+          const warm = inCliffs ? 0.08 : 0.0;
+          rocks.push({
+            x: rx, y: rh - sc * 0.18, z: rz, s: sc, yaw: rand() * Math.PI * 2,
+            r: (0.48 + warm) * shade, g: (0.49 + warm * 0.4) * shade, b: (0.52 - warm * 0.4) * shade
+          });
+          if (sc > 1.15) {
+            const cr = sc * 0.68;
+            addWorldCollider({ name: 'MountainRock', minX: rx - cr, maxX: rx + cr, minZ: rz - cr, maxZ: rz + cr, top: rh + sc * 0.85 });
+          }
+        }
+
+        chunks.push({
+          cx, cz, x0, z0, x1: x0 + CHUNK_SIZE, z1: z0 + CHUNK_SIZE,
+          centerX, centerZ,
+          minY: minY - 2.5, maxY: maxY + (trees.length ? 12.0 : 5.0),
+          terrainLOD0: null, terrainLOD1: null,
+          waterMesh: undefined, // undefined = not built yet, null = no water
+          grassMesh: undefined,
+          trees, rocks
+        });
+      }
+    }
+    return chunks;
+  }
+
+  let _grassTemplate = null;
+  function getGrassTemplate() {
+    if (_grassTemplate) return _grassTemplate;
     const positions = [], normals = [], bladeHs = [], indices = [];
     const bladeSpecs = [
       { ang: 0.0,       hMul: 1.00, w: 0.092, lean: 0.09, ox:  0.00, oz:  0.00 },
@@ -2640,30 +3200,48 @@
       vBase += 5;
     }
 
-    const MAX_TUFTS = window.matchMedia('(pointer: coarse)').matches ? 7500 : 22000;
+    _grassTemplate = {
+      positions: new Float32Array(positions),
+      normals: new Float32Array(normals),
+      bladeHs: new Float32Array(bladeHs),
+      indices: new Uint16Array(indices)
+    };
+    return _grassTemplate;
+  }
+
+  function buildGrassChunkMesh(gl, chunk) {
+    const tpl = getGrassTemplate();
+    if (chunk.centerZ < -52) return null;
+    const isMob = window.matchMedia('(pointer: coarse)').matches;
+    const MAX_TUFTS = isMob ? 340 : 820;
     const instPosScale = new Float32Array(MAX_TUFTS * 4);
     const instMeta     = new Float32Array(MAX_TUFTS * 4);
     let count = 0;
 
-    let gSeed = 7731;
-    const gRand = () => { gSeed = (gSeed * 16807) % 2147483647; return (gSeed - 1) / 2147483646; };
+    let gSeed = ((chunk.cx + 5) * 48271 ^ (chunk.cz + 11) * 16807) >>> 0;
+    if (gSeed === 0) gSeed = 7731;
+    const gRand = () => { gSeed = (gSeed * 1664525 + 1013904223) >>> 0; return gSeed / 4294967296; };
 
     let attempts = 0;
-    while (count < MAX_TUFTS && attempts < MAX_TUFTS * 5) {
+    while (count < MAX_TUFTS && attempts < MAX_TUFTS * 3) {
       attempts++;
-      const gx = (gRand() * 2.0 - 1.0) * (WORLD_HALF - 4.0);
-      const gz = (gRand() * 2.0 - 1.0) * (WORLD_HALF - 4.0);
+      const gx = chunk.x0 + gRand() * CHUNK_SIZE;
+      const gz = chunk.z0 + gRand() * CHUNK_SIZE;
 
-      if (isInFlatZone(gx, gz, 0.8)) continue;
+      const rwGrass = getRoadWeight(gx, gz, 0.5);
+      if (isInFlatZone(gx, gz, 0.6) && rwGrass <= 0.15) continue;
+      if (rwGrass > 0.55 && gRand() > 0.07) continue;
+      if (rwGrass > 0.15 && rwGrass <= 0.55 && gRand() > 0.28) continue;
       if (gz < -37.0) continue;
       if (gz < -32.0 && gRand() > (-37.0 - gz) / -5.0) continue;
 
       const gh = getTerrainHeight(gx, gz);
-      if (gh < WATER_LEVEL + 0.08) continue;
-      if (gh > 1.85) continue;
-      if (gh > 1.35 && gRand() > (1.85 - gh) / 0.50) continue;
+      if (gh < WATER_LEVEL + 0.10) continue;
+      if (gh > 8.5) continue;
+      if (gh > 4.5 && gRand() > (8.5 - gh) / 4.0) continue;
+      if (getTerrainNormal(gx, gz)[1] < 0.82) continue;
 
-      const hScale = 0.24 + gRand() * 0.18;
+      const hScale = 0.24 + gRand() * 0.19;
       const i4 = count * 4;
       instPosScale[i4 + 0] = gx;
       instPosScale[i4 + 1] = gh - 0.015;
@@ -2676,24 +3254,25 @@
       instMeta[i4 + 3] = gRand() * Math.PI * 2.0;
       count++;
     }
+    if (count === 0) return null;
 
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     const bindStatic = (loc, data, size) => {
       const buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
     };
-    bindStatic(0, positions, 3);
-    bindStatic(1, normals, 3);
-    bindStatic(2, bladeHs, 1);
+    bindStatic(0, tpl.positions, 3);
+    bindStatic(1, tpl.normals, 3);
+    bindStatic(2, tpl.bladeHs, 1);
 
-    const bindInst = (loc, data) => {
+    const bindInst = (loc, arr) => {
       const buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, count * 4), gl.STATIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, count * 4), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
       gl.vertexAttribDivisor(loc, 1);
@@ -2701,12 +3280,16 @@
     bindInst(3, instPosScale);
     bindInst(4, instMeta);
 
-    const idxBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+    const iBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tpl.indices, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
+    return { vao, indexCount: tpl.indices.length, instanceCount: count };
+  }
 
-    return { vao, indexCount: indices.length, instanceCount: count };
+  function buildGrassMesh(gl) {
+    getGrassTemplate();
+    return { vao: null, indexCount: 0, instanceCount: 0 };
   }
 
   const WHEEL_RADIUS = 0.48;
@@ -2939,7 +3522,87 @@
       addBeam(arm,[0,-.39,-.10],[0,-.73,.095],.237,plate,18);
       for (const x of [-.08,0,.08]) box(arm,x,-.78,.14,.049,.22,.069,teeth);
     }
-    return { body:body.upload(gl), limb:limb.upload(gl), arm:quadruped ? null : arm.upload(gl) };
+    return {
+      body: body.upload(gl), limb: limb.upload(gl), arm: quadruped ? null : arm.upload(gl),
+      quadruped, legX: quadruped ? .467 : .19, legY: .92, legRow: .54, armX: .48, armY: 1.64, armZ: .13
+    };
+  }
+
+  function buildBiomeMonsterMesh(gl, kind) {
+    const body = new MeshBuilder(), limb = new MeshBuilder(), arm = new MeshBuilder();
+    const box = (mesh,x,y,z,w,h,d,tint) => mesh.addBox(x,y,z,w,h,d,tint,18);
+    const eye = (x,y,z,w,h,glow) => body.addBox(x,y,z,w,h,.045,glow,5,1);
+    if (kind === 2) {
+      // Forest Stalker: ramping bungkuk hijau-lumut gelap, mata kuning, cakar panjang
+      const skin = 0x264430, moss = 0x4b7746, dark = 0x1a2820, claw = 0xdbe7b5;
+      box(body,0,1.08,0,.46,.52,.44,skin);
+      box(body,0,1.46,.10,.70,.44,.48,moss);
+      box(body,0,1.80,.24,.50,.42,.48,skin);
+      box(body,0,1.98,.18,.58,.16,.56,moss);
+      for (const side of [-1,1]) {
+        eye(side*.14,1.82,.49,.16,.07,0xfef08a);
+        addBeam(body,[side*.24,1.96,.06],[side*.38,2.24,-.12],.09,dark,18);
+        box(body,side*.38,1.52,.04,.16,.24,.36,moss);
+      }
+      box(limb,0,-.22,0,.19,.44,.22,skin);
+      addBeam(limb,[0,-.36,0],[0,-.82,.10],.14,dark,18);
+      box(limb,0,-.85,.18,.22,.13,.36,claw);
+      addBeam(arm,[0,0,0],[0,-.44,.06],.14,skin,18);
+      addBeam(arm,[0,-.44,.06],[0,-.84,.22],.12,moss,18);
+      for (const x of [-.06,.06]) box(arm,x,-.92,.28,.04,.22,.05,claw);
+      return { body: body.upload(gl), limb: limb.upload(gl), arm: arm.upload(gl), quadruped: false, legX: .17, legY: .88, legRow: 0, armX: .40, armY: 1.52, armZ: .12 };
+    }
+    if (kind === 3) {
+      // Rock Golem: kekar lebar berbatu abu-karat, bahu raksasa, mata lava oranye
+      const rock = 0x5c5b58, ridge = 0x82786d, dark = 0x383431, lava = 0xff6b1a;
+      box(body,0,1.28,0,1.16,.84,.82,rock);
+      box(body,0,1.84,.04,1.38,.66,.92,ridge);
+      box(body,0,2.30,.12,.76,.52,.66,rock);
+      box(body,0,1.76,.48,.64,.22,.08,lava);
+      for (const side of [-1,1]) {
+        eye(side*.18,2.34,.46,.18,.09,lava);
+        box(body,side*.76,2.04,-.04,.46,.46,.62,rock);
+        box(body,side*.52,2.24,-.14,.26,.34,.32,ridge);
+      }
+      box(limb,0,-.28,0,.38,.56,.42,rock);
+      box(limb,0,-.72,.04,.42,.38,.48,dark);
+      box(arm,0,-.28,0,.36,.58,.38,rock);
+      box(arm,0,-.76,.08,.44,.48,.46,ridge);
+      return { body: body.upload(gl), limb: limb.upload(gl), arm: arm.upload(gl), quadruped: false, legX: .34, legY: .96, legRow: 0, armX: .82, armY: 1.88, armZ: .06 };
+    }
+    if (kind === 4) {
+      // Frost Yeti: berbulu putih-es biru, dada lebar, duri kristal es biru menyala
+      const fur = 0xdbeafe, ice = 0x7dd3fc, dark = 0x334e68, glow = 0x38bdf8;
+      box(body,0,1.22,0,.92,.72,.68,fur);
+      box(body,0,1.74,.05,1.18,.64,.74,fur);
+      box(body,0,2.20,.14,.72,.54,.62,fur);
+      box(body,0,2.08,.40,.54,.24,.22,dark);
+      for (const side of [-1,1]) {
+        eye(side*.16,2.24,.46,.17,.08,glow);
+        addBeam(body,[side*.26,2.42,.08],[side*.46,2.76,-.06],.12,ice,18);
+        box(body,side*.64,1.88,-.02,.32,.36,.50,ice);
+      }
+      for (let i=0;i<3;i++) box(body,0,1.55+i*.26,-.36,.22,.22,.24,ice);
+      box(limb,0,-.26,0,.32,.52,.34,fur);
+      box(limb,0,-.74,.08,.34,.36,.44,dark);
+      addBeam(arm,[0,0,0],[0,-.46,.04],.28,fur,18);
+      addBeam(arm,[0,-.46,.04],[0,-.88,.14],.26,ice,18);
+      return { body: body.upload(gl), limb: limb.upload(gl), arm: arm.upload(gl), quadruped: false, legX: .29, legY: .94, legRow: 0, armX: .68, armY: 1.78, armZ: .08 };
+    }
+    // kind === 5: Wasteland Crawler: rendah merayap cokelat-merah berpelat duri, mata merah
+    const shell = 0x5c3a2a, plate = 0x8f4c32, dark = 0x2a1d19, glow = 0xff2d2d;
+    box(body,0,.64,0,.84,.42,1.32,shell);
+    box(body,0,.74,.48,.92,.44,.64,plate);
+    box(body,0,.72,.92,.64,.36,.52,shell);
+    for (const side of [-1,1]) {
+      eye(side*.18,.78,1.19,.14,.07,glow);
+      box(body,side*.36,.84,.20,.14,.18,.68,plate);
+    }
+    for (let i=0;i<4;i++) box(body,0,.92,.42-i*.30,.22,.18,.14,dark);
+    addBeam(body,[0,.68,-.62],[0,.84,-1.25],.20,plate,18);
+    addBeam(limb,[0,0,0],[0,-.38,-.14],.20,shell,18);
+    addBeam(limb,[0,-.38,-.14],[0,-.66,.08],.14,dark,18);
+    return { body: body.upload(gl), limb: limb.upload(gl), arm: null, quadruped: true, legX: .46, legY: .64, legRow: .46, armX: 0, armY: 0, armZ: 0 };
   }
 
   function buildJetpack(gl) {
@@ -2960,7 +3623,10 @@
   function buildVehicleMeshes(gl, car) {
     const chassis = new MeshBuilder(), headlight = new MeshBuilder(), brakelight = new MeshBuilder();
     car.build(chassis, headlight, brakelight, car);
-    return { chassis: chassis.upload(gl), headlight: headlight.upload(gl), brakelight: brakelight.upload(gl) };
+    return {
+      chassis: chassis.upload(gl), headlight: headlight.upload(gl), brakelight: brakelight.upload(gl),
+      meshCol: extractMeshCollider(chassis)
+    };
   }
 
   function buildJeepBody(ch, hl, bl) {
@@ -3306,12 +3972,18 @@
     accSpots.addBox(-0.26, 0.44, 2.18, 0.14, 0.14, 0.03, 0xfff8dc, 5, 1.0);
     accSpots.addBox( 0.26, 0.44, 2.18, 0.14, 0.14, 0.03, 0xfff8dc, 5, 1.0);
 
+    const gibChunk = new MeshBuilder();
+    addFacetedBoulder(gibChunk, 0, 0, 0, 0.24, 0.17, 0.21, 77, 0xffffff, 0);
+    const gibShard = new MeshBuilder();
+    gibShard.addBox(0, 0, 0, 0.16, 0.14, 0.44, 0xffffff, 0);
+
     return {
       wheel: wh.upload(gl), monsterWheel: buildMonsterWheel(gl), coil: coil.upload(gl), piston: piston.upload(gl),
       shockTube: shockTube.upload(gl), arm: arm.upload(gl), dust: dust.upload(gl),
       snowDust: snowDust.upload(gl), waterDrop: waterDrop.upload(gl), waterRipple: waterRipple.upload(gl),
       mudPatch: mudPatch.upload(gl), snowPatch: snowPatch.upload(gl), accV8: accV8.upload(gl), accSnorkel: accSnorkel.upload(gl),
-      accWinch: accWinch.upload(gl), accCargo: accCargo.upload(gl), accSpots: accSpots.upload(gl)
+      accWinch: accWinch.upload(gl), accCargo: accCargo.upload(gl), accSpots: accSpots.upload(gl),
+      gibChunk: gibChunk.upload(gl), gibShard: gibShard.upload(gl)
     };
   }
 
@@ -3325,7 +3997,7 @@
   const MAX_PARTICLES = IS_MOBILE ? 140 : 240;
   const SNOWFLAKE_COUNT = IS_MOBILE ? 40 : 70;
   const MAX_SPRITES = MAX_PARTICLES + SNOWFLAKE_COUNT;
-  const MAX_RIPPLES = IS_MOBILE ? 36 : 64;
+  const MAX_WAKE_NODES = IS_MOBILE ? 44 : 72;
 
   function compileShader(type, src) {
     const sh = gl.createShader(type);
@@ -3358,6 +4030,7 @@
   uniform sampler2D uTrackMap;
   uniform float uIsTerrain;
   uniform float uWorldHalf;
+  uniform vec2 uTrackOrigin;
 
   out vec3 vWorldPos;
   out vec3 vNormal;
@@ -3369,9 +4042,11 @@
   void main() {
     vec4 wp = uModel * vec4(aPos, 1.0);
     if (uIsTerrain > 0.5) {
-      vec2 tUv = clamp((wp.xz / (uWorldHalf * 2.0)) + 0.5, 0.002, 0.998);
-      vec4 tr = textureLod(uTrackMap, tUv, 0.0);
-      wp.y += tr.g * 0.055 - tr.r * 0.16;
+      vec2 relT = (wp.xz - uTrackOrigin) / (uWorldHalf * 2.0) + 0.5;
+      if (relT.x > 0.004 && relT.x < 0.996 && relT.y > 0.004 && relT.y < 0.996) {
+        vec4 tr = textureLod(uTrackMap, relT, 0.0);
+        wp.y += tr.g * 0.055 - tr.r * 0.16;
+      }
     }
     vWorldPos = wp.xyz;
     vNormal = normalize(uNormalMat * aNormal);
@@ -3429,6 +4104,7 @@
   uniform float uPbrEnabled;
   uniform float uIsTerrain;
   uniform float uWorldHalf;
+  uniform vec2 uTrackOrigin;
   uniform float uSnowMode;
   uniform float uTime;
 
@@ -3606,15 +4282,46 @@
         sampleUv = vUv + V.xz * ((hMicro - 0.5) * 0.026);
       }
 
-      float rMain   = (1.0 - smoothstep(4.2, 5.2, abs(wp.x) + (nFine - 0.5) * 0.35))
-                    * smoothstep(-27.0, -24.0, wp.y) * (1.0 - smoothstep(15.0, 18.0, wp.y));
-      float rNorth  = (1.0 - smoothstep(3.6, 4.5, abs(wp.y - 11.5) + (nFine - 0.5) * 0.35))
-                    * smoothstep(-46.0, -43.0, wp.x) * (1.0 - smoothstep(25.0, 28.0, wp.x));
-      float rWest   = (1.0 - smoothstep(3.1, 4.0, abs(wp.x + 12.0) + (nFine - 0.5) * 0.35))
-                    * smoothstep(-34.0, -31.0, wp.y) * (1.0 - smoothstep(12.0, 15.0, wp.y));
-      float rGar    = (1.0 - smoothstep(5.5, 6.8, abs(wp.x - 12.5)))
-                    * (1.0 - smoothstep(4.2, 5.2, abs(wp.y + 2.0)));
-      float wAsphalt = clamp(max(max(rMain, rNorth), max(rWest, rGar)), 0.0, 1.0);
+      // Jarak ke garis tengah & koordinat sepanjang jalan untuk aspal terbengkalai antar kota/area
+      float roadEdgeJit = (nFine - 0.5) * 0.55 + (nMacro - 0.5) * 0.45;
+      float dMain  = abs(wp.x);
+      float rMain  = (1.0 - smoothstep(4.0, 5.1, dMain + roadEdgeJit))
+                   * smoothstep(-27.0, -23.5, wp.y) * (1.0 - smoothstep(15.0, 18.5, wp.y));
+      float dNorth = abs(wp.y - 11.5);
+      float rNorth = (1.0 - smoothstep(3.6, 4.7, dNorth + roadEdgeJit))
+                   * smoothstep(-46.0, -42.5, wp.x) * (1.0 - smoothstep(25.0, 28.5, wp.x));
+      float dWest  = abs(wp.x + 12.0);
+      float rWest  = (1.0 - smoothstep(3.0, 4.1, dWest + roadEdgeJit))
+                   * smoothstep(-34.0, -31.0, wp.y) * (1.0 - smoothstep(12.0, 15.0, wp.y));
+      float rGar   = (1.0 - smoothstep(5.5, 6.8, abs(wp.x - 12.5)))
+                   * (1.0 - smoothstep(4.2, 5.2, abs(wp.y + 2.0)));
+      // Jalan aspal terbengkalai penghubung ke Hutan (Utara), Pegunungan (Timur), Tebing (Barat), Salju (Selatan)
+      float dExtN = abs(wp.x - sin((wp.y - 16.0) * 0.025) * 14.0);
+      float rExtN = (1.0 - smoothstep(3.8, 5.1, dExtN + roadEdgeJit))
+                  * smoothstep(13.5, 17.5, wp.y) * (1.0 - smoothstep(196.0, 204.0, wp.y));
+      float dExtE = abs(wp.y - (11.5 + sin((wp.x - 26.0) * 0.028) * 18.0));
+      float rExtE = (1.0 - smoothstep(3.8, 5.1, dExtE + roadEdgeJit))
+                  * smoothstep(23.5, 27.5, wp.x) * (1.0 - smoothstep(196.0, 204.0, wp.x));
+      float dExtW = abs(wp.y - (11.5 + sin((-wp.x - 44.0) * 0.024) * 16.0));
+      float rExtW = (1.0 - smoothstep(3.8, 5.1, dExtW + roadEdgeJit))
+                  * smoothstep(-204.0, -196.0, wp.x) * (1.0 - smoothstep(-46.5, -42.5, wp.x));
+      float dExtS = abs(wp.x - sin((-wp.y - 25.0) * 0.022) * 12.0);
+      float rExtS = (1.0 - smoothstep(3.8, 5.1, dExtS + roadEdgeJit))
+                  * smoothstep(-204.0, -196.0, wp.y) * (1.0 - smoothstep(-26.5, -22.5, wp.y));
+      float wTrail = clamp(max(max(rExtN, rExtE), max(rExtW, rExtS)), 0.0, 1.0);
+      float wRoadLine = clamp(max(max(rMain, rNorth), max(rWest, wTrail)), 0.0, 1.0);
+      float wAsphalt = clamp(max(wRoadLine, rGar), 0.0, 1.0);
+
+      // Pilih jarak centerline & sumbu memanjang jalan aktif untuk marka pudar
+      float roadDist = 99.0;
+      float roadAlong = 0.0;
+      if (rMain  > 0.05 && dMain  < roadDist) { roadDist = dMain;  roadAlong = wp.y; }
+      if (rNorth > 0.05 && dNorth < roadDist) { roadDist = dNorth; roadAlong = wp.x; }
+      if (rWest  > 0.05 && dWest  < roadDist) { roadDist = dWest;  roadAlong = wp.y; }
+      if (rExtN  > 0.05 && dExtN  < roadDist) { roadDist = dExtN;  roadAlong = wp.y; }
+      if (rExtE  > 0.05 && dExtE  < roadDist) { roadDist = dExtE;  roadAlong = wp.x; }
+      if (rExtW  > 0.05 && dExtW  < roadDist) { roadDist = dExtW;  roadAlong = wp.x; }
+      if (rExtS  > 0.05 && dExtS  < roadDist) { roadDist = dExtS;  roadAlong = wp.y; }
 
       float southSnow = 1.0 - smoothstep(-38.0, -31.0, wp.y + edgeWarp);
       float wSnow = uSnowMode > 0.5 ? (1.0 - wAsphalt * 0.85) : clamp(southSnow * (1.0 - wAsphalt), 0.0, 1.0);
@@ -3630,8 +4337,8 @@
       float wDirt = clamp(max(max(dirtMogulE, dirtMogulW), max(soilPatch, slopeSoil)), 0.0, 1.0);
 
       float wRock = clamp(
-        smoothstep(1.35, 2.40, vWorldPos.y + (nMacro - 0.5) * 0.7) * 0.82 +
-        smoothstep(0.84, 0.62, geoN.y) * 0.70,
+        smoothstep(3.40, 6.20, vWorldPos.y + (nMacro - 0.5) * 1.1) * 0.78 +
+        smoothstep(0.76, 0.54, geoN.y) * 0.72,
         0.0, 1.0
       );
 
@@ -3671,16 +4378,60 @@
         accOrm += texture(uPbrArray,    vec3(sampleUv, 16.0)).rgb * snowW;
       }
       if (wAsphalt > 0.002) {
-        // Staggered blocks, with small chips and sandy edges along the verges.
-        vec2 brick = floor(wp * 20.0) / vec2(18.0, 10.0);
-        brick.x += mod(floor(brick.y), 2.0) * 0.5;
-        float stone = hash21(floor(brick));
-        float seam = min(fract(brick.x), fract(brick.y)) < 0.048 ? 0.95 : 1.0;
-        vec3 path = mix(vec3(0.62,0.48,0.38), vec3(0.78,0.65,0.50), 0.52*stone + 0.48*nMacro);
-        path *= seam * (0.97 + 0.08*hash21(floor(wp * 6.0)));
-        accCol += mix(path, vec3(0.60,0.63,0.70), uSnowMode * 0.70) * wAsphalt;
-        accN   += (texture(uNormalArray, vec3(sampleUv, 12.0)).xyz * 2.0 - 1.0) * wAsphalt;
-        accOrm += texture(uPbrArray,    vec3(sampleUv, 12.0)).rgb * wAsphalt;
+        // Jalan aspal terbengkalai: aspal gelap kusam, retak, berlubang, rumput celah, marka pudar
+        float grit = hash21(floor(wp * 14.0));
+        float patchTone = fbm2(wp * 0.16 + vec2(3.7, 9.2));
+        vec3 asphaltCol = mix(vec3(0.21, 0.22, 0.24), vec3(0.32, 0.33, 0.34), patchTone * 0.72 + grit * 0.28);
+
+        // Retakan aspal (jaringan garis retak utama + cabang halus)
+        float c1 = abs(fbm2(wp * 0.52 + vec2(1.4, 5.8)) - 0.5);
+        float c2 = abs(fbm2(wp * 1.28 + vec2(11.3, 2.7)) - 0.5);
+        float mainCrack = 1.0 - smoothstep(0.012, 0.042, c1);
+        float fineCrack = (1.0 - smoothstep(0.008, 0.028, c2)) * 0.65;
+        float crackMask = clamp(max(mainCrack, fineCrack), 0.0, 1.0);
+
+        // Lubang jalan (potholes) tersebar acak di badan jalan
+        float pMacro = fbm2(wp * 0.26 + vec2(17.4, 6.1));
+        float pDetail = vnoise2(wp * 0.72 + vec2(4.1, 13.9));
+        float potRaw = pMacro * 0.65 + pDetail * 0.35;
+        float pothole = smoothstep(0.70, 0.78, potRaw) * smoothstep(0.3, 0.9, wRoadLine);
+        float potRim = smoothstep(0.66, 0.71, potRaw) * (1.0 - pothole) * smoothstep(0.3, 0.9, wRoadLine);
+
+        // Warna lubang: tanah kerikil gelap cekung
+        vec3 potDirt = mix(vec3(0.18, 0.15, 0.12), vec3(0.28, 0.23, 0.17), grit);
+        asphaltCol = mix(asphaltCol, asphaltCol * 0.42, crackMask * 0.85);
+        asphaltCol = mix(asphaltCol, asphaltCol * 0.62, potRim * 0.7);
+        asphaltCol = mix(asphaltCol, potDirt, pothole * 0.92);
+
+        // Marka jalan pudar & terkelupas (garis putus-putus tengah + garis tepi tipis)
+        float wearNoise = fbm2(wp * 0.34 + vec2(8.2, 1.9));
+        float dash = step(0.46, fract(roadAlong * 0.145));
+        float centerStripe = (1.0 - smoothstep(0.07, 0.13, roadDist)) * dash * smoothstep(0.36, 0.70, wearNoise);
+        float edgeStripe = (1.0 - smoothstep(0.05, 0.11, abs(roadDist - 3.30))) * smoothstep(0.44, 0.76, fbm2(wp * 0.28 + vec2(2.3, 14.1)));
+        float stripeMask = clamp(max(centerStripe * 0.82, edgeStripe * 0.55), 0.0, 1.0) * (1.0 - pothole) * (1.0 - crackMask * 0.65) * smoothstep(0.35, 0.85, wRoadLine);
+        vec3 stripeCol = mix(vec3(0.66, 0.63, 0.50), vec3(0.76, 0.68, 0.42), centerStripe);
+        asphaltCol = mix(asphaltCol, stripeCol, stripeMask * 0.68);
+
+        // Rumput liar tumbuh di celah retakan & pinggiran aspal yang hancur
+        float vergeMask = smoothstep(2.65, 4.35, roadDist + (nMacro - 0.5) * 1.35) * smoothstep(0.32, 0.72, fbm2(wp * 0.38 + vec2(6.5, 4.2)));
+        float crackWeed = mainCrack * smoothstep(0.42, 0.72, fbm2(wp * 0.48 + vec2(19.0, 3.3))) * 0.85;
+        float weedMask = clamp(max(vergeMask * 0.82, crackWeed), 0.0, 1.0) * (1.0 - clamp(southSnow + uSnowMode, 0.0, 1.0));
+        vec3 weedCol = mix(vec3(0.24, 0.38, 0.19), vec3(0.39, 0.48, 0.22), nFine);
+        asphaltCol = mix(asphaltCol, weedCol, weedMask * 0.88);
+
+        // Debu/salju tipis menempel di pinggir aspal area bersalju
+        float roadSnow = clamp((southSnow * 0.72 + uSnowMode * 0.65) * (0.35 + 0.65 * smoothstep(1.8, 4.5, roadDist + (nMacro - 0.5) * 1.2) + crackMask * 0.35), 0.0, 0.82);
+        asphaltCol = mix(asphaltCol, vec3(0.78, 0.84, 0.90), roadSnow);
+
+        vec3 aspN = texture(uNormalArray, vec3(sampleUv, 12.0)).xyz * 2.0 - 1.0;
+        aspN.xy += vec2((c1 - 0.04) * 3.0, (pDetail - 0.5) * 2.0) * (crackMask * 0.4 + pothole * 0.5);
+        vec3 aspOrm = texture(uPbrArray, vec3(sampleUv, 12.0)).rgb;
+        aspOrm.r = clamp(aspOrm.r + pothole * 0.25 + crackMask * 0.15 + weedMask * 0.12, 0.55, 0.98);
+        aspOrm.b *= (1.0 - crackMask * 0.35 - pothole * 0.32);
+
+        accCol += asphaltCol * wAsphalt;
+        accN   += normalize(aspN) * wAsphalt;
+        accOrm += aspOrm * wAsphalt;
       }
 
       baseSrgb  = accCol;
@@ -3742,8 +4493,10 @@
 
     float rutDepth = 0.0, rutRim = 0.0;
     if (uIsTerrain > 0.5) {
-      vec2 tUv = clamp((vWorldPos.xz / (uWorldHalf * 2.0)) + 0.5, 0.002, 0.998);
-      vec4 trC = texture(uTrackMap, tUv);
+      vec2 rawTUv = ((vWorldPos.xz - uTrackOrigin) / (uWorldHalf * 2.0)) + 0.5;
+      bool inTrackBox = rawTUv.x > 0.005 && rawTUv.x < 0.995 && rawTUv.y > 0.005 && rawTUv.y < 0.995;
+      vec2 tUv = clamp(rawTUv, 0.002, 0.998);
+      vec4 trC = inTrackBox ? texture(uTrackMap, tUv) : vec4(0.0);
       rutDepth = trC.r;
       rutRim   = trC.g;
       float treadRib = trC.b;
@@ -3831,7 +4584,7 @@
       }
 
       float fogDist = length(uFogOrigin - vWorldPos);
-      float fogF = smoothstep(20.0, 88.0, fogDist);
+      float fogF = smoothstep(48.0, ${IS_MOBILE ? '170.0' : '220.0'}, fogDist);
       vec3 dayFog = mix(vec3(0.67, 0.80, 0.76), vec3(0.76, 0.85, 0.94), uSnowMode);
       vec3 fogCol = pow(mix(dayFog, vec3(0.57, 0.35, 0.49), uDusk), vec3(2.2));
       linearLit = mix(linearLit, fogCol, fogF);
@@ -3971,6 +4724,7 @@
   in vec2 vUv;
   uniform sampler2D uPrevTrack;
   uniform float uWorldHalf;
+  uniform vec2 uTrackOrigin;
   uniform float uFadeStep;
   uniform vec4 uWheelCurr[4];
   uniform vec4 uWheelPrev[4];
@@ -3981,7 +4735,7 @@
     float rut   = max(0.0, prev.r - uFadeStep);
     float rim   = max(0.0, prev.g - uFadeStep * 1.12);
     float tread = max(0.0, prev.b - uFadeStep * 1.25);
-    vec2 worldXZ = (vUv - 0.5) * (uWorldHalf * 2.0);
+    vec2 worldXZ = uTrackOrigin + (vUv - 0.5) * (uWorldHalf * 2.0);
 
     for (int i = 0; i < 4; i++) {
       float strength = uWheelCurr[i].z;
@@ -4020,6 +4774,7 @@
   uniform mat4 uViewProj;
   uniform sampler2D uTrackMap;
   uniform float uWorldHalf;
+  uniform vec2 uTrackOrigin;
   uniform float uTime;
   uniform float uSnowMode;
   uniform vec4 uWheelsPos[4];
@@ -4041,8 +4796,10 @@
     vec3 localP = vec3(aPos.x * cy - aPos.z * sy, aPos.y * H, aPos.x * sy + aPos.z * cy);
     vec3 localN = normalize(vec3(aNormal.x * cy - aNormal.z * sy, aNormal.y, aNormal.x * sy + aNormal.z * cy));
 
-    vec2 tUv = clamp((instXZ / (uWorldHalf * 2.0)) + 0.5, 0.002, 0.998);
-    vec4 trC = textureLod(uTrackMap, tUv, 0.0);
+    vec2 rawTUv = ((instXZ - uTrackOrigin) / (uWorldHalf * 2.0)) + 0.5;
+    bool inTB = rawTUv.x > 0.005 && rawTUv.x < 0.995 && rawTUv.y > 0.005 && rawTUv.y < 0.995;
+    vec2 tUv = clamp(rawTUv, 0.002, 0.998);
+    vec4 trC = inTB ? textureLod(uTrackMap, tUv, 0.0) : vec4(0.0);
     float groundSink = trC.g * 0.055 - trC.r * 0.16;
     float trackCrush = smoothstep(0.14, 0.50, trC.r);
 
@@ -4185,7 +4942,7 @@
       vec3 lit = albedo * (skyAmb * 0.95 + sunCol * (ndl * 0.68 + 0.22 + sss)) * rootAO;
 
       float fogDist = length(uFogOrigin - vWorldPos);
-      float fogF = smoothstep(20.0, 88.0, fogDist);
+      float fogF = smoothstep(48.0, ${IS_MOBILE ? '170.0' : '220.0'}, fogDist);
       vec3 dayFog = mix(vec3(0.67, 0.80, 0.76), vec3(0.76, 0.85, 0.94), uSnowMode);
       vec3 fogCol = pow(mix(dayFog, vec3(0.57, 0.35, 0.49), uDusk), vec3(2.2));
       lit = mix(lit, fogCol, fogF);
@@ -4255,9 +5012,7 @@
     waterCol = mix(waterCol, shallowCol + vec3(0.16, 0.18, 0.18), waveStreak * 0.45);
     float glint = smoothstep(0.78, 0.88, vnoise(pXZ * 1.6 - vFlowDir * (uTime * 1.1)));
     waterCol += vec3(0.55, 0.72, 0.78) * glint * (1.0 - uDusk * 0.65) * 0.35;
-    float jeepDist = length(vWorldPos.xz - uJeepPos.xz);
-    float jeepWake = (uJeepPos.y < 0.85) ? (jeepDist - 1.45) : 99.0;
-    float shoreDist = min(vDepth, min(vRockDist * 0.55, jeepWake * 0.45));
+    float shoreDist = min(vDepth, vRockDist * 0.55);
     float edgeWave = (ripple - 0.5) * 0.14 + sin(vWorldPos.x * 1.9 + vWorldPos.z * 1.9 - uTime * 3.0) * 0.035;
     float foamPrimary = 1.0 - step(0.19 + edgeWave, shoreDist);
     float ringPhase = sin(shoreDist * 20.0 - uTime * 3.2 + n1 * 4.2);
@@ -4266,7 +5021,7 @@
     vec3 foamCol = mix(vec3(0.96, 0.99, 1.0), vec3(0.62, 0.76, 0.88), uDusk);
     vec3 finalCol = mix(waterCol, foamCol, foamMask);
     float alpha = mix(mix(0.68, 0.88, clamp(vDepth * 1.25, 0.0, 1.0)), 0.96, foamMask);
-    float fogDist = length(vWorldPos - uFogOrigin), fogF = clamp((fogDist - 62.0) / 72.0, 0.0, 1.0);
+    float fogDist = length(vWorldPos - uFogOrigin), fogF = clamp((fogDist - 68.0) / ${IS_MOBILE ? '110.0' : '155.0'}, 0.0, 1.0);
     vec3 dayFog = mix(vec3(.58,.76,.90),vec3(.76,.85,.94),uSnowMode);
     vec3 fogCol = mix(dayFog,vec3(.16,.20,.30),uDusk);
     finalCol = mix(finalCol, fogCol, fogF * 0.72);
@@ -4318,11 +5073,17 @@
       float shade = 0.78 + 0.28 * smoothstep(0.45, -0.35, uv.y);
       col *= shade;
       alpha *= edge * 0.78;
-    } else {
+    } else if (vKind < 2.5) {
       // Snow puff / falling snowflake: soft fluffy radial disc
       float edge = smoothstep(1.0, 0.08, r);
       col = mix(col * 0.9, vec3(1.0), smoothstep(0.65, 0.0, r) * 0.35);
       alpha *= edge * 0.82;
+    } else {
+      // Blood droplet: crisp glossy dark-crimson splash drop
+      float edge = smoothstep(1.0, 0.18, r);
+      float spec = exp(-dot(uv - vec2(-0.14, -0.16), uv - vec2(-0.14, -0.16)) * 28.0);
+      col = col * (0.62 + 0.45 * smoothstep(0.95, 0.15, r)) + vec3(0.35, 0.06, 0.06) * spec * 0.85;
+      alpha *= edge * 0.94;
     }
     if (alpha < 0.02) discard;
     outColor = vec4(col, alpha);
@@ -4355,73 +5116,360 @@
     isOrtho: gl.getUniformLocation(spriteProg, 'uIsOrtho')
   };
 
-  // === Lightweight Soft Circular Water Ripples (1 instanced draw call) ===
-  const rippleVS = `#version 300 es
+  // === Ground Blood Splatter Decals (1 draw call, organic jagged splatter, NOT round circles) ===
+  const MAX_SPLATTERS = IS_MOBILE ? 24 : 40;
+  const MAX_SPLAT_VERTS = MAX_SPLATTERS * 6;
+  const splatVS = `#version 300 es
   precision highp float;
-  layout(location = 0) in vec2 aCorner;      // -0.5..0.5
-  layout(location = 1) in vec4 aRipplePos;   // xyz, radius
-  layout(location = 2) in float aAlpha;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec4 aMeta; // localU, localV, seed, alpha
   uniform mat4 uViewProj;
-  out vec2 vLocal;
-  out float vAlpha;
+  out vec4 vMeta;
   void main() {
-    vec3 wp = aRipplePos.xyz + vec3(aCorner.x * aRipplePos.w * 2.0, 0.0, aCorner.y * aRipplePos.w * 2.0);
-    gl_Position = uViewProj * vec4(wp, 1.0);
-    vLocal = aCorner;
-    vAlpha = aAlpha;
+    gl_Position = uViewProj * vec4(aPos, 1.0);
+    vMeta = aMeta;
   }`;
-  const rippleFS = `#version 300 es
+  const splatFS = `#version 300 es
   precision highp float;
-  in vec2 vLocal;
-  in float vAlpha;
+  in vec4 vMeta;
   out vec4 outColor;
+  float h11(float p) { return fract(sin(p * 127.1 + 311.7) * 43758.5453); }
   void main() {
-    float r = length(vLocal) * 2.0;
+    vec2 uv = vMeta.xy; // [-1, 1]
+    float seed = vMeta.z;
+    float r = length(uv);
     if (r > 1.0) discard;
-    float dOuter = (r - 0.80) / 0.11;
-    float dInner = (r - 0.48) / 0.08;
-    float ring = exp(-dOuter * dOuter) + exp(-dInner * dInner) * 0.35;
-    float a = ring * vAlpha * 0.78;
-    if (a < 0.02) discard;
-    outColor = vec4(0.86, 0.98, 1.0, a);
+    float ang = atan(uv.y, uv.x);
+    // Asymmetric multi-lobe burst + radiating splatter streaks (tidak bulat)
+    float s1 = seed * 6.2831;
+    float s2 = seed * 17.31;
+    float streakDir1 = h11(seed + 1.3) * 6.2831 - 3.14159;
+    float streakDir2 = streakDir1 + 1.9 + h11(seed + 2.7) * 2.1;
+    float streak1 = pow(max(0.0, cos(ang - streakDir1)), 7.0) * 0.42;
+    float streak2 = pow(max(0.0, cos(ang - streakDir2)), 9.0) * 0.34;
+    float lobes = 0.28
+      + 0.11 * sin(ang * 3.0 + s1)
+      + 0.09 * sin(ang * 5.0 - s2)
+      + 0.07 * cos(ang * 8.0 + s1 * 2.3)
+      + 0.05 * sin(ang * 13.0 - s2 * 1.7)
+      + streak1 + streak2;
+    float mainMask = 1.0 - smoothstep(lobes - 0.06, lobes + 0.03, r);
+    // Satellite micro-droplets scattered outward from the main splat
+    float dropMask = 0.0;
+    for (int i = 0; i < 6; i++) {
+      float fi = float(i);
+      float da = h11(seed * 13.7 + fi * 4.17) * 6.2831 - 3.14159;
+      float dr = 0.38 + h11(seed * 9.3 + fi * 7.13) * 0.46;
+      vec2 dc = vec2(cos(da), sin(da)) * dr;
+      vec2 rel = uv - dc;
+      // Stretch slightly along radial direction like flying blood drops
+      vec2 radDir = vec2(cos(da), sin(da));
+      vec2 tanDir = vec2(-radDir.y, radDir.x);
+      float along = dot(rel, radDir) * 0.65;
+      float across = dot(rel, tanDir) * 1.45;
+      float dropR = 0.045 + h11(seed * 5.1 + fi * 3.91) * 0.055;
+      dropMask = max(dropMask, 1.0 - smoothstep(dropR * 0.6, dropR, length(vec2(along, across))));
+    }
+    float mask = max(mainMask, dropMask);
+    if (mask < 0.08) discard;
+    // Wet crimson core + darker coagulated rim
+    float rim = smoothstep(0.0, 0.35, lobes - r);
+    vec3 col = mix(vec3(0.24, 0.015, 0.02), vec3(0.56, 0.035, 0.045), rim * 0.75 + dropMask * 0.25);
+    outColor = vec4(col, mask * vMeta.w * 0.90);
   }`;
-  const rippleProg = createProgram(rippleVS, rippleFS);
-  const ripplePosBuf   = new Float32Array(MAX_RIPPLES * 4);
-  const rippleAlphaBuf = new Float32Array(MAX_RIPPLES);
-  const rippleVAO = gl.createVertexArray();
-  gl.bindVertexArray(rippleVAO);
-  const rQuadGL = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, rQuadGL);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5,-0.5, 0.5,-0.5, 0.5,0.5, -0.5,-0.5, 0.5,0.5, -0.5,0.5]), gl.STATIC_DRAW);
+  const splatProg = createProgram(splatVS, splatFS);
+  const splatPosBuf  = new Float32Array(MAX_SPLAT_VERTS * 3);
+  const splatMetaBuf = new Float32Array(MAX_SPLAT_VERTS * 4);
+  const splatVAO = gl.createVertexArray();
+  gl.bindVertexArray(splatVAO);
+  const splatPosGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, splatPosGL);
+  gl.bufferData(gl.ARRAY_BUFFER, splatPosBuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const splatMetaGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, splatMetaGL);
+  gl.bufferData(gl.ARRAY_BUFFER, splatMetaBuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  const uSplatLoc = { viewProj: gl.getUniformLocation(splatProg, 'uViewProj') };
+
+  // === Directional Boat-Style Water Wake Ribbon (busa & gelombang memanjang melebar ke belakang, 1 draw call) ===
+  const wakeVS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec4 aWakeUV; // x=across(-1..1), y=alongDist, z=ageNorm(0..1), w=energy
+  uniform mat4 uViewProj;
+  out vec3 vWorldPos;
+  out vec4 vWakeUV;
+  void main() {
+    vWorldPos = aPos;
+    vWakeUV = aWakeUV;
+    gl_Position = uViewProj * vec4(aPos, 1.0);
+  }`;
+  const wakeFS = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec4 vWakeUV;
+  uniform float uTime;
+  uniform float uDusk;
+  uniform vec3 uFogOrigin;
+  out vec4 outColor;
+  float whash(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.5);
+    return fract(p.x * p.y);
+  }
+  float wnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(whash(i), whash(i + vec2(1.0, 0.0)), u.x),
+               mix(whash(i + vec2(0.0, 1.0)), whash(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  void main() {
+    float across = abs(vWakeUV.x);
+    float along  = vWakeUV.y;
+    float ageN   = clamp(vWakeUV.z, 0.0, 1.0);
+    float energy = vWakeUV.w;
+    if (across > 1.0 || ageN >= 0.995) discard;
+
+    // Smooth bow fade-in + gradual wake tail fade-out
+    float bowFade  = smoothstep(0.0, 0.12, ageN);
+    float tailFade = pow(1.0 - ageN, 1.45);
+    float env      = bowFade * tailFade * energy;
+
+    // Animated turbulent noise scrolling backward along the trail
+    float n1 = wnoise(vec2(vWakeUV.x * 3.6, along * 1.45 - uTime * 2.4));
+    float n2 = wnoise(vec2(vWakeUV.x * 7.2 + 4.1, along * 2.9 - uTime * 3.6));
+    float turb = n1 * 0.65 + n2 * 0.35;
+
+    // Classic Kelvin/boat V-wake outer foam crests (widening backward)
+    float crestDist = abs(across - (0.76 - ageN * 0.06)) / (0.14 + ageN * 0.09);
+    float vCrest = exp(-crestDist * crestDist) * (0.72 + turb * 0.55);
+
+    // Secondary inner chevron ripples
+    float chevron = 0.5 + 0.5 * sin((along * 3.2 - across * 4.8) - uTime * 4.5 + n1 * 2.4);
+    float innerWave = smoothstep(0.45, 0.92, chevron) * (1.0 - smoothstep(0.55, 0.95, across)) * (0.42 + 0.35 * (1.0 - ageN));
+
+    // Turbulent whitewash foam immediately behind wheels/feet
+    float centerWash = exp(-across * across * 3.6) * pow(1.0 - ageN, 1.8) * (0.45 + 0.65 * turb);
+
+    float edgeSoft = 1.0 - smoothstep(0.84, 1.0, across);
+    float foam = clamp((vCrest * 0.95 + innerWave * 0.42 + centerWash * 0.62) * edgeSoft * env, 0.0, 1.0);
+    if (foam < 0.025) discard;
+
+    vec3 foamCol = mix(vec3(0.88, 0.97, 1.0), vec3(0.58, 0.72, 0.84), uDusk);
+    vec3 crestCol = mix(vec3(0.97, 0.995, 1.0), vec3(0.72, 0.84, 0.94), uDusk);
+    vec3 col = mix(foamCol, crestCol, clamp(vCrest * 0.8 + centerWash * 0.4, 0.0, 1.0));
+    float fogDist = length(vWorldPos - uFogOrigin);
+    float fogF = clamp((fogDist - 68.0) / ${IS_MOBILE ? '110.0' : '155.0'}, 0.0, 1.0);
+    outColor = vec4(col, foam * 0.86 * (1.0 - fogF * 0.8));
+  }`;
+  const wakeProg = createProgram(wakeVS, wakeFS);
+  const MAX_WAKE_VERTS = MAX_WAKE_NODES * 12; // 2 streams * 6 verts per quad segment
+  const wakePosBuf = new Float32Array(MAX_WAKE_VERTS * 3);
+  const wakeUVBuf  = new Float32Array(MAX_WAKE_VERTS * 4);
+  const wakeVAO = gl.createVertexArray();
+  gl.bindVertexArray(wakeVAO);
+  const wakePosGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, wakePosGL);
+  gl.bufferData(gl.ARRAY_BUFFER, wakePosBuf.byteLength, gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const rPosGL = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, rPosGL);
-  gl.bufferData(gl.ARRAY_BUFFER, ripplePosBuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  const wakeUVGL = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, wakeUVGL);
+  gl.bufferData(gl.ARRAY_BUFFER, wakeUVBuf.byteLength, gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(1);
   gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
-  gl.vertexAttribDivisor(1, 1);
-  const rAlphaGL = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, rAlphaGL);
-  gl.bufferData(gl.ARRAY_BUFFER, rippleAlphaBuf.byteLength, gl.DYNAMIC_DRAW);
-  gl.enableVertexAttribArray(2);
-  gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
-  gl.vertexAttribDivisor(2, 1);
   gl.bindVertexArray(null);
-  const uRippleLoc = {
-    viewProj: gl.getUniformLocation(rippleProg, 'uViewProj')
+  const uWakeLoc = {
+    viewProj: gl.getUniformLocation(wakeProg, 'uViewProj'),
+    time: gl.getUniformLocation(wakeProg, 'uTime'),
+    dusk: gl.getUniformLocation(wakeProg, 'uDusk'),
+    fogOrigin: gl.getUniformLocation(wakeProg, 'uFogOrigin')
   };
+
+  // === Instanced Biome Props Shader (Trees LOD0/LOD1 Billboard + Rocks LOD0/LOD1, 4 draw calls total!) ===
+  const instVS = `#version 300 es
+  precision highp float;
+  layout(location = 0) in vec3 aPos;
+  layout(location = 1) in vec3 aNormal;
+  layout(location = 2) in vec3 aColor;
+  layout(location = 3) in vec4 aInstPosScale; // xyz, scale
+  layout(location = 4) in vec4 aInstRotTint;  // yaw, r, g, b
+  uniform mat4 uViewProj;
+  out vec3 vWorldPos;
+  out vec3 vNormal;
+  out vec3 vColor;
+  void main() {
+    float cy = cos(aInstRotTint.x), sy = sin(aInstRotTint.x);
+    vec3 lp = vec3(aPos.x * cy - aPos.z * sy, aPos.y, aPos.x * sy + aPos.z * cy) * aInstPosScale.w;
+    vec3 ln = normalize(vec3(aNormal.x * cy - aNormal.z * sy, aNormal.y, aNormal.x * sy + aNormal.z * cy));
+    vec3 wp = aInstPosScale.xyz + lp;
+    vWorldPos = wp;
+    vNormal = ln;
+    // Trunk keeps bark tint (aColor.r > aColor.g*1.1), foliage/rock multiplies instance tint
+    bool isBark = aColor.r > aColor.g * 1.15 && aColor.b < aColor.g;
+    vColor = isBark ? aColor : (aColor * aInstRotTint.yzw * 1.85);
+    gl_Position = uViewProj * vec4(wp, 1.0);
+  }`;
+  const instFS = `#version 300 es
+  precision highp float;
+  ${shadowGLSL}
+  in vec3 vWorldPos;
+  in vec3 vNormal;
+  in vec3 vColor;
+  uniform vec3 uSunDir;
+  uniform vec3 uFogOrigin;
+  uniform float uDusk;
+  uniform float uSnowMode;
+  out vec4 outColor;
+  void main() {
+    vec3 N = normalize(vNormal);
+    vec3 L = normalize(uSunDir);
+    float ndl = max(dot(N, L), 0.0);
+    float sun = sunlight(vWorldPos);
+    vec3 amb = mix(vec3(0.42, 0.49, 0.56), vec3(0.16, 0.20, 0.32), uDusk);
+    vec3 dir = mix(vec3(0.86, 0.78, 0.64), vec3(0.74, 0.36, 0.25), uDusk);
+    vec3 base = vColor;
+    if (uSnowMode > 0.5 && N.y > 0.35) base = mix(base, vec3(0.90, 0.95, 0.99), (N.y - 0.35) * 0.95);
+    vec3 col = base * (amb + dir * ndl * sun);
+    float fogDist = length(uFogOrigin - vWorldPos);
+    float fogF = smoothstep(48.0, ${IS_MOBILE ? '170.0' : '220.0'}, fogDist);
+    vec3 dayFog = mix(vec3(0.67, 0.80, 0.76), vec3(0.76, 0.85, 0.94), uSnowMode);
+    vec3 fogCol = mix(dayFog, vec3(0.57, 0.35, 0.49), uDusk);
+    col = mix(col, fogCol, fogF);
+    outColor = vec4(col, 1.0);
+  }`;
+  const instProg = createProgram(instVS, instFS);
+  const uInstLoc = {
+    viewProj: gl.getUniformLocation(instProg, 'uViewProj'),
+    sunDir: gl.getUniformLocation(instProg, 'uSunDir'),
+    fogOrigin: gl.getUniformLocation(instProg, 'uFogOrigin'),
+    dusk: gl.getUniformLocation(instProg, 'uDusk'),
+    snowMode: gl.getUniformLocation(instProg, 'uSnowMode'),
+    sunDepth: gl.getUniformLocation(instProg, 'uSunDepth'),
+    lightMatrix: gl.getUniformLocation(instProg, 'uLightMatrix')
+  };
+
+  // Build shared instanced meshes: Tree LOD0 (3D pine), Tree LOD1 (cross-billboard), Rock LOD0 (faceted), Rock LOD1 (octahedron)
+  function createInstancedBucket(gl, posArr, normArr, colArr, idxArr, maxInst) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const addStatic = (loc, arr, sz) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, sz, gl.FLOAT, false, 0, 0);
+    };
+    addStatic(0, posArr, 3); addStatic(1, normArr, 3); addStatic(2, colArr, 3);
+    const posScaleBuf = new Float32Array(maxInst * 4);
+    const rotTintBuf  = new Float32Array(maxInst * 4);
+    const psGL = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, psGL);
+    gl.bufferData(gl.ARRAY_BUFFER, posScaleBuf.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(3, 1);
+    const rtGL = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, rtGL);
+    gl.bufferData(gl.ARRAY_BUFFER, rotTintBuf.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(4, 1);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idxArr), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, indexCount: idxArr.length, posScaleBuf, rotTintBuf, psGL, rtGL, maxInst, count: 0 };
+  }
+
+  function buildBiomePropBuckets(gl) {
+    function pushTri(P, N, C, I, a, b, c, col) {
+      const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2], vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+      let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const l = Math.hypot(nx, ny, nz) || 1; nx/=l; ny/=l; nz/=l;
+      const base = P.length / 3;
+      P.push(...a, ...b, ...c);
+      N.push(nx,ny,nz, nx,ny,nz, nx,ny,nz);
+      C.push(...col, ...col, ...col);
+      I.push(base, base+1, base+2);
+    }
+    function addCone(P, N, C, I, y0, y1, r, sides, col) {
+      const tip = [0, y1, 0];
+      for (let i = 0; i < sides; i++) {
+        const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
+        const p0 = [Math.cos(a0)*r, y0, Math.sin(a0)*r];
+        const p1 = [Math.cos(a1)*r, y0, Math.sin(a1)*r];
+        pushTri(P, N, C, I, p1, p0, tip, col);
+      }
+    }
+    function addCyl(P, N, C, I, y0, y1, r0, r1, sides, col) {
+      for (let i = 0; i < sides; i++) {
+        const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
+        const b0 = [Math.cos(a0)*r0, y0, Math.sin(a0)*r0], b1 = [Math.cos(a1)*r0, y0, Math.sin(a1)*r0];
+        const t0 = [Math.cos(a0)*r1, y1, Math.sin(a0)*r1], t1 = [Math.cos(a1)*r1, y1, Math.sin(a1)*r1];
+        pushTri(P, N, C, I, b1, b0, t0, col);
+        pushTri(P, N, C, I, b1, t0, t1, col);
+      }
+    }
+    // Tree LOD0: 3D trunk + 3 layered pine cones
+    const t0P=[], t0N=[], t0C=[], t0I=[];
+    addCyl(t0P, t0N, t0C, t0I, 0.0, 1.8, 0.34, 0.22, 6, [0.46, 0.31, 0.20]);
+    addCone(t0P, t0N, t0C, t0I, 1.4, 4.1, 1.85, 7, [0.58, 0.62, 0.56]);
+    addCone(t0P, t0N, t0C, t0I, 2.8, 5.4, 1.42, 7, [0.64, 0.68, 0.62]);
+    addCone(t0P, t0N, t0C, t0I, 4.1, 6.5, 0.95, 6, [0.72, 0.76, 0.70]);
+
+    // Tree LOD1: lightweight cross-billboard silhouette (4 triangles!)
+    const t1P=[], t1N=[], t1C=[], t1I=[];
+    const fCol = [0.62, 0.66, 0.60], bCol = [0.44, 0.30, 0.20];
+    pushTri(t1P, t1N, t1C, t1I, [-1.75, 1.2, 0], [1.75, 1.2, 0], [0, 6.4, 0], fCol);
+    pushTri(t1P, t1N, t1C, t1I, [0, 1.2, -1.75], [0, 1.2, 1.75], [0, 6.4, 0], fCol);
+    pushTri(t1P, t1N, t1C, t1I, [-0.28, 0.0, 0], [0.28, 0.0, 0], [0, 2.2, 0], bCol);
+    pushTri(t1P, t1N, t1C, t1I, [0, 0.0, -0.28], [0, 0.0, 0.28], [0, 2.2, 0], bCol);
+
+    // Rock LOD0: faceted 2-ring boulder
+    const r0P=[], r0N=[], r0C=[], r0I=[];
+    const rCol = [0.62, 0.63, 0.65];
+    const rSides = 7, mid = [], topR = [];
+    for (let i = 0; i < rSides; i++) {
+      const a = (i / rSides) * Math.PI * 2;
+      const jit = 0.82 + ((i * 37) % 10) * 0.036;
+      mid.push([Math.cos(a) * jit, 0.25 + (i % 2) * 0.12, Math.sin(a) * jit * 0.92]);
+      topR.push([Math.cos(a + 0.35) * 0.62 * jit, 0.85 + (i % 3) * 0.09, Math.sin(a + 0.35) * 0.58 * jit]);
+    }
+    const peak = [0.05, 1.18, -0.04], baseC = [0, -0.15, 0];
+    for (let i = 0; i < rSides; i++) {
+      const n = (i + 1) % rSides;
+      pushTri(r0P, r0N, r0C, r0I, mid[n], mid[i], topR[i], rCol);
+      pushTri(r0P, r0N, r0C, r0I, mid[n], topR[i], topR[n], rCol);
+      pushTri(r0P, r0N, r0C, r0I, topR[n], topR[i], peak, [0.70, 0.71, 0.73]);
+      pushTri(r0P, r0N, r0C, r0I, mid[i], mid[n], baseC, [0.48, 0.49, 0.52]);
+    }
+
+    // Rock LOD1: ultra-lightweight 4-sided pyramid rock (4 triangles)
+    const r1P=[], r1N=[], r1C=[], r1I=[];
+    const bp = [[0.95, 0, 0], [0, 0, 0.90], [-0.95, 0, 0], [0, 0, -0.90]];
+    for (let i = 0; i < 4; i++) pushTri(r1P, r1N, r1C, r1I, bp[(i+1)%4], bp[i], [0, 1.12, 0], rCol);
+
+    return {
+      treeLOD0: createInstancedBucket(gl, t0P, t0N, t0C, t0I, 420),
+      treeLOD1: createInstancedBucket(gl, t1P, t1N, t1C, t1I, 700),
+      rockLOD0: createInstancedBucket(gl, r0P, r0N, r0C, r0I, 360),
+      rockLOD1: createInstancedBucket(gl, r1P, r1N, r1C, r1I, 640)
+    };
+  }
+  const biomeBuckets = buildBiomePropBuckets(gl);
   const pbrTex        = createUnifiedPBRTextures(gl);
   const terrainMeshes = buildTerrainMesh(gl);
-  const buildingsMesh = buildWorldBuildings(gl);
+  const buildingItems = buildWorldBuildings(gl);
   const gardenMesh    = buildVillageGarden(gl);
+  const worldChunks   = createWorldChunks();
   const grassMesh     = buildGrassMesh(gl);
   const waterMesh     = buildWaterMesh(gl);
   const jeepMeshes    = buildSharedMeshes(gl);
   const roofGun = buildRoofGun().upload(gl);
   const ranger = buildRanger(gl);
   const jetpackMesh = buildJetpack(gl);
-  const alienMeshes = [buildAlienMeshes(gl,false),buildAlienMeshes(gl,true)];
+  const alienMeshes = [
+    buildAlienMeshes(gl, false),
+    buildAlienMeshes(gl, true),
+    buildBiomeMonsterMesh(gl, 2),
+    buildBiomeMonsterMesh(gl, 3),
+    buildBiomeMonsterMesh(gl, 4),
+    buildBiomeMonsterMesh(gl, 5)
+  ];
   for (const car of vehicles) car.meshes = buildVehicleMeshes(gl, car);
   const postVAO       = gl.createVertexArray();
 
@@ -4448,34 +5496,44 @@
   gl.drawBuffers([gl.NONE]);
   gl.readBuffer(gl.NONE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  let shadowAngle = null;
+  let shadowAngle = null, shadowSnapX = 99999, shadowSnapZ = 99999;
 
-  function updateShadows(sunDir, angle) {
-    if (shadowAngle === angle) return;
-    const eye = sunDir.map(v => v * 110 / Math.hypot(...sunDir));
-    const matrix = Mat4.multiply(Mat4.ortho(-80,80,-80,80,1,220), Mat4.lookAt(eye, [0,0,0], [0,1,0]));
+  function updateShadows(sunDir, angle, focusX = 0, focusZ = 0) {
+    const sx = Math.round(focusX / 24.0) * 24.0;
+    const sz = Math.round(focusZ / 24.0) * 24.0;
+    if (shadowAngle === angle && shadowSnapX === sx && shadowSnapZ === sz) return;
+    const len = Math.hypot(sunDir[0], sunDir[1], sunDir[2]) || 1;
+    const eye = [sx + sunDir[0] * 120 / len, sunDir[1] * 120 / len, sz + sunDir[2] * 120 / len];
+    const matrix = Mat4.multiply(Mat4.ortho(-76, 76, -76, 76, 1, 260), Mat4.lookAt(eye, [sx, 0, sz], [0, 1, 0]));
     gl.bindFramebuffer(gl.FRAMEBUFFER, sunTarget);
-    gl.viewport(0,0,sunMapSize,sunMapSize);
+    gl.viewport(0, 0, sunMapSize, sunMapSize);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.CULL_FACE);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(sunDepthProgram);
-    gl.uniformMatrix4fv(gl.getUniformLocation(sunDepthProgram,'uLightMatrix'), false, matrix);
-    for (const mesh of [buildingsMesh, terrainMeshes.props, gardenMesh]) {
-      gl.bindVertexArray(mesh.vao);
-      gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+    gl.uniformMatrix4fv(gl.getUniformLocation(sunDepthProgram, 'uLightMatrix'), false, matrix);
+    if (Math.abs(sx) < 115 && Math.abs(sz) < 115) {
+      for (const b of buildingItems) {
+        if (Math.abs(b.cx - sx) > 84 || Math.abs(b.cz - sz) > 84) continue;
+        gl.bindVertexArray(b.lod0.vao);
+        gl.drawElements(gl.TRIANGLES, b.lod0.count, gl.UNSIGNED_INT, 0);
+      }
+      for (const mesh of [terrainMeshes.props, gardenMesh]) {
+        gl.bindVertexArray(mesh.vao);
+        gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+      }
     }
     gl.bindVertexArray(null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, sunDepth);
-    for (const program of [sceneProg, grassProg]) {
+    for (const program of [sceneProg, grassProg, instProg]) {
       gl.useProgram(program);
       gl.uniform1i(gl.getUniformLocation(program, 'uSunDepth'), 4);
       gl.uniformMatrix4fv(gl.getUniformLocation(program, 'uLightMatrix'), false, matrix);
     }
     gl.activeTexture(gl.TEXTURE0);
-    shadowAngle = angle;
+    shadowAngle = angle; shadowSnapX = sx; shadowSnapZ = sz;
   }
 
   const fbo = gl.createFramebuffer();
@@ -4555,12 +5613,14 @@
     pbrEnabled: gl.getUniformLocation(sceneProg, 'uPbrEnabled'),
     isTerrain: gl.getUniformLocation(sceneProg, 'uIsTerrain'),
     worldHalf: gl.getUniformLocation(sceneProg, 'uWorldHalf'),
+    trackOrigin: gl.getUniformLocation(sceneProg, 'uTrackOrigin'),
     snowMode: gl.getUniformLocation(sceneProg, 'uSnowMode'),
     time: gl.getUniformLocation(sceneProg, 'uTime')
   };
   const uTrackLoc = {
     prevTrack: gl.getUniformLocation(trackProg, 'uPrevTrack'),
     worldHalf: gl.getUniformLocation(trackProg, 'uWorldHalf'),
+    trackOrigin: gl.getUniformLocation(trackProg, 'uTrackOrigin'),
     fadeStep: gl.getUniformLocation(trackProg, 'uFadeStep'),
     wheelCurr: gl.getUniformLocation(trackProg, 'uWheelCurr'),
     wheelPrev: gl.getUniformLocation(trackProg, 'uWheelPrev')
@@ -4569,6 +5629,7 @@
     viewProj: gl.getUniformLocation(grassProg, 'uViewProj'),
     trackMap: gl.getUniformLocation(grassProg, 'uTrackMap'),
     worldHalf: gl.getUniformLocation(grassProg, 'uWorldHalf'),
+    trackOrigin: gl.getUniformLocation(grassProg, 'uTrackOrigin'),
     time: gl.getUniformLocation(grassProg, 'uTime'),
     snowMode: gl.getUniformLocation(grassProg, 'uSnowMode'),
     dusk: gl.getUniformLocation(grassProg, 'uDusk'),
@@ -4621,16 +5682,62 @@
     return { hour, dusk, night, sun, shadowStep };
   }
 
+  const SAVE_KEY = 'allyen_save_v1';
+  const UPGRADE_COSTS = {
+    weapon:     [0, 140, 340],
+    armor:      [0, 130, 300],
+    jetpack:    [0, 160, 360],
+    engine:     [0, 150, 350],
+    suspension: [0, 120, 280],
+    tires:      [0, 120, 260],
+    brakes:     [0, 100, 220]
+  };
   const state = {
     pixelScale: 2, pbrEnabled: true, snowMode: false, grassEnabled: true,
     camMode: 'iso', isoYaw: Math.PI * 0.25, isoPitch: 0.61, isoZoom: 13.5,
     garageOpen: false,
     car: vehicles[0], springColorHex: 0xffffff, rimColorHex: 0xffffff,
-    upgrades: { engine: 1, suspension: 1, tires: 1, brakes: 1 },
+    money: 0,
+    upgrades: { weapon: 1, armor: 1, jetpack: 1, engine: 1, suspension: 1, tires: 1, brakes: 1 },
+    unlocked: { weapon: 1, armor: 1, jetpack: 1, engine: 1, suspension: 1, tires: 1, brakes: 1 },
     accessories: { snorkel: false, winch: false, cargo: false, spotlights: false },
     stiffness: 26.0, damping: 4.6, restLen: 0.62,
     bodyDirt: 0, bodySnow: 0, surface: 'aspal', splashTotal: 0, rippleTotal: 0
   };
+  function getMaxHealth() {
+    return state.upgrades.armor === 3 ? 200 : (state.upgrades.armor === 2 ? 145 : 100);
+  }
+  function getArmorReduction() {
+    return state.upgrades.armor === 3 ? 0.62 : (state.upgrades.armor === 2 ? 0.80 : 1.0);
+  }
+  function getJetMaxFuel() {
+    return state.upgrades.jetpack === 3 ? 7.5 : (state.upgrades.jetpack === 2 ? 5.0 : 3.0);
+  }
+  function getJetRefillTime() {
+    return state.upgrades.jetpack === 3 ? 2.2 : (state.upgrades.jetpack === 2 ? 3.5 : 5.0);
+  }
+  function getJetClimbMul() {
+    return state.upgrades.jetpack === 3 ? 1.45 : (state.upgrades.jetpack === 2 ? 1.25 : 1.0);
+  }
+  function getWeaponDmgMul() {
+    return state.upgrades.weapon === 3 ? 1.85 : (state.upgrades.weapon === 2 ? 1.40 : 1.0);
+  }
+  function getWeaponRateMul() {
+    return state.upgrades.weapon === 3 ? 0.68 : (state.upgrades.weapon === 2 ? 0.82 : 1.0);
+  }
+  function getWeaponRangeMul() {
+    return state.upgrades.weapon === 3 ? 1.22 : (state.upgrades.weapon === 2 ? 1.10 : 1.0);
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        money: Math.max(0, Math.floor(state.money)),
+        upgrades: state.upgrades,
+        unlocked: state.unlocked,
+        jetpack: !!player.jetpack
+      }));
+    } catch (_) {}
+  }
 
   const jeep = {
     x: 0.0, y: 1.0, z: 2.0, vx: 0.0, vy: 0.0, vz: 0.0,
@@ -4644,9 +5751,23 @@
   const player = {
     onFoot: false, x: 0, y: 0, z: 0, yaw: 0, legYaw: 0, speed: 0, stride: 0,
     zoom: 6.8, driveCam: 'iso',
-    vy: 0, grounded: true, health: 100, hurt: 0,
+    vy: 0, grounded: true, health: 100, maxHealth: 100, hurt: 0,
     jetpack: false, fuel: 3, refill: 0, spaceHeld: 0, boosting: false, jetLocked: false
   };
+  let _moneyGainTimer = 0;
+  function awardKillMoney(amount, label) {
+    state.money += amount;
+    saveProgress();
+    const gEl = document.getElementById('hudMoneyGain');
+    if (gEl) {
+      gEl.textContent = '+$' + amount + (label ? ' ' + label : '');
+      gEl.classList.add('show');
+      clearTimeout(_moneyGainTimer);
+      _moneyGainTimer = setTimeout(() => gEl.classList.remove('show'), 1400);
+    }
+    const gw = document.getElementById('garageMoney');
+    if (gw) gw.textContent = '$' + state.money;
+  }
   const aim = { x: 0, y: 0, active: false, held: false, tap: false, turret: 0, cooldown: 0, recoil: 0 };
   const shots = [];
 
@@ -4657,30 +5778,268 @@
     { x: 11, z: 18.7, type: 0 }
   ];
   const aliens = [];
-  window.__allyen = { state, player, jeep, aim, shots, aliens, particles: null };
-  const alienShadow = new Float32Array(alienSpawns.length*4);
+  const gibs = [];
+  const bloodSplatters = [];
+  const MAX_GIBS = IS_MOBILE ? 24 : 40;
+  window.__allyen = { state, player, jeep, aim, shots, aliens, gibs, bloodSplatters, particles: null };
+
+  function spawnBloodSplatter(x, z, radius) {
+    const splat = {
+      x, z, r: radius,
+      yaw: Math.random() * Math.PI * 2,
+      seed: Math.random() * 97.0 + 1.0,
+      life: 28.0, maxLife: 28.0
+    };
+    if (bloodSplatters.length >= MAX_SPLATTERS) bloodSplatters.shift();
+    bloodSplatters.push(splat);
+  }
+
+  function spawnBloodSplash(x, y, z, fatal = false) {
+    const count = fatal ? (IS_MOBILE ? 10 : 16) : (IS_MOBILE ? 4 : 7);
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (fatal ? 1.8 : 1.1) + Math.random() * (fatal ? 3.8 : 2.3);
+      pushParticle({
+        type: 'blood',
+        x: x + (Math.random() - 0.5) * 0.25,
+        y: y + (Math.random() - 0.5) * 0.25,
+        z: z + (Math.random() - 0.5) * 0.25,
+        vx: Math.cos(ang) * spd,
+        vy: (fatal ? 1.8 : 1.0) + Math.random() * (fatal ? 3.4 : 2.0),
+        vz: Math.sin(ang) * spd,
+        scale: (fatal ? 0.14 : 0.10) + Math.random() * 0.11,
+        life: 0.34 + Math.random() * 0.30,
+        gravity: 12.0
+      });
+    }
+    if (fatal) {
+      spawnBloodSplatter(x, z, 1.05 + Math.random() * 0.45);
+      for (let k = 0; k < 2; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = 0.55 + Math.random() * 0.95;
+        spawnBloodSplatter(x + Math.cos(a) * d, z + Math.sin(a) * d, 0.55 + Math.random() * 0.40);
+      }
+    } else if (Math.random() < 0.65) {
+      spawnBloodSplatter(x + (Math.random() - 0.5) * 0.6, z + (Math.random() - 0.5) * 0.6, 0.42 + Math.random() * 0.28);
+    }
+  }
+
+  function spawnAlienGibs(alien, hitPos) {
+    const palette = alien.gibPalette || (alien.type === 1
+      ? [0x36494e, 0x638d73, 0x6e1218, 0x29313d, 0x8b161e]
+      : [0x605578, 0x9c7f9b, 0x6e1218, 0x322c42, 0x8b161e]);
+    const count = IS_MOBILE ? 6 : 9;
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+      const spd = 2.0 + Math.random() * 4.4;
+      const isShard = i % 2 === 1;
+      const gib = {
+        x: alien.x + (Math.random() - 0.5) * 0.5,
+        y: alien.y + 0.55 + Math.random() * (alien.height * 0.55),
+        z: alien.z + (Math.random() - 0.5) * 0.5,
+        vx: Math.cos(ang) * spd + (alien.x - hitPos[0]) * 0.8,
+        vy: 3.0 + Math.random() * 4.2,
+        vz: Math.sin(ang) * spd + (alien.z - hitPos[2]) * 0.8,
+        rx: Math.random() * 6.28, ry: Math.random() * 6.28, rz: Math.random() * 6.28,
+        avx: (Math.random() - 0.5) * 12, avy: (Math.random() - 0.5) * 12, avz: (Math.random() - 0.5) * 12,
+        s: (isShard ? 0.72 : 0.78) + Math.random() * 0.55,
+        shard: isShard,
+        color: palette[i % palette.length],
+        life: 13.0 + Math.random() * 4.0,
+        maxLife: 15.0,
+        settled: false
+      };
+      if (gibs.length >= MAX_GIBS) gibs.shift();
+      gibs.push(gib);
+    }
+  }
+
+  function stepGore(dt) {
+    for (let i = gibs.length - 1; i >= 0; i--) {
+      const g = gibs[i];
+      g.life -= dt;
+      if (g.life <= 0) { gibs.splice(i, 1); continue; }
+      if (!g.settled) {
+        g.vy -= 18.5 * dt;
+        g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt;
+        g.rx += g.avx * dt; g.ry += g.avy * dt; g.rz += g.avz * dt;
+        const floor = getTerrainHeight(g.x, g.z) + 0.09 * g.s;
+        if (g.y <= floor) {
+          g.y = floor;
+          if (Math.abs(g.vy) > 1.5) {
+            g.vy = -g.vy * 0.30;
+            g.vx *= 0.52; g.vz *= 0.52;
+            g.avx *= 0.45; g.avy *= 0.45; g.avz *= 0.45;
+          } else {
+            g.vy = 0; g.vx = 0; g.vz = 0;
+            g.avx = g.avy = g.avz = 0;
+            g.settled = true;
+          }
+        }
+      }
+    }
+    for (let i = bloodSplatters.length - 1; i >= 0; i--) {
+      bloodSplatters[i].life -= dt;
+      if (bloodSplatters[i].life <= 0) bloodSplatters.splice(i, 1);
+    }
+  }
+
+  function drawGibs() {
+    if (!gibs.length || state.garageOpen) return;
+    gl.uniform1f(uLoc.useBodyTint, 1.0);
+    for (let i = 0; i < gibs.length; i++) {
+      const g = gibs[i];
+      const shrink = g.life < 2.0 ? Math.max(0.05, g.life * 0.5) : 1.0;
+      const sc = g.s * shrink;
+      gl.uniform3fv(uLoc.bodyTint, hexToVec3(g.color));
+      let m = Mat4.translate(g.x, g.y, g.z);
+      m = Mat4.multiply(m, Mat4.rotateY(g.ry));
+      m = Mat4.multiply(m, Mat4.rotateX(g.rx));
+      m = Mat4.multiply(m, Mat4.scale(sc, sc, sc));
+      drawMesh(g.shard ? jeepMeshes.gibShard : jeepMeshes.gibChunk, m, 0.0);
+    }
+    gl.uniform3fv(uLoc.bodyTint, hexToVec3(state.bodyColor));
+    gl.uniform1f(uLoc.useBodyTint, 0.0);
+  }
+  const alienShadow = new Float32Array(4 * 4);
+  const MONSTER_SPECS = [
+    { name: 'Alien',            hp: 86,  width: .49, height: 2.52, speed: 3.15, roamSpd: 1.7, dmg: 13, bounty: 45, leap: true,  quad: false, mapCol: '#d6a7fb', gibs: [0x605578, 0x9c7f9b, 0x6e1218, 0x322c42, 0x8b161e] },
+    { name: 'Predator',         hp: 64,  width: .65, height: 1.72, speed: 4.60, roamSpd: 2.0, dmg: 17, bounty: 55, leap: true,  quad: true,  mapCol: '#ff7954', gibs: [0x36494e, 0x638d73, 0x6e1218, 0x29313d, 0x8b161e] },
+    { name: 'Forest Stalker',   hp: 56,  width: .44, height: 2.15, speed: 4.85, roamSpd: 2.2, dmg: 12, bounty: 35, leap: true,  quad: false, mapCol: '#6ee7b7', gibs: [0x264430, 0x4b7746, 0x6e1218, 0x1a2820, 0x8b161e] },
+    { name: 'Rock Golem',       hp: 138, width: .82, height: 2.60, speed: 2.45, roamSpd: 1.3, dmg: 22, bounty: 75, leap: false, quad: false, mapCol: '#f59e0b', gibs: [0x5c5b58, 0x82786d, 0x7a1618, 0x383431, 0x991b1b] },
+    { name: 'Frost Yeti',       hp: 108, width: .72, height: 2.55, speed: 3.85, roamSpd: 1.8, dmg: 18, bounty: 65, leap: true,  quad: false, mapCol: '#7dd3fc', gibs: [0xdbeafe, 0x7dd3fc, 0x6e1218, 0x334e68, 0x8b161e] },
+    { name: 'Wasteland Crawler',hp: 48,  width: .62, height: 1.15, speed: 4.55, roamSpd: 2.1, dmg: 10, bounty: 30, leap: true,  quad: true,  mapCol: '#f87171', gibs: [0x5c3a2a, 0x8f4c32, 0x6e1218, 0x2a1d19, 0x8b161e] }
+  ];
+
+  // Titik habitat monster tersebar di seluruh map (hutan, pegunungan, tebing, salju, sekitar jalan)
+  const worldMonsterSpots = [];
+  (function initMonsterHabitats() {
+    let ms = 42197;
+    const mRand = () => { ms = (ms * 1664525 + 1013904223) >>> 0; return ms / 4294967296; };
+    const tryAdd = (x, z, type) => {
+      if (Math.abs(x) > WORLD_HALF - 12 || Math.abs(z) > WORLD_HALF - 12) return false;
+      if (Math.hypot(x - GARAGE.x, z - GARAGE.z) < 16) return false;
+      if (getRiverInfo(x, z).dist < RIVER_HALF_W + 3.0) return false;
+      const h = getTerrainHeight(x, z);
+      if (h < WATER_LEVEL + 0.35) return false;
+      worldMonsterSpots.push({ id: worldMonsterSpots.length, x, z, type, deadUntil: 0, active: false });
+      return true;
+    };
+    // 1. Hutan Rimba Utara (z: 48..185): Forest Stalker + Alien
+    for (let i = 0; i < 20; i++) {
+      tryAdd((mRand() - 0.5) * 190, 50 + mRand() * 135, mRand() < 0.78 ? 2 : 0);
+    }
+    // 2. Pegunungan Berbatu Timur (x: 56..185): Rock Golem + Predator
+    for (let i = 0; i < 18; i++) {
+      tryAdd(58 + mRand() * 125, (mRand() - 0.5) * 220, mRand() < 0.75 ? 3 : 1);
+    }
+    // 3. Tebing Barat (x: -185..-56): Rock Golem + Wasteland Crawler
+    for (let i = 0; i < 18; i++) {
+      tryAdd(-58 - mRand() * 125, (mRand() - 0.5) * 220, mRand() < 0.52 ? 3 : 5);
+    }
+    // 4. Pegunungan Salju Selatan (z: -185..-46): Frost Yeti + Predator
+    for (let i = 0; i < 20; i++) {
+      tryAdd((mRand() - 0.5) * 210, -48 - mRand() * 135, mRand() < 0.80 ? 4 : 1);
+    }
+    // 5. Sekitar Jalan Aspal Terbengkalai (4 penjuru): Wasteland Crawler + Stalker + Alien
+    const roadDirs = [
+      (t) => [Math.sin((t - 16) * 0.025) * 14 + (mRand() < 0.5 ? -9 : 9), t],
+      (t) => [Math.sin((t - 25) * 0.022) * 12 + (mRand() < 0.5 ? -9 : 9), -t],
+      (t) => [t, 11.5 + Math.sin((t - 26) * 0.028) * 18 + (mRand() < 0.5 ? -9 : 9)],
+      (t) => [-t, 11.5 + Math.sin((t - 44) * 0.024) * 16 + (mRand() < 0.5 ? -9 : 9)]
+    ];
+    for (let d = 0; d < roadDirs.length; d++) {
+      for (let k = 0; k < 5; k++) {
+        const t = 44 + k * 32 + mRand() * 14;
+        const [rx, rz] = roadDirs[d](t);
+        const type = d === 1 ? (mRand() < 0.5 ? 4 : 5) : (d === 0 ? (mRand() < 0.5 ? 2 : 5) : 5);
+        tryAdd(rx, rz, type);
+      }
+    }
+  })();
+
+  const MAX_ACTIVE_WILD = IS_MOBILE ? 14 : 22;
+  const WILD_SPAWN_DIST = IS_MOBILE ? 68 : 92;
+  const WILD_DESPAWN_DIST = IS_MOBILE ? 84 : 112;
+  let _monsterSpawnAcc = 0;
+  let _monsterFrameTick = 0;
+
+  function makeMonster(x, z, type, isWild = false, spotId = -1, idx = 0) {
+    const sp = MONSTER_SPECS[type] || MONSTER_SPECS[0];
+    return {
+      x, z, type, y: getTerrainHeight(x, z), homeX: x, homeZ: z,
+      name: sp.name, hp: sp.hp, maxHp: sp.hp, width: sp.width, height: sp.height,
+      speed: sp.speed, roamSpd: sp.roamSpd, damage: sp.dmg, bounty: sp.bounty,
+      canLeap: sp.leap, quad: sp.quad, mapCol: sp.mapCol, gibPalette: sp.gibs,
+      yaw: Math.PI + idx * .6 + (isWild ? Math.random() * 6.28 : 0),
+      stride: 0, moving: false, grounded: true, vy: 0, leapX: 0, leapZ: 0,
+      windup: 0, leapCooldown: (idx % 5) * .35, flash: 0, attackCooldown: 0,
+      isWild, spotId,
+      roamX: x, roamZ: z, roamTimer: 1.5 + Math.random() * 3.5
+    };
+  }
 
   function spawnAliens() {
     aliens.length = 0;
-    for (const [index,spawn] of alienSpawns.entries()) {
-      const fourLegged = spawn.type === 1;
-      aliens.push({
-        ...spawn, y: getTerrainHeight(spawn.x,spawn.z), homeX:spawn.x, homeZ:spawn.z,
-        hp: fourLegged ? 64 : 86, width: fourLegged ? .65 : .49, height: fourLegged ? 1.72 : 2.52,
-        yaw: Math.PI + index*.6, stride:0, moving:false, grounded:true, vy:0, leapX:0, leapZ:0,
-        windup:0, leapCooldown: index*.35, flash:0, attackCooldown:0
-      });
+    for (let i = 0; i < worldMonsterSpots.length; i++) {
+      worldMonsterSpots[i].active = false;
+      worldMonsterSpots[i].deadUntil = 0;
+    }
+    for (const [index, spawn] of alienSpawns.entries()) {
+      aliens.push(makeMonster(spawn.x, spawn.z, spawn.type, false, -1, index));
+    }
+    updateWildMonsterStreaming(1.0);
+  }
+
+  function updateWildMonsterStreaming(dt) {
+    _monsterSpawnAcc += dt;
+    if (_monsterSpawnAcc < 0.42) return;
+    _monsterSpawnAcc = 0;
+    const ref = player.onFoot ? player : jeep;
+    const nowSec = performance.now() * 0.001;
+    let wildCount = 0;
+    // Despawn wild monsters yang jauh dari area kamera/player atau sudah mati
+    for (let i = aliens.length - 1; i >= 0; i--) {
+      const a = aliens[i];
+      if (!a.isWild) continue;
+      const d = Math.hypot(a.x - ref.x, a.z - ref.z);
+      if (a.hp <= 0) {
+        if (a.spotId >= 0) {
+          worldMonsterSpots[a.spotId].active = false;
+          worldMonsterSpots[a.spotId].deadUntil = nowSec + 22.0;
+        }
+        aliens.splice(i, 1);
+      } else if (d > WILD_DESPAWN_DIST) {
+        if (a.spotId >= 0) worldMonsterSpots[a.spotId].active = false;
+        aliens.splice(i, 1);
+      } else {
+        wildCount++;
+      }
+    }
+    if (wildCount >= MAX_ACTIVE_WILD) return;
+    for (let i = 0; i < worldMonsterSpots.length && wildCount < MAX_ACTIVE_WILD; i++) {
+      const sp = worldMonsterSpots[i];
+      if (sp.active || nowSec < sp.deadUntil) continue;
+      const d = Math.hypot(sp.x - ref.x, sp.z - ref.z);
+      if (d <= WILD_SPAWN_DIST && d >= 15.0) {
+        sp.active = true;
+        aliens.push(makeMonster(sp.x, sp.z, sp.type, true, sp.id, i));
+        wildCount++;
+      }
     }
   }
 
   function resetPlay() {
     teleportJeep(0,2,0);
-    player.health = 100;
+    player.maxHealth = getMaxHealth();
+    player.health = player.maxHealth;
     player.hurt = 0;
     washBody();
-    player.fuel = 3;
+    player.fuel = getJetMaxFuel();
     player.refill = 0;
     player.jetLocked = !!keys[' '];
+    gibs.length = 0;
+    bloodSplatters.length = 0;
     spawnAliens();
   }
 
@@ -4694,19 +6053,62 @@
   }
 
   function stepAliens(dt) {
+    stepGore(dt);
+    updateWildMonsterStreaming(dt);
+    _monsterFrameTick++;
     player.hurt = Math.max(0,player.hurt-dt);
     const target = player.onFoot ? player : jeep;
-    for (const alien of aliens) {
+    const fullAiDist = IS_MOBILE ? 48 : 64;
+    for (let idx = 0; idx < aliens.length; idx++) {
+      const alien = aliens[idx];
       if (alien.hp <= 0) continue;
+      const toTarget = Math.hypot(target.x-alien.x, target.z-alien.z);
+      // Monster jauh di-throttle (update ringan tiap 3 frame agar hemat CPU HP)
+      if (toTarget > fullAiDist) {
+        if (((_monsterFrameTick + idx) % 3) !== 0) continue;
+        const stepDt = dt * 3;
+        alien.roamTimer -= stepDt;
+        if (alien.roamTimer <= 0) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = 4 + Math.random() * 11;
+          alien.roamX = alien.homeX + Math.cos(ang) * rad;
+          alien.roamZ = alien.homeZ + Math.sin(ang) * rad;
+          alien.roamTimer = 3.0 + Math.random() * 4.5;
+        }
+        const rdx = alien.roamX - alien.x, rdz = alien.roamZ - alien.z;
+        const rd = Math.hypot(rdx, rdz);
+        if (rd > 1.2) {
+          const sp = alien.roamSpd * stepDt;
+          alien.x += (rdx / rd) * sp;
+          alien.z += (rdz / rd) * sp;
+          alien.y = getTerrainHeight(alien.x, alien.z);
+          alien.yaw = Math.atan2(rdx, rdz);
+          alien.moving = true;
+          alien.stride += sp * 4.2;
+        } else alien.moving = false;
+        continue;
+      }
+
       alien.flash = Math.max(0,alien.flash-dt);
       alien.attackCooldown = Math.max(0,alien.attackCooldown-dt);
       alien.leapCooldown = Math.max(0,alien.leapCooldown-dt);
-      const fourLegged = alien.type === 1;
-      const toTarget = Math.hypot(target.x-alien.x,target.z-alien.z);
-      const alerted = toTarget < (player.onFoot ? 12 : aim.recoil > 0 || jeep.speed > 1 ? 17 : 6);
-      const atGoal = alerted ? toTarget : Math.hypot(alien.homeX-alien.x,alien.homeZ-alien.z);
-      const heading = alerted ? Math.atan2(target.x-alien.x,target.z-alien.z) :
-        Math.atan2(alien.homeX-alien.x,alien.homeZ-alien.z);
+      const fourLegged = alien.quad;
+      const aggroDist = player.onFoot ? 16 : (aim.recoil > 0 || jeep.speed > 1.2 ? 22 : 9);
+      const alerted = toTarget < aggroDist || alien.flash > 0;
+      let goalX = target.x, goalZ = target.z;
+      if (!alerted) {
+        alien.roamTimer -= dt;
+        if (alien.roamTimer <= 0) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = alien.isWild ? (4 + Math.random() * 12) : (2 + Math.random() * 5);
+          alien.roamX = alien.homeX + Math.cos(ang) * rad;
+          alien.roamZ = alien.homeZ + Math.sin(ang) * rad;
+          alien.roamTimer = 2.5 + Math.random() * 4.0;
+        }
+        goalX = alien.roamX; goalZ = alien.roamZ;
+      }
+      const atGoal = Math.hypot(goalX-alien.x, goalZ-alien.z);
+      const heading = Math.atan2(goalX-alien.x, goalZ-alien.z);
       alien.moving = false;
       if (!alien.grounded) {
         moveAlien(alien,alien.leapX*dt,alien.leapZ*dt);
@@ -4719,7 +6121,7 @@
           alien.leapCooldown = fourLegged ? 2.2 : 3.5;
         }
       } else {
-        if (alerted && toTarget < (fourLegged ? 6.8 : 4.4) && toTarget > 1.6 &&
+        if (alerted && alien.canLeap && toTarget < (fourLegged ? 6.8 : 4.8) && toTarget > 1.7 &&
             !alien.leapCooldown && target.y - alien.y < 2.8 && !alien.windup) {
           alien.windup = fourLegged ? .29 : .39;
         }
@@ -4729,12 +6131,12 @@
           if (!alien.windup) {
             alien.grounded = false;
             alien.vy = fourLegged ? 7.1 : 6.3;
-            const speed = Math.min(fourLegged ? 9.0 : 6.5, toTarget*1.45);
+            const speed = Math.min(fourLegged ? 9.0 : 6.8, toTarget*1.45);
             alien.leapX = Math.sin(heading)*speed;
             alien.leapZ = Math.cos(heading)*speed;
           }
-        } else if (atGoal > (alerted ? 1.12 : .65)) {
-          const speed = (alerted ? (fourLegged ? 4.6 : 3.15) : 1.7)*dt;
+        } else if (atGoal > (alerted ? 1.15 : .85)) {
+          const speed = (alerted ? alien.speed : alien.roamSpd)*dt;
           for (const turn of [0,.73,-.73,1.48,-1.48]) {
             const angle = heading+turn;
             if (moveAlien(alien,Math.sin(angle)*speed,Math.cos(angle)*speed)) {
@@ -4747,38 +6149,47 @@
         }
         alien.y = getTerrainHeight(alien.x,alien.z);
       }
-      const contact = player.onFoot ? toTarget < (fourLegged ? 1.48 : 1.28) : distanceToCar(alien.x,alien.z) < alien.width+.32;
-      if (contact && Math.abs(target.y-alien.y) < 1.3 && !alien.attackCooldown && !player.hurt) {
+      const contact = player.onFoot ? toTarget < (alien.width + .88) : distanceToCar(alien.x,alien.z) < alien.width+.35;
+      if (contact && Math.abs(target.y-alien.y) < 1.5 && !alien.attackCooldown && !player.hurt) {
         alien.attackCooldown = .95;
         player.hurt = .68;
-        player.health = Math.max(0,player.health - (fourLegged ? 17 : 13));
+        const dmg = Math.max(3, Math.round(alien.damage * getArmorReduction()));
+        player.health = Math.max(0, player.health - dmg);
       }
     }
     if (!player.health && !player.hurt) resetPlay();
   }
 
-  function drawAliens() {
+  function drawAliens(frustumPlanes, focusX, focusZ) {
     if (state.garageOpen) return;
     gl.uniform1f(uLoc.useBodyTint,0);
-    for (const alien of aliens) {
+    const lod0Dist = IS_MOBILE ? 52 : 72;
+    const maxDist  = IS_MOBILE ? 82 : 112;
+    for (let i = 0; i < aliens.length; i++) {
+      const alien = aliens[i];
       if (alien.hp <= 0) continue;
-      const fourLegged = alien.type === 1;
-      const mesh = alienMeshes[alien.type];
+      const dist = Math.hypot(alien.x - focusX, alien.z - focusZ);
+      if (dist > maxDist) continue;
+      if (frustumPlanes && !aabbInFrustum(frustumPlanes, alien.x - 1.4, alien.y - 0.2, alien.z - 1.4, alien.x + 1.4, alien.y + alien.height + 0.5, alien.z + 1.4)) continue;
+      const mesh = alienMeshes[alien.type] || alienMeshes[0];
+      const fourLegged = mesh.quadruped;
       const crouch = alien.windup > 0 ? (fourLegged ? .23 : .16) : 0;
       const bob = alien.moving ? Math.cos(alien.stride*2)*.045 : 0;
       const facing = Mat4.multiply(Mat4.translate(alien.x,alien.y+ bob-crouch,alien.z),Mat4.rotateY(alien.yaw));
       const lean = alien.grounded ? (crouch ? .12 : 0) : -alien.vy*.027;
       const root = Mat4.multiply(facing,Mat4.rotateX(lean));
       drawMesh(mesh.body,root,.45+alien.flash*9+alien.windup);
+      // LOD1 (jarak menengah-jauh): cukup gambar body (1 draw call, hemat GPU HP)
+      if (dist > lod0Dist) continue;
       for (const side of [-1,1]) {
         for (const row of (fourLegged ? [-1,1] : [0])) {
-          const joint = Mat4.multiply(root,Mat4.translate(side*(fourLegged ? .467 : .19),.92,row*.54));
+          const joint = Mat4.multiply(root,Mat4.translate(side*mesh.legX,mesh.legY,row*mesh.legRow));
           const swing = alien.grounded ?
             (alien.moving ? Math.sin(alien.stride)*side*(row || 1)*.49 : 0) : (row < 0 ? -.52 : .55)*side;
           drawMesh(mesh.limb,Mat4.multiply(joint,Mat4.rotateX(swing)));
         }
         if (mesh.arm) {
-          const shoulder = Mat4.multiply(root,Mat4.translate(side*.48,1.64,.13));
+          const shoulder = Mat4.multiply(root,Mat4.translate(side*mesh.armX,mesh.armY,mesh.armZ));
           const reach = !alien.grounded ? 1.45 : alien.moving ? Math.sin(alien.stride)*side*-.57 : .14;
           drawMesh(mesh.arm,Mat4.multiply(shoulder,Mat4.rotateX(-reach)));
         }
@@ -4805,14 +6216,80 @@
   }
 
   function blocked(x, z, radius, y = -Infinity) {
-    return worldColliders.some(b => (b.top === undefined || y <= b.top) &&
-                                    x > b.minX - radius && x < b.maxX + radius &&
-                                    z > b.minZ - radius && z < b.maxZ + radius);
+    const near = queryColliders(x, z, radius + 1.2);
+    const useMesh = (y !== -Infinity && radius > 0);
+    for (let i = 0; i < near.length; i++) {
+      const b = near[i];
+      if (!useMesh && b.forPlayerOnly) continue;
+      if (useMesh && b.isGarageWall) continue;
+      if (useMesh && b.meshCol) {
+        if (meshColBlocksCircle(b.meshCol, x, z, radius, y + 0.58, y + 1.55)) return true;
+        continue;
+      }
+      if ((b.top === undefined || y <= b.top) &&
+          x > b.minX - radius && x < b.maxX + radius &&
+          z > b.minZ - radius && z < b.maxZ + radius) return true;
+    }
+    return false;
   }
 
-  function canStand(x, z) {
-    return Math.max(Math.abs(x), Math.abs(z)) < WORLD_HALF - .5 &&
-      distanceToCar(x,z) > .34 && !blocked(x,z,.32);
+  function _worldToCarLocal(cm, x, y, z) {
+    const dx = x - jeep.x, dy = y - jeep.y, dz = z - jeep.z;
+    return [
+      dx * cm[0] + dy * cm[1] + dz * cm[2],
+      dx * cm[4] + dy * cm[5] + dz * cm[6],
+      dx * cm[8] + dy * cm[9] + dz * cm[10]
+    ];
+  }
+
+  function blockedByCarMesh(x, z, radius, footY) {
+    const col = state.car && state.car.meshes && state.car.meshes.meshCol;
+    if (!col || Math.hypot(x - jeep.x, z - jeep.z) > 4.6) return false;
+    const cm = buildChassisMatrix();
+    const lp = _worldToCarLocal(cm, x, footY, z);
+    return meshColBlocksCircle(col, lp[0], lp[2], radius, lp[1] + 0.58, lp[1] + 1.55);
+  }
+
+  function getPlayerSupportHeight(x, z, footY, stepUp = 0.58) {
+    let bestY = getTerrainHeight(x, z);
+    const maxCheckY = footY + stepUp;
+    // 1. Cek mesh collider rumah & garasi di sekitar player
+    const near = queryColliders(x, z, 1.0);
+    for (let i = 0; i < near.length; i++) {
+      const b = near[i];
+      if (!b.meshCol) continue;
+      const sy = sampleMeshColliderTopY(b.meshCol, x, z, maxCheckY, 0.18);
+      if (sy > bestY) bestY = sy;
+    }
+    // 2. Cek mesh collider mobil aktif (mengikuti bentuk bodi & ban mobil)
+    const carCol = state.car && state.car.meshes && state.car.meshes.meshCol;
+    if (carCol && Math.hypot(x - jeep.x, z - jeep.z) < 4.6) {
+      const cm = buildChassisMatrix();
+      const lpMax = _worldToCarLocal(cm, x, maxCheckY, z);
+      const localTop = sampleMeshColliderTopY(carCol, lpMax[0], lpMax[2], lpMax[1], 0.18);
+      if (localTop > -1e8) {
+        const wp = Mat4.transformPoint(cm, lpMax[0], localTop, lpMax[2]);
+        if (wp[1] <= maxCheckY + 0.08 && wp[1] > bestY) bestY = wp[1];
+      }
+      const wRad = getWheelRadius();
+      for (let wi = 0; wi < jeep.wheels.length; wi++) {
+        const w = jeep.wheels[wi];
+        if (!w.hubWorld) continue;
+        if (Math.hypot(x - w.hubWorld[0], z - w.hubWorld[2]) <= wRad * 0.92 + 0.18) {
+          const wy = w.hubWorld[1] + wRad * 0.92;
+          if (wy <= maxCheckY && wy > bestY) bestY = wy;
+        }
+      }
+    }
+    return bestY;
+  }
+
+  function canStand(x, z, footY = -Infinity) {
+    if (Math.max(Math.abs(x), Math.abs(z)) >= WORLD_HALF - .5) return false;
+    if (footY === -Infinity) {
+      return distanceToCar(x, z) > .34 && !blocked(x, z, .32);
+    }
+    return !blocked(x, z, .28, footY) && !blockedByCarMesh(x, z, .26, footY);
   }
 
   const entryRange = 1.6;
@@ -4865,9 +6342,10 @@
     const x = player.x, z = player.z;
     const nextX = x + (horizontal*c - forward*s)*step;
     const nextZ = z - (horizontal*s + forward*c)*step;
-    if (canStand(nextX,z)) player.x = nextX;
-    if (canStand(player.x,nextZ)) player.z = nextZ;
-    const ground = getTerrainHeight(player.x, player.z);
+    if (canStand(nextX, z, player.y)) player.x = nextX;
+    if (canStand(player.x, nextZ, player.y)) player.z = nextZ;
+    const terrainH = getTerrainHeight(player.x, player.z);
+    const ground = getPlayerSupportHeight(player.x, player.z, player.y, player.grounded ? 0.58 : 0.32);
     if (!keys[' ']) {
       player.spaceHeld = 0;
       player.jetLocked = false;
@@ -4880,20 +6358,32 @@
     if (player.boosting) {
       player.grounded = false;
       player.fuel = Math.max(0, player.fuel - burn);
-      const climbSpeed = Math.min(5.6, Math.max(0, (8 - (player.y - ground))*2.8));
+      const jetMul = getJetClimbMul();
+      const ceiling = 8 * jetMul;
+      const climbSpeed = Math.min(5.6 * jetMul, Math.max(0, (ceiling - (player.y - terrainH))*2.8));
       player.vy += (climbSpeed - player.vy) * Math.min(1, Math.min(dt,burn)*13);
       if (!player.fuel) {
-        player.refill = 5;
+        player.refill = getJetRefillTime();
         player.jetLocked = true;
       }
     }
     if (player.grounded) {
-      player.y = ground;
+      if (ground < player.y - 0.58) {
+        player.grounded = false;
+        player.vy = 0;
+      } else {
+        player.y = ground;
+      }
     } else {
       if (!player.boosting) player.vy -= 19 * dt;
+      const prevY = player.y;
       player.y += player.vy * dt;
-      if (player.y <= ground) {
+      if (player.vy <= 0 && player.y <= ground && prevY >= ground - 0.65) {
         player.y = ground;
+        player.vy = 0;
+        player.grounded = true;
+      } else if (player.y <= terrainH) {
+        player.y = terrainH;
         player.vy = 0;
         player.grounded = true;
       }
@@ -4901,7 +6391,9 @@
     const dx = player.x - x, dz = player.z - z;
     player.speed = Math.hypot(dx,dz) / dt;
     const footSurface = surfaceAt(player.x, player.z);
-    if (player.grounded && footSurface.water && player.speed > 0.55) {
+    const footInWater = player.grounded && footSurface.water;
+    updateWakeStream(wakeStreams.player, dt, footInWater, player.x, player.z, dx / dt, dz / dt, 0.42, 0.95, 2.2);
+    if (footInWater && player.speed > 0.55) {
       state.footSplashAcc = (state.footSplashAcc || 0) + dt * (2.2 + player.speed * 1.7);
       while (state.footSplashAcc >= 1) {
         state.footSplashAcc -= 1;
@@ -4947,9 +6439,10 @@
     const river = getRiverInfo(x, z);
     const water = ground < WATER_LEVEL - 0.03 && river.dist < RIVER_HALF_W + 1.2;
     const snow = state.snowMode ? 1 : clamp01((-31 - z) / 11);
-    const dirt = !water && snow < 0.65 && !isInFlatZone(x, z, 0.5);
-    return { ground, riverDist: river.dist, water, snow, dirt,
-      name: water ? 'air sungai' : snow > 0.55 ? 'salju' : dirt ? 'tanah' : 'aspal' };
+    const onRoad = isInFlatZone(x, z, 0.5) || getRoadWeight(x, z, 0.2) > 0.35;
+    const dirt = !water && snow < 0.65 && !onRoad;
+    return { ground, riverDist: river.dist, water, snow, dirt, onRoad,
+      name: water ? 'air sungai' : snow > 0.55 ? 'salju' : dirt ? 'tanah' : 'aspal tua' };
   }
   function pushParticle(p) {
     if (particles.length >= MAX_PARTICLES) {
@@ -4976,12 +6469,44 @@
       });
       state.splashTotal++;
     }
-    pushParticle({
-      type: 'ripple', x, y: WATER_LEVEL + 0.025, z, vx: 0, vy: 0, vz: 0,
-      scale: 0.48 + energy * 0.5, grow: 1.5 + energy * 2.0,
-      life: 0.72, gravity: 0
-    });
-    state.rippleTotal++;
+  }
+
+  // === Directional Water Wake Trails (mengikuti jalur gerakan mobil & karakter, melebar ke belakang) ===
+  const wakeStreams = {
+    jeep:   { nodes: [], distAcc: 0, lastX: 0, lastZ: 0, inWater: false },
+    player: { nodes: [], distAcc: 0, lastX: 0, lastZ: 0, inWater: false }
+  };
+  function updateWakeStream(stream, dt, active, x, z, vx, vz, baseHalfW, spreadRate, maxAge) {
+    const nodes = stream.nodes;
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      nodes[i].age += dt;
+      if (nodes[i].age >= nodes[i].maxAge) nodes.splice(i, 1);
+    }
+    const speed = Math.hypot(vx, vz);
+    if (!active || speed < 0.35) {
+      stream.inWater = false;
+      return;
+    }
+    const energy = clamp01((speed - 0.30) / 5.5);
+    const dx = x - stream.lastX, dz = z - stream.lastZ;
+    const stepDist = stream.inWater ? Math.hypot(dx, dz) : 99.0;
+    if (!stream.inWater || stepDist > 4.0) {
+      // Mulai segmen wake baru (terputus dari segmen lama)
+      const inv = 1.0 / (speed || 1.0);
+      const fx = vx * inv, fz = vz * inv;
+      stream.distAcc = 0;
+      stream.lastX = x; stream.lastZ = z; stream.inWater = true;
+      nodes.push({ x, z, rx: -fz, rz: fx, age: 0, maxAge, baseHalfW, spreadRate, energy: Math.max(0.32, energy), along: 0, breakPrev: true });
+      state.rippleTotal++;
+    } else if (stepDist >= 0.48) {
+      const inv = 1.0 / stepDist;
+      const fx = dx * inv, fz = dz * inv;
+      stream.distAcc += stepDist;
+      stream.lastX = x; stream.lastZ = z;
+      nodes.push({ x, z, rx: -fz, rz: fx, age: 0, maxAge, baseHalfW, spreadRate, energy: Math.max(0.32, energy), along: stream.distAcc, breakPrev: false });
+      if (nodes.length > MAX_WAKE_NODES) nodes.shift();
+      state.rippleTotal++;
+    }
   }
   function washBody() {
     state.bodyDirt = 0;
@@ -5123,9 +6648,32 @@
   function stepPhysics(dt, timeSec) {
     const parked = state.garageOpen || player.onFoot;
     const ta2 = window.__touchAxis || {x:0,y:0};
-    const pedals = window.__touchPedals || {gas:0,brake:0};
-    const fwdIn  = parked ? 0 : Math.max(-1, Math.min(1, (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) + (pedals.gas ? 1 : 0) - (pedals.brake ? 1 : 0)));
-    const turnIn = parked ? 0 : Math.max(-1, Math.min(1, (keys['a'] || keys['arrowleft'] ? 1 : 0) - (keys['d'] || keys['arrowright'] ? 1 : 0) - ta2.x));
+    const pedals = window.__touchPedals || {brake:0};
+    const stickMag = Math.min(1, Math.hypot(ta2.x, ta2.y));
+    const analogDrive = !parked && stickMag > 0.12;
+    let fwdIn  = parked ? 0 : Math.max(-1, Math.min(1, (keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0) - (pedals.brake ? 1 : 0)));
+    let turnIn = parked ? 0 : Math.max(-1, Math.min(1, (keys['a'] || keys['arrowleft'] ? 1 : 0) - (keys['d'] || keys['arrowright'] ? 1 : 0)));
+    let analogYawDiff = 0;
+    if (analogDrive) {
+      let refYaw;
+      if (state.camMode === 'iso') refYaw = state.isoYaw;
+      else if (state.camMode === 'orbit') refYaw = cam.orbitYaw;
+      else {
+        const cfX = cam.target[0] - cam.pos[0], cfZ = cam.target[2] - cam.pos[2];
+        refYaw = Math.atan2(-cfX, -cfZ);
+      }
+      const cRef = Math.cos(refYaw), sRef = Math.sin(refYaw);
+      const horiz = ta2.x, fwdScr = -ta2.y;
+      const desX = horiz * cRef - fwdScr * sRef;
+      const desZ = -(horiz * sRef + fwdScr * cRef);
+      const desiredYaw = Math.atan2(desX, desZ);
+      analogYawDiff = Math.atan2(Math.sin(desiredYaw - jeep.yaw), Math.cos(desiredYaw - jeep.yaw));
+      turnIn = Math.max(-1, Math.min(1, analogYawDiff * 1.65));
+      if (!pedals.brake) {
+        const turnAlign = Math.abs(analogYawDiff) > 1.35 ? 0.65 : 1.0;
+        fwdIn = Math.max(fwdIn, stickMag * turnAlign);
+      }
+    }
     const handbrake = !parked && (!!keys['shift'] || !!keys[' ']);
 
     const engMul   = state.upgrades.engine === 1 ? 1.0 : (state.upgrades.engine === 2 ? 1.32 : 1.68);
@@ -5234,9 +6782,11 @@
       jeep.vz = hFwdZ * fwdSpeed + hRightZ * latSpeed;
 
       const spdSign = fwdSpeed >= -0.05 ? 1 : -1;
-      const steerAuth = Math.min(1.0, absFwd / 3.0);
-      const driftYawBoost = handbrake ? 1.58 : (highSpeedTurn ? 1.25 : 1.0);
-      const targetYawRate = (Math.min(absFwd, 14.0) * spdSign / 2.25) * Math.tan(jeep.steerAngle) * driftYawBoost * steerAuth;
+      const baseSteerAuth = Math.min(1.0, absFwd / 3.0);
+      const steerAuth = analogDrive ? Math.max(0.82, baseSteerAuth) : baseSteerAuth;
+      const driftYawBoost = handbrake ? 1.58 : (analogDrive && Math.abs(analogYawDiff) > 0.35 ? 1.48 : (highSpeedTurn ? 1.25 : 1.0));
+      const effSpeed = analogDrive ? Math.max(absFwd, 5.2 * stickMag) : absFwd;
+      const targetYawRate = (Math.min(effSpeed, 14.0) * spdSign / 2.15) * Math.tan(jeep.steerAngle) * driftYawBoost * steerAuth;
       const curYawRate = jeep.wx * up[0] + jeep.wy * up[1] + jeep.wz * up[2];
       const yawTorqueMag = (targetYawRate - curYawRate) * (handbrake ? 9.5 : 12.5) * gripFactor;
       tx += up[0] * yawTorqueMag; ty += up[1] * yawTorqueMag; tz += up[2] * yawTorqueMag;
@@ -5288,7 +6838,10 @@
     if (nextZ < -bound || nextZ > bound) { jeep.vz *= -0.4; nextZ = Math.max(-bound, Math.min(bound, nextZ)); }
 
     const R = Math.max(1.45, vehicleWidth());
-    for (const c of worldColliders) {
+    const nearCols = queryColliders(nextX, nextZ, R + 1.0);
+    for (let ci = 0; ci < nearCols.length; ci++) {
+      const c = nearCols[ci];
+      if (c.forPlayerOnly) continue;
       const closestX = Math.max(c.minX, Math.min(nextX, c.maxX));
       const closestZ = Math.max(c.minZ, Math.min(nextZ, c.maxZ));
       const dx = nextX - closestX, dz = nextZ - closestZ;
@@ -5363,21 +6916,43 @@
     if (inWater) { const wDrag = Math.max(0, 1 - dt * 1.15); jeep.vx *= wDrag; jeep.vz *= wDrag; }
     state.surface = jeepSurface.name;
 
-    // Kondisi bodi berubah bertahap dari permukaan yang benar-benar dilewati.
+    // Kondisi bodi: lumpur menempel saat melaju di tanah; salju menumpuk saat berhenti di area salju & jatuh saat jalan.
     const speedFactor = clamp01(jeep.speed / 7.5);
-    if (!parked && groundedCount > 0 && jeep.speed > 0.7) {
-      if (inWater) {
+    if (!state.garageOpen && groundedCount > 0) {
+      if (inWater && jeep.speed > 0.5) {
         state.bodyDirt = clamp01(state.bodyDirt - dt * (0.10 + speedFactor * 0.18));
-        state.bodySnow = clamp01(state.bodySnow - dt * (0.16 + speedFactor * 0.24));
-      } else if (jeepSurface.snow > 0.08) {
-        state.bodySnow = clamp01(state.bodySnow + dt * jeepSurface.snow * (0.018 + speedFactor * 0.052));
-        state.bodyDirt = clamp01(state.bodyDirt - dt * 0.006);
-      } else if (jeepSurface.dirt) {
-        const wetBank = jeepSurface.riverDist < RIVER_HALF_W + 3.2 ? 1.65 : 1.0;
-        state.bodyDirt = clamp01(state.bodyDirt + dt * wetBank * (0.012 + speedFactor * 0.045 + jeep.driftFactor * 0.035));
-        state.bodySnow = clamp01(state.bodySnow - dt * 0.010);
+        state.bodySnow = clamp01(state.bodySnow - dt * (0.18 + speedFactor * 0.26));
+      } else if (jeep.speed <= 0.65) {
+        if (jeepSurface.snow > 0.08) {
+          // Salju turun menumpuk di kap & atap saat mobil berhenti di area salju
+          state.bodySnow = clamp01(state.bodySnow + dt * jeepSurface.snow * 0.085);
+        } else if (state.bodySnow > 0) {
+          state.bodySnow = clamp01(state.bodySnow - dt * 0.012);
+        }
       } else {
-        state.bodySnow = clamp01(state.bodySnow - dt * 0.008);
+        // Saat mobil jalan, tumpukan salju di atas mobil jatuh & berkurang
+        if (state.bodySnow > 0) {
+          const shedRate = 0.055 + speedFactor * 0.15 + jeep.driftFactor * 0.08;
+          state.bodySnow = clamp01(state.bodySnow - dt * shedRate);
+          if (state.bodySnow > 0.04 && Math.random() < (IS_MOBILE ? 0.18 : 0.30)) {
+            const topPt = Mat4.transformPoint(cmPost, (Math.random() - 0.5) * 1.1, state.car.roof + 0.06, (Math.random() - 0.5) * 1.6);
+            pushParticle({
+              type: 'snow',
+              x: topPt[0], y: topPt[1], z: topPt[2],
+              vx: -jeep.vx * 0.22 + (Math.random() - 0.5) * 1.2,
+              vy: 0.35 + Math.random() * 0.55,
+              vz: -jeep.vz * 0.22 + (Math.random() - 0.5) * 1.2,
+              scale: 0.16 + Math.random() * 0.14,
+              life: 0.45 + Math.random() * 0.30,
+              gravity: 4.5,
+              isSnow: true
+            });
+          }
+        }
+        if (!parked && jeepSurface.dirt) {
+          const wetBank = jeepSurface.riverDist < RIVER_HALF_W + 3.2 ? 1.65 : 1.0;
+          state.bodyDirt = clamp01(state.bodyDirt + dt * wetBank * (0.012 + speedFactor * 0.045 + jeep.driftFactor * 0.035));
+        }
       }
     }
 
@@ -5397,6 +6972,8 @@
       }
     }
     state.wetWheels = wetWheels;
+    updateWakeStream(wakeStreams.jeep, dt, !parked && (inWater || wetWheels > 0), jeep.x, jeep.z, jeep.vx, jeep.vz, Math.max(1.15, vehicleWidth() * 0.95), 1.65, 2.8);
+    if (!player.onFoot) updateWakeStream(wakeStreams.player, dt, false, 0, 0, 0, 0, 0.42, 0.95, 2.2);
 
     const spawnProb = !inWater && (jeep.driftFactor > 0.2 ? (IS_MOBILE ? 0.6 : 0.85) : (jeep.speed > 2.2 ? (IS_MOBILE ? 0.16 : 0.24) : 0.0));
     if (spawnProb > 0 && groundedCount > 0 && Math.random() < spawnProb) {
@@ -5423,7 +7000,6 @@
       const p = particles[i];
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
       p.vy -= (p.gravity ?? 1.6) * dt; p.life -= dt;
-      if (p.type === 'ripple') p.scale += (p.grow || 1) * dt;
       if (p.life <= 0) {
         const last = particles.length - 1;
         if (i !== last) particles[i] = particles[last];
@@ -5469,7 +7045,7 @@
     const dir = [matrix[8],matrix[9],matrix[10]];
     const point = d => [origin[0]+dir[0]*d, origin[1]+dir[1]*d, origin[2]+dir[2]*d];
     // Check from the pivot so a wall between shooter and muzzle still blocks the round.
-    const range = handheld ? 42 : 64;
+    const range = (handheld ? 42 : 64) * getWeaponRangeMul();
     let end = range;
     let victim = null;
     for (let d = .1; d < range; d += .14) {
@@ -5491,8 +7067,9 @@
         break;
       }
     }
-    shots.push({ point, barrel, end, hit: end < range, victim, damage: handheld ? 23 : 18,
-      speed: handheld ? 72 : 105, age: 0 });
+    const baseDmg = handheld ? 23 : 18;
+    shots.push({ point, barrel, end, hit: end < range, victim, damage: Math.round(baseDmg * getWeaponDmgMul()),
+      speed: handheld ? 78 : 112, age: 0 });
   }
 
   function alienAtCursor(view, proj) {
@@ -5533,8 +7110,18 @@
       shot.age += dt;
       const arrival = Math.max(0,shot.end-shot.barrel)/shot.speed;
       if (shot.victim && shot.age >= arrival) {
-        shot.victim.hp = Math.max(0, shot.victim.hp-shot.damage);
+        const hitPos = shot.point(shot.end);
+        const wasAlive = shot.victim.hp > 0;
+        shot.victim.hp = Math.max(0, shot.victim.hp - shot.damage);
         shot.victim.flash = .15;
+        if (wasAlive) {
+          const fatal = shot.victim.hp <= 0;
+          spawnBloodSplash(hitPos[0], hitPos[1], hitPos[2], fatal);
+          if (fatal) {
+            spawnAlienGibs(shot.victim, hitPos);
+            awardKillMoney(shot.victim.bounty || 40, shot.victim.name || 'Monster');
+          }
+        }
         shot.victim = null;
       }
       if (shot.age > arrival + .16) shots.splice(i,1);
@@ -5620,7 +7207,7 @@
     const twinFiring = !!(twin && twin.active && twin.mag > .7);
     if ((aim.held || aim.tap || twinFiring) && !aim.cooldown && (foot || !jeep.isFlipped)) {
       fireRound(bore,height,foot ? 1.22 : 1.80,foot);
-      aim.cooldown = foot ? .135 : .085;
+      aim.cooldown = (foot ? .135 : .085) * getWeaponRateMul();
       aim.recoil = 1;
     }
     aim.tap = false;
@@ -5743,7 +7330,23 @@
   const grassWheelBuf = new Float32Array(16);
 
   let trackFadeAccum = 0;
+  let trackOriginX = 0.0, trackOriginZ = 0.0;
+  function clearTrackMaps() {
+    for (let i = 0; i < 2; i++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, trackFBOs[i]);
+      gl.viewport(0, 0, TRACK_RES, TRACK_RES);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
   function updateTrackMap(dt) {
+    // Recenter rolling 136x136m track map when vehicle moves far from current trackOrigin
+    if (Math.abs(jeep.x - trackOriginX) > 46.0 || Math.abs(jeep.z - trackOriginZ) > 46.0) {
+      trackOriginX = Math.round(jeep.x / 16.0) * 16.0;
+      trackOriginZ = Math.round(jeep.z / 16.0) * 16.0;
+      clearTrackMaps();
+    }
     trackFadeAccum += dt;
     if (player.onFoot || state.garageOpen || (jeep.speed < 0.08 && jeep.driftFactor < 0.05 && trackFadeAccum < 0.28)) {
       return;
@@ -5782,7 +7385,8 @@
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, trackTexs[trackIdx]);
     gl.uniform1i(uTrackLoc.prevTrack, 0);
-    gl.uniform1f(uTrackLoc.worldHalf, WORLD_HALF);
+    gl.uniform1f(uTrackLoc.worldHalf, TRACK_HALF);
+    gl.uniform2f(uTrackLoc.trackOrigin, trackOriginX, trackOriginZ);
     gl.uniform1f(uTrackLoc.fadeStep, effDt * 0.032);
     gl.uniform4fv(uTrackLoc.wheelCurr, wheelCurrBuf);
     gl.uniform4fv(uTrackLoc.wheelPrev, wheelPrevBuf);
@@ -5805,6 +7409,8 @@
     clock: document.getElementById('hudClock'),
     aliens: document.getElementById('hudAliens'),
     health: document.getElementById('hudHealth'),
+    money: document.getElementById('hudMoney'),
+    garageMoney: document.getElementById('garageMoney'),
     fuel: document.getElementById('jetFuel'),
     jetStatus: document.getElementById('jetStatus'),
     speed: document.getElementById('hudSpeed'),
@@ -5845,17 +7451,23 @@
     let aliveCount = 0;
     for (let i = 0; i < aliens.length; i++) if (aliens[i].hp > 0) aliveCount++;
     setText(hudEl.aliens, 'aliens', String(aliveCount));
-    setText(hudEl.health, 'hp', player.health ? String(player.health) : 'KO');
+    const maxHp = getMaxHealth();
+    player.maxHealth = maxHp;
+    setText(hudEl.health, 'hp', player.health ? (player.health + '/' + maxHp) : 'KO');
     setCls(hudEl.health, 'hurt', 'hurt', player.hurt > 0);
+    setText(hudEl.money, 'money', '$' + state.money);
+    if (hudEl.garageMoney) setText(hudEl.garageMoney, 'gMoney', '$' + state.money);
+    const maxFuel = getJetMaxFuel();
     const fuelHidden = !player.jetpack;
     if (hudPrev.fuelH !== fuelHidden) { hudPrev.fuelH = fuelHidden; hudEl.fuel.hidden = fuelHidden; }
     if (!fuelHidden) {
+      if (hudPrev.fuelM !== maxFuel) { hudPrev.fuelM = maxFuel; hudEl.fuel.max = maxFuel; }
       const fVal = Math.round(player.fuel * 20) / 20;
       if (hudPrev.fuelV !== fVal) { hudPrev.fuelV = fVal; hudEl.fuel.value = fVal; }
     }
     setText(hudEl.jetStatus, 'jet', !player.jetpack ? 'Pasang di bengkel' :
       player.refill > 0 ? 'Isi ulang ' + Math.ceil(player.refill) + ' dtk' :
-      player.jetLocked ? 'Lepas Space' : player.fuel.toFixed(1) + ' / 3 dtk');
+      player.jetLocked ? 'Lepas Space' : player.fuel.toFixed(1) + ' / ' + maxFuel.toFixed(1) + ' dtk');
     setText(hudEl.speed, 'spd', kmh + ' km/h');
     const dirtPct = Math.round(state.bodyDirt * 100), snowPct = Math.round(state.bodySnow * 100);
     setWidth(hudEl.mudFill, 'mudW', dirtPct + '%');
@@ -5900,7 +7512,10 @@
     let zone = 'Padang Rumput Off-Road';
     if (nearGarage) zone = 'Bengkel Allyen 4x4';
     else if (getRiverInfo(actor.x, actor.z).dist < RIVER_HALF_W + 2.5) zone = 'Sungai Allyen';
-    else if (actor.z < -42) zone = 'Zona Salju Selatan';
+    else if (actor.x > 66) zone = 'Pegunungan Berbatu';
+    else if (actor.x < -66) zone = 'Tebing Barat';
+    else if (actor.z > 62) zone = 'Hutan Rimba Utara';
+    else if (actor.z < -42) zone = 'Pegunungan Salju';
     else if (actor.x > 22 && actor.z > -26 && actor.z < 18) zone = 'Kompleks Terbengkalai';
     else if (isInFlatZone(actor.x, actor.z, 1.0)) zone = 'Perumahan Allyen';
     setText(hudEl.zone, 'zone', zone);
@@ -5914,22 +7529,41 @@
     const toMX = x => ((x + WORLD_HALF) / (WORLD_HALF * 2)) * W;
     const toMY = z => ((z + WORLD_HALF) / (WORLD_HALF * 2)) * H;
 
-    mmCtx.fillStyle = 'rgba(226,238,250,0.45)';
+    // Biome regions on 10x minimap
+    mmCtx.fillStyle = 'rgba(226,238,250,0.55)';
     mmCtx.fillRect(0, 0, W, toMY(-42));
-    mmCtx.strokeStyle = '#cfcc87'; mmCtx.lineWidth = 11; mmCtx.lineCap = 'round'; mmCtx.lineJoin = 'round';
-    mmCtx.beginPath();
-    for (let i = 0; i < RIVER_PTS.length; i++) {
-      const rx = toMX(RIVER_PTS[i][0]), ry = toMY(RIVER_PTS[i][1]);
-      if (i === 0) mmCtx.moveTo(rx, ry); else mmCtx.lineTo(rx, ry);
-    }
-    mmCtx.stroke();
+    mmCtx.fillStyle = 'rgba(46,96,52,0.45)'; // Hutan Utara
+    mmCtx.fillRect(0, toMY(62), W, H - toMY(62));
+    mmCtx.fillStyle = 'rgba(116,112,108,0.52)'; // Pegunungan Timur
+    mmCtx.fillRect(toMX(66), 0, W - toMX(66), H);
+    mmCtx.fillStyle = 'rgba(138,108,88,0.48)'; // Tebing Barat
+    mmCtx.fillRect(0, 0, toMX(-66), H);
 
-    mmCtx.strokeStyle = '#4f9ca5'; mmCtx.lineWidth = 8; mmCtx.stroke();
-    mmCtx.strokeStyle = '#72c7c1'; mmCtx.lineWidth = 5; mmCtx.stroke();
+    // River loop + extended branches
+    const strokeRiver = (col, lw) => {
+      mmCtx.strokeStyle = col; mmCtx.lineWidth = lw; mmCtx.lineCap = 'round'; mmCtx.lineJoin = 'round';
+      mmCtx.beginPath();
+      for (const poly of [RIVER_PTS, ...RIVER_BRANCHES]) {
+        for (let i = 0; i < poly.length; i++) {
+          const rx = toMX(poly[i][0]), ry = toMY(poly[i][1]);
+          if (i === 0) mmCtx.moveTo(rx, ry); else mmCtx.lineTo(rx, ry);
+        }
+      }
+      mmCtx.stroke();
+    };
+    strokeRiver('#cfcc87', 5);
+    strokeRiver('#4f9ca5', 3.5);
+    strokeRiver('#72c7c1', 2);
+
+    // Connecting roads to all 4 biomes
+    mmCtx.strokeStyle = '#e8cf94'; mmCtx.lineWidth = 2.4;
+    mmCtx.beginPath();
+    mmCtx.moveTo(toMX(0), toMY(-196)); mmCtx.lineTo(toMX(0), toMY(196));
+    mmCtx.moveTo(toMX(-196), toMY(11.5)); mmCtx.lineTo(toMX(196), toMY(11.5));
+    mmCtx.stroke();
     mmCtx.fillStyle = '#f5d795';
-    mmCtx.fillRect(toMX(-4.5), toMY(-25), toMX(4.5) - toMX(-4.5), toMY(16) - toMY(-25));
-    mmCtx.fillRect(toMX(-44), toMY(7.5), toMX(26) - toMX(-44), toMY(15.5) - toMY(7.5));
-    mmCtx.fillRect(toMX(-15.5), toMY(-32), toMX(-8.5) - toMX(-15.5), toMY(13) - toMY(-32));
+    mmCtx.fillRect(toMX(-4.5), toMY(-25), Math.max(2, toMX(4.5) - toMX(-4.5)), Math.max(2, toMY(16) - toMY(-25)));
+    mmCtx.fillRect(toMX(-44), toMY(7.5), Math.max(2, toMX(26) - toMX(-44)), Math.max(2, toMY(15.5) - toMY(7.5)));
 
     for (const h of HOUSE_CONFIGS) {
       const x = Math.round(toMX(h.x)), y = Math.round(toMY(h.z));
@@ -5952,7 +7586,7 @@
       const x = toMX(alien.x), y = toMY(alien.z);
       mmCtx.fillStyle = '#552b42';
       mmCtx.fillRect(x-2.5,y-2.5,5,5);
-      mmCtx.fillStyle = alien.type === 1 ? '#ff7954' : '#d6a7fb';
+      mmCtx.fillStyle = alien.mapCol || (alien.type === 1 ? '#ff7954' : '#d6a7fb');
       mmCtx.fillRect(x-1.5,y-1.5,3,3);
     }
     mmCtx.save();
@@ -6019,12 +7653,19 @@
     document.getElementById('hudPbr').textContent = (state.pbrEnabled ? 'PBR' : 'CEL') + ' · ' + state.pixelScale + 'x';
   };
   document.getElementById('btnTimeSkip').onclick = () => { clockOffset += 6; };
-  document.getElementById('btnJetpack').onclick = (e) => {
+  function syncJetpackToggleUI() {
+    const jb = document.getElementById('btnJetpack');
+    if (!jb) return;
+    jb.setAttribute('aria-pressed', String(player.jetpack));
+    jb.classList.toggle('active', player.jetpack);
+    jb.textContent = player.jetpack ? 'Lepas jetpack' : 'Pasang jetpack';
+    document.getElementById('lblJetpack').textContent = player.jetpack ? ('Terpasang · Lv ' + state.upgrades.jetpack) : 'Belum terpasang';
+  }
+  document.getElementById('btnJetpack').onclick = () => {
     player.jetpack = !player.jetpack;
-    e.currentTarget.setAttribute('aria-pressed', String(player.jetpack));
-    e.currentTarget.classList.toggle('active', player.jetpack);
-    e.currentTarget.textContent = player.jetpack ? 'Lepas jetpack' : 'Pasang jetpack';
-    document.getElementById('lblJetpack').textContent = player.jetpack ? 'Terpasang' : 'Belum terpasang';
+    if (player.jetpack) player.fuel = Math.min(getJetMaxFuel(), Math.max(player.fuel, getJetMaxFuel()));
+    syncJetpackToggleUI();
+    saveProgress();
     document.activeElement.blur();
   };
   document.getElementById('btnSnow').onclick = (e) => { state.snowMode = !state.snowMode; e.currentTarget.classList.toggle('active', state.snowMode); };
@@ -6046,32 +7687,140 @@
   });
 
   const upgLabels = {
-    engine: ['Lv 1 · Stock I4', 'Lv 2 · Turbo Diesel', 'Lv 3 · Supercharged V8'],
+    weapon: ['Lv 1 · Standar', 'Lv 2 · Heavy Cal (+40% DMG)', 'Lv 3 · Plasma AP (+85% DMG)'],
+    armor: ['Lv 1 · 100 HP', 'Lv 2 · Kevlar 145 HP (-20% DMG)', 'Lv 3 · Exo 200 HP (-38% DMG)'],
+    jetpack: ['Lv 1 · 3.0 dtk (5 dtk isi)', 'Lv 2 · Dual 5.0 dtk (+25%)', 'Lv 3 · Turbo 7.5 dtk (+45%)'],
+    engine: ['Lv 1 · Stock I4', 'Lv 2 · Turbo Diesel (+32%)', 'Lv 3 · Supercharged V8 (+68%)'],
     suspension: ['Lv 1 · Stock', 'Lv 2 · Lift Kit 2"', 'Lv 3 · Pro Long-Travel 4"'],
     tires: [],
     brakes: ['Lv 1 · Standar', 'Lv 2 · Ventilated Disc', 'Lv 3 · Ceramic 4-Piston']
   };
-  const upgLblId = { engine: 'lblEng', suspension: 'lblSusp', tires: 'lblTire', brakes: 'lblBrake' };
+  const upgBtnBase = {
+    weapon: ['Lv 1 Std', 'Lv 2 Heavy', 'Lv 3 Plasma'],
+    armor: ['Lv 1 Std', 'Lv 2 Kevlar', 'Lv 3 Exo'],
+    jetpack: ['Lv 1 Std', 'Lv 2 Dual', 'Lv 3 Turbo'],
+    engine: ['Lv 1 Stock', 'Lv 2 Turbo', 'Lv 3 V8 SC'],
+    suspension: ['Lv 1 Stock', 'Lv 2 Lift 2"', 'Lv 3 Pro 4"'],
+    tires: ['Lv 1 33"', 'Lv 2 36"', 'Lv 3 39"'],
+    brakes: ['Lv 1 Std', 'Lv 2 Disc', 'Lv 3 Ceramic']
+  };
+  const upgLblId = {
+    weapon: 'lblWeapon', armor: 'lblArmor', jetpack: 'lblJetUpg',
+    engine: 'lblEng', suspension: 'lblSusp', tires: 'lblTire', brakes: 'lblBrake'
+  };
+  let _upgMsgTimer = 0;
+  function showUpgMsg(text, ok = false) {
+    const el = document.getElementById('upgMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'upg-msg' + (ok ? ' ok' : '');
+    el.style.display = 'block';
+    clearTimeout(_upgMsgTimer);
+    _upgMsgTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+  }
+  function applyUpgradeSideEffects(type, val, isInit = false) {
+    if (type === 'suspension') {
+      state.restLen = val === 1 ? 0.62 : (val === 2 ? 0.72 : 0.84);
+      state.stiffness = val === 1 ? 26.0 : (val === 2 ? 30.0 : 34.0);
+      document.getElementById('slLift').value = state.restLen;
+      document.getElementById('valLift').textContent = state.restLen.toFixed(2) + ' m';
+      document.getElementById('slStiff').value = state.stiffness;
+      document.getElementById('valStiff').textContent = state.stiffness.toFixed(1);
+    } else if (type === 'armor') {
+      const nextMax = getMaxHealth();
+      const diff = Math.max(0, nextMax - player.maxHealth);
+      player.maxHealth = nextMax;
+      player.health = isInit ? nextMax : Math.min(nextMax, player.health + diff + 30);
+    } else if (type === 'jetpack') {
+      if (!isInit && val >= 2 && !player.jetpack) player.jetpack = true;
+      player.fuel = getJetMaxFuel();
+      player.refill = 0;
+      syncJetpackToggleUI();
+    }
+  }
+  function syncUpgradeUI() {
+    const gw = document.getElementById('garageMoney');
+    if (gw) gw.textContent = '$' + state.money;
+    document.querySelectorAll('.upg-steps').forEach(group => {
+      const type = group.dataset.upg;
+      const unlockedLvl = state.unlocked[type] || 1;
+      const activeLvl = state.upgrades[type] || 1;
+      const costs = UPGRADE_COSTS[type] || [0, 120, 280];
+      const lblEl = document.getElementById(upgLblId[type]);
+      if (lblEl && upgLabels[type] && upgLabels[type][activeLvl - 1]) {
+        lblEl.textContent = upgLabels[type][activeLvl - 1];
+      }
+      group.querySelectorAll('.step-btn').forEach(btn => {
+        const val = parseInt(btn.dataset.val, 10);
+        const owned = val <= unlockedLvl;
+        const active = val === activeLvl;
+        const baseName = (upgBtnBase[type] && upgBtnBase[type][val - 1]) || ('Lv ' + val);
+        const tag = owned ? (active ? '✓ Aktif' : '✓ Milik') : ('$' + costs[val - 1]);
+        btn.innerHTML = baseName + '<span class="price-tag">' + tag + '</span>';
+        btn.classList.toggle('active', active);
+        btn.classList.toggle('owned', owned);
+        btn.classList.toggle('locked', !owned);
+      });
+    });
+  }
 
   document.querySelectorAll('.upg-steps').forEach(group => {
     const type = group.dataset.upg;
     group.querySelectorAll('.step-btn').forEach(btn => {
       btn.onclick = () => {
         const val = parseInt(btn.dataset.val, 10);
-        state.upgrades[type] = val;
-        group.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active', b === btn));
-        document.getElementById(upgLblId[type]).textContent = upgLabels[type][val - 1];
-        if (type === 'suspension') {
-          state.restLen = val === 1 ? 0.62 : (val === 2 ? 0.72 : 0.84);
-          state.stiffness = val === 1 ? 26.0 : (val === 2 ? 30.0 : 34.0);
-          document.getElementById('slLift').value = state.restLen;
-          document.getElementById('valLift').textContent = state.restLen.toFixed(2) + ' m';
-          document.getElementById('slStiff').value = state.stiffness;
-          document.getElementById('valStiff').textContent = state.stiffness.toFixed(1);
+        const unlockedLvl = state.unlocked[type] || 1;
+        const costs = UPGRADE_COSTS[type] || [0, 120, 280];
+        if (val > unlockedLvl) {
+          const price = costs[val - 1] || 0;
+          if (state.money < price) {
+            showUpgMsg('💰 Uang kurang! Butuh $' + price + ' (kas sekarang $' + state.money + '). Kalahkan monster untuk dapat uang.');
+            return;
+          }
+          state.money -= price;
+          state.unlocked[type] = val;
+          state.upgrades[type] = val;
+          applyUpgradeSideEffects(type, val, false);
+          saveProgress();
+          syncUpgradeUI();
+          showUpgMsg('✓ Upgrade ' + type.toUpperCase() + ' Lv ' + val + ' terpasang! (-$' + price + ')', true);
+        } else {
+          state.upgrades[type] = val;
+          applyUpgradeSideEffects(type, val, false);
+          saveProgress();
+          syncUpgradeUI();
         }
       };
     });
   });
+
+  // Muat uang & level upgrade tersimpan dari localStorage
+  (function loadProgress() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (typeof saved.money === 'number' && isFinite(saved.money) && saved.money >= 0) {
+          state.money = Math.floor(saved.money);
+        }
+        if (saved.unlocked && typeof saved.unlocked === 'object') {
+          for (const k of Object.keys(state.unlocked)) {
+            const v = parseInt(saved.unlocked[k], 10);
+            if (v >= 1 && v <= 3) state.unlocked[k] = v;
+          }
+        }
+        if (saved.upgrades && typeof saved.upgrades === 'object') {
+          for (const k of Object.keys(state.upgrades)) {
+            const v = parseInt(saved.upgrades[k], 10);
+            if (v >= 1 && v <= state.unlocked[k]) state.upgrades[k] = v;
+          }
+        }
+        if (typeof saved.jetpack === 'boolean') player.jetpack = saved.jetpack;
+      }
+    } catch (_) {}
+    for (const k of Object.keys(state.upgrades)) applyUpgradeSideEffects(k, state.upgrades[k], true);
+    syncJetpackToggleUI();
+  })();
 
   function mountSwatches(elId, palette, onPick, initialIdx = 0) {
     const wrap = document.getElementById(elId);
@@ -6123,14 +7872,12 @@
     document.querySelectorAll('#bodySwatches .swatch').forEach(swatch => {
       swatch.classList.toggle('active', Number(swatch.dataset.color) === car.paint);
     });
-    const tireButtons = document.querySelectorAll('[data-upg="tires"] button');
     upgLabels.tires = ['MT', 'Mud Claw', 'Monster Bogger'].map((type, i) => {
       const size = Math.round([33, 36, 39][i] * car.tire);
-      const label = 'Lv ' + (i + 1) + ' · ' + size + '"';
-      tireButtons[i].textContent = label;
-      return label + ' ' + type;
+      upgBtnBase.tires[i] = 'Lv ' + (i + 1) + ' ' + size + '"';
+      return 'Lv ' + (i + 1) + ' · ' + size + '" ' + type;
     });
-    document.getElementById('lblTire').textContent = upgLabels.tires[state.upgrades.tires - 1];
+    syncUpgradeUI();
   }
   syncCarUI();
 
@@ -6265,7 +8012,7 @@
     updateTrackMap(dt);
     if (player.refill > 0) {
       player.refill = Math.max(0, player.refill - elapsed);
-      if (!player.refill) player.fuel = 3;
+      if (!player.refill) player.fuel = getJetMaxFuel();
     }
     if (player.onFoot) stepPlayer(dt,elapsed);
     if (!state.garageOpen) stepAliens(dt);
@@ -6274,7 +8021,8 @@
     resizeCanvas();
     const light = daylight(nowMs);
     const { dusk, night, sun: sunDir } = light;
-    updateShadows(sunDir,light.shadowStep);
+    const actor = player.onFoot ? player : jeep;
+    updateShadows(sunDir, light.shadowStep, actor.x, actor.z);
     if (state.garageOpen && previewsDirty && carPicker.classList.contains('active')) renderCarPreviews();
     const scaledW = Math.max(1, Math.floor(canvas.width / state.pixelScale));
     const scaledH = Math.max(1, Math.floor(canvas.height / state.pixelScale));
@@ -6284,14 +8032,14 @@
     let proj;
     if (state.camMode === 'iso' && !state.garageOpen) {
       const hh = player.onFoot ? player.zoom : state.isoZoom, hw = hh * aspect;
-      proj = Mat4.ortho(-hw, hw, -hh, hh, 0.5, 190.0);
+      proj = Mat4.ortho(-hw, hw, -hh, hh, 0.5, 250.0);
     } else {
-      proj = Mat4.perspective(cam.fov, aspect, 0.2, 180.0);
+      proj = Mat4.perspective(cam.fov, aspect, 0.2, IS_MOBILE ? 210.0 : 275.0);
       if (state.garageOpen) frameGaragePreview(proj);
     }
     const view = Mat4.lookAt(cam.pos, cam.target, [0, 1, 0]);
     const viewProj = Mat4.multiply(proj, view);
-    const actor = player.onFoot ? player : jeep;
+    const frustumPlanes = extractFrustumPlanes(viewProj);
     const fogOrigin = (state.camMode === 'iso' && !state.garageOpen) ? [actor.x, actor.y, actor.z] : cam.pos;
     const chassisMat = buildChassisMatrix();
     const rig = updateWeapons(dt,view,proj,chassisMat);
@@ -6316,11 +8064,28 @@
     gl.uniform1i(uLoc.inspect, state.garageOpen);
     gl.uniform3f(uLoc.carPos, jeep.x, jeep.y, jeep.z);
     gl.uniform4f(uLoc.walker,player.x,player.y,player.z,player.onFoot ? 1 : 0);
-    for (let i=0; i<aliens.length; i++) {
-      const alien = aliens[i];
-      const visible = !state.garageOpen && alien.hp > 0;
-      const bounds = visible ? (alien.type === 1 ? 1.27 : .66) : 0;
-      alienShadow.set([alien.x,alien.y,alien.z,bounds],i*4);
+    alienShadow.fill(0);
+    if (!state.garageOpen) {
+      let nCount = 0;
+      const nearIdx = [-1, -1, -1, -1], nearD = [1e9, 1e9, 1e9, 1e9];
+      for (let i = 0; i < aliens.length; i++) {
+        const a = aliens[i];
+        if (a.hp <= 0) continue;
+        const d = (a.x - actor.x) * (a.x - actor.x) + (a.z - actor.z) * (a.z - actor.z);
+        if (d > 2500) continue;
+        let slot = nCount < 4 ? nCount++ : -1;
+        if (slot < 0) {
+          let worst = 0;
+          for (let k = 1; k < 4; k++) if (nearD[k] > nearD[worst]) worst = k;
+          if (d < nearD[worst]) slot = worst;
+        }
+        if (slot >= 0) { nearIdx[slot] = i; nearD[slot] = d; }
+      }
+      for (let k = 0; k < 4; k++) {
+        if (nearIdx[k] < 0) continue;
+        const a = aliens[nearIdx[k]];
+        alienShadow.set([a.x, a.y, a.z, a.quad ? 1.22 : Math.max(.66, a.width * 1.25)], k * 4);
+      }
     }
     gl.uniform4fv(uLoc.alienShadow,alienShadow);
     gl.uniform2f(uLoc.carForward, Math.sin(jeep.yaw), Math.cos(jeep.yaw));
@@ -6329,23 +8094,137 @@
     gl.uniform3fv(uLoc.rimTint, hexToVec3(state.rimColorHex));
     gl.uniform1f(uLoc.dusk, dusk);
     gl.uniform1f(uLoc.pbrEnabled, state.pbrEnabled ? 1.0 : 0.0);
-    gl.uniform1f(uLoc.worldHalf, WORLD_HALF);
+    gl.uniform1f(uLoc.worldHalf, TRACK_HALF);
+    gl.uniform2f(uLoc.trackOrigin, trackOriginX, trackOriginZ);
     gl.uniform1f(uLoc.snowMode, state.snowMode ? 1.0 : 0.0);
     gl.uniform1f(uLoc.time, nowMs * 0.001);
 
     bindSceneTextures();
 
+    // === CHUNKING + FRUSTUM CULLING + 3-TIER LOD ===
+    const lod0TerrDist = IS_MOBILE ? 82.0 : 108.0;
+    const maxTerrDist  = IS_MOBILE ? 180.0 : 240.0;
+    const treeLOD0Dist = IS_MOBILE ? 64.0 : 88.0;
+    const treeLOD1Dist = IS_MOBILE ? 152.0 : 205.0;
+    const rockLOD0Dist = IS_MOBILE ? 70.0 : 96.0;
+    const rockLOD1Dist = IS_MOBILE ? 164.0 : 215.0;
+    const grassMaxDist = IS_MOBILE ? 54.0 : 72.0;
+    const bldgLOD0Dist = IS_MOBILE ? 92.0 : 124.0;
+    const bldgMaxDist  = IS_MOBILE ? 168.0 : 225.0;
+
+    const visibleWaterChunks = [];
+    const visibleGrassChunks = [];
+    biomeBuckets.treeLOD0.count = 0;
+    biomeBuckets.treeLOD1.count = 0;
+    biomeBuckets.rockLOD0.count = 0;
+    biomeBuckets.rockLOD1.count = 0;
+
     gl.uniform1f(uLoc.useBodyTint, 0.0);
     gl.uniform1f(uLoc.isTerrain, 1.0);
     gl.uniform1f(uLoc.outlineMask, 0.0);
-    drawMesh(terrainMeshes.ground, identityMat, 0.0);
+
+    for (let i = 0; i < worldChunks.length; i++) {
+      const ch = worldChunks[i];
+      const dist = Math.hypot(ch.centerX - fogOrigin[0], ch.centerZ - fogOrigin[2]);
+      if (dist > maxTerrDist + CHUNK_SIZE * 0.75) continue;
+      if (!aabbInFrustum(frustumPlanes, ch.x0, ch.minY, ch.z0, ch.x1, ch.maxY, ch.z1)) continue;
+
+      // Terrain LOD0 (near, 16x16) vs LOD1 (far, 6x6)
+      let tMesh;
+      if (dist < lod0TerrDist) {
+        if (!ch.terrainLOD0) {
+          ch.terrainLOD0 = buildTerrainChunkMesh(gl, ch.x0, ch.z0, CHUNK_SIZE, IS_MOBILE ? 14 : 18);
+          ch.minY = Math.min(ch.minY, ch.terrainLOD0.minY);
+          ch.maxY = Math.max(ch.maxY, ch.terrainLOD0.maxY + (ch.trees.length ? 11.0 : 4.0));
+        }
+        tMesh = ch.terrainLOD0;
+      } else {
+        if (!ch.terrainLOD1) {
+          ch.terrainLOD1 = buildTerrainChunkMesh(gl, ch.x0, ch.z0, CHUNK_SIZE, 6);
+        }
+        tMesh = ch.terrainLOD1;
+      }
+      drawMesh(tMesh, identityMat, 0.0);
+
+      // Collect visible water chunks
+      if (ch.waterMesh === undefined) ch.waterMesh = buildWaterChunkMesh(gl, ch.x0, ch.z0, CHUNK_SIZE, IS_MOBILE ? 12 : 16);
+      if (ch.waterMesh) visibleWaterChunks.push(ch.waterMesh);
+
+      // Collect near visible grass chunks
+      if (state.grassEnabled && dist < grassMaxDist + CHUNK_SIZE * 0.5) {
+        if (ch.grassMesh === undefined) ch.grassMesh = buildGrassChunkMesh(gl, ch);
+        if (ch.grassMesh) visibleGrassChunks.push(ch.grassMesh);
+      }
+
+      // Bucket instanced Trees by LOD (near 3D, far cross-billboard, very far culled)
+      if (ch.trees.length > 0 && dist < treeLOD1Dist + CHUNK_SIZE * 0.6) {
+        const bkt = (dist < treeLOD0Dist) ? biomeBuckets.treeLOD0 : biomeBuckets.treeLOD1;
+        for (let k = 0; k < ch.trees.length && bkt.count < bkt.maxInst; k++) {
+          const t = ch.trees[k];
+          const j4 = bkt.count * 4;
+          bkt.posScaleBuf[j4] = t.x; bkt.posScaleBuf[j4+1] = t.y; bkt.posScaleBuf[j4+2] = t.z; bkt.posScaleBuf[j4+3] = t.s;
+          bkt.rotTintBuf[j4]  = t.yaw; bkt.rotTintBuf[j4+1] = t.r; bkt.rotTintBuf[j4+2] = t.g; bkt.rotTintBuf[j4+3] = t.b;
+          bkt.count++;
+        }
+      }
+
+      // Bucket instanced Rocks by LOD (near faceted, far low-poly, very far culled)
+      if (ch.rocks.length > 0 && dist < rockLOD1Dist + CHUNK_SIZE * 0.6) {
+        const bkt = (dist < rockLOD0Dist) ? biomeBuckets.rockLOD0 : biomeBuckets.rockLOD1;
+        for (let k = 0; k < ch.rocks.length && bkt.count < bkt.maxInst; k++) {
+          const r = ch.rocks[k];
+          const j4 = bkt.count * 4;
+          bkt.posScaleBuf[j4] = r.x; bkt.posScaleBuf[j4+1] = r.y; bkt.posScaleBuf[j4+2] = r.z; bkt.posScaleBuf[j4+3] = r.s;
+          bkt.rotTintBuf[j4]  = r.yaw; bkt.rotTintBuf[j4+1] = r.r; bkt.rotTintBuf[j4+2] = r.g; bkt.rotTintBuf[j4+3] = r.b;
+          bkt.count++;
+        }
+      }
+    }
+
     gl.uniform1f(uLoc.isTerrain, 0.0);
     gl.uniform1f(uLoc.outlineMask, 1.0);
-    drawMesh(terrainMeshes.props, identityMat, 0.0);
-    drawMesh(buildingsMesh, identityMat, dusk*.9);
-    drawMesh(gardenMesh, identityMat, .06 + dusk*1.29);
+    // Frustum cull village props & garden (located in -68..68)
+    const villageDist = Math.hypot(fogOrigin[0], fogOrigin[2]);
+    if (villageDist < bldgMaxDist + 68.0 && aabbInFrustum(frustumPlanes, -68, -3, -68, 68, 12, 68)) {
+      drawMesh(terrainMeshes.props, identityMat, 0.0);
+      if (villageDist < bldgLOD0Dist + 50.0) drawMesh(gardenMesh, identityMat, .06 + dusk * 1.29);
+    }
+    // Per-building frustum culling + LOD0/LOD1
+    for (let i = 0; i < buildingItems.length; i++) {
+      const b = buildingItems[i];
+      const bd = Math.hypot(b.cx - fogOrigin[0], b.cz - fogOrigin[2]);
+      if (bd > bldgMaxDist) continue;
+      if (!aabbInFrustum(frustumPlanes, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ)) continue;
+      drawMesh(bd < bldgLOD0Dist ? b.lod0 : b.lod1, identityMat, dusk * 0.9);
+    }
 
-    if (state.grassEnabled && grassMesh.instanceCount > 0) {
+    // Draw instanced Biome Trees & Rocks (LOD0 & LOD1) in up to 4 batched draw calls!
+    const activeBuckets = [biomeBuckets.treeLOD0, biomeBuckets.treeLOD1, biomeBuckets.rockLOD0, biomeBuckets.rockLOD1];
+    if (activeBuckets[0].count || activeBuckets[1].count || activeBuckets[2].count || activeBuckets[3].count) {
+      gl.useProgram(instProg);
+      gl.uniformMatrix4fv(uInstLoc.viewProj, false, viewProj);
+      gl.uniform3fv(uInstLoc.sunDir, sunDir);
+      gl.uniform3fv(uInstLoc.fogOrigin, fogOrigin);
+      gl.uniform1f(uInstLoc.dusk, dusk);
+      gl.uniform1f(uInstLoc.snowMode, state.snowMode ? 1.0 : 0.0);
+      for (let bi = 0; bi < activeBuckets.length; bi++) {
+        const bkt = activeBuckets[bi];
+        if (bkt.count <= 0) continue;
+        if (bi === 1) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE); // billboard cross-cards double-sided
+        gl.bindVertexArray(bkt.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bkt.psGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, bkt.posScaleBuf.subarray(0, bkt.count * 4));
+        gl.bindBuffer(gl.ARRAY_BUFFER, bkt.rtGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, bkt.rotTintBuf.subarray(0, bkt.count * 4));
+        gl.drawElementsInstanced(gl.TRIANGLES, bkt.indexCount, gl.UNSIGNED_SHORT, 0, bkt.count);
+      }
+      gl.enable(gl.CULL_FACE);
+      gl.bindVertexArray(null);
+      gl.useProgram(sceneProg);
+      bindSceneTextures();
+    }
+
+    if (state.grassEnabled && visibleGrassChunks.length > 0) {
       for (let i = 0; i < 4; i++) {
         const w = jeep.wheels[i];
         grassWheelBuf[i * 4 + 0] = w.hubWorld[0];
@@ -6356,7 +8235,8 @@
       gl.disable(gl.CULL_FACE);
       gl.useProgram(grassProg);
       gl.uniformMatrix4fv(uGrassLoc.viewProj, false, viewProj);
-      gl.uniform1f(uGrassLoc.worldHalf, WORLD_HALF);
+      gl.uniform1f(uGrassLoc.worldHalf, TRACK_HALF);
+      gl.uniform2f(uGrassLoc.trackOrigin, trackOriginX, trackOriginZ);
       gl.uniform1f(uGrassLoc.time, nowMs * 0.001);
       gl.uniform1f(uGrassLoc.snowMode, state.snowMode ? 1.0 : 0.0);
       gl.uniform1f(uGrassLoc.dusk, dusk);
@@ -6371,8 +8251,11 @@
       gl.bindTexture(gl.TEXTURE_2D, trackTexs[trackIdx]);
       gl.uniform1i(uGrassLoc.trackMap, 0);
 
-      gl.bindVertexArray(grassMesh.vao);
-      gl.drawElementsInstanced(gl.TRIANGLES, grassMesh.indexCount, gl.UNSIGNED_SHORT, 0, grassMesh.instanceCount);
+      for (let gi = 0; gi < visibleGrassChunks.length; gi++) {
+        const gm = visibleGrassChunks[gi];
+        gl.bindVertexArray(gm.vao);
+        gl.drawElementsInstanced(gl.TRIANGLES, gm.indexCount, gl.UNSIGNED_SHORT, 0, gm.instanceCount);
+      }
       gl.bindVertexArray(null);
 
       gl.enable(gl.CULL_FACE);
@@ -6446,11 +8329,12 @@
       gl.uniform4f(uLoc.walker,0,0,0,0);
       drawRanger(rig);
     }
-    drawAliens();
+    drawAliens(frustumPlanes, fogOrigin[0], fogOrigin[2]);
+    drawGibs();
     gl.uniform1f(uLoc.outlineMask, 0.0);
     drawFire(rig);
 
-    if (waterMesh.count > 0) {
+    if (visibleWaterChunks.length > 0) {
       gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
       gl.useProgram(waterProg);
       gl.uniformMatrix4fv(uWaterLoc.viewProj, false, viewProj);
@@ -6459,28 +8343,54 @@
       gl.uniform1f(uWaterLoc.snowMode, state.snowMode ? 1.0 : 0.0);
       gl.uniform3fv(uWaterLoc.fogOrigin, fogOrigin);
       gl.uniform3f(uWaterLoc.jeepPos, jeep.x, jeep.y, jeep.z);
-      gl.bindVertexArray(waterMesh.vao); gl.drawElements(gl.TRIANGLES, waterMesh.count, gl.UNSIGNED_INT, 0); gl.bindVertexArray(null);
+      for (let wi = 0; wi < visibleWaterChunks.length; wi++) {
+        const wm = visibleWaterChunks[wi];
+        gl.bindVertexArray(wm.vao);
+        gl.drawElements(gl.TRIANGLES, wm.count, gl.UNSIGNED_INT, 0);
+      }
+      gl.bindVertexArray(null);
       gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.useProgram(sceneProg);
     }
 
-    // Render all circular water ripples + round soft sprites (air, lumpur, salju) in 2 batched draw calls!
+    // Build directional boat-style wake ribbon vertices (melebar ke belakang mengikuti jalur gerakan)
+    let wakeVertCount = 0;
+    const wakeY = WATER_LEVEL + 0.032;
+    for (const stream of [wakeStreams.jeep, wakeStreams.player]) {
+      const nodes = stream.nodes;
+      for (let i = 1; i < nodes.length && wakeVertCount + 6 <= MAX_WAKE_VERTS; i++) {
+        const a = nodes[i - 1], b = nodes[i];
+        if (b.breakPrev) continue;
+        const hwA = a.baseHalfW + a.age * a.spreadRate;
+        const hwB = b.baseHalfW + b.age * b.spreadRate;
+        const ageA = a.age / a.maxAge, ageB = b.age / b.maxAge;
+        const axL = a.x - a.rx * hwA, azL = a.z - a.rz * hwA;
+        const axR = a.x + a.rx * hwA, azR = a.z + a.rz * hwA;
+        const bxL = b.x - b.rx * hwB, bzL = b.z - b.rz * hwB;
+        const bxR = b.x + b.rx * hwB, bzR = b.z + b.rz * hwB;
+        const pOff = wakeVertCount * 3, uOff = wakeVertCount * 4;
+        // Tri 1: aL, aR, bR | Tri 2: aL, bR, bL
+        wakePosBuf[pOff+0]=axL; wakePosBuf[pOff+1]=wakeY; wakePosBuf[pOff+2]=azL;
+        wakePosBuf[pOff+3]=axR; wakePosBuf[pOff+4]=wakeY; wakePosBuf[pOff+5]=azR;
+        wakePosBuf[pOff+6]=bxR; wakePosBuf[pOff+7]=wakeY; wakePosBuf[pOff+8]=bzR;
+        wakePosBuf[pOff+9]=axL; wakePosBuf[pOff+10]=wakeY; wakePosBuf[pOff+11]=azL;
+        wakePosBuf[pOff+12]=bxR; wakePosBuf[pOff+13]=wakeY; wakePosBuf[pOff+14]=bzR;
+        wakePosBuf[pOff+15]=bxL; wakePosBuf[pOff+16]=wakeY; wakePosBuf[pOff+17]=bzL;
+
+        wakeUVBuf[uOff+0]=-1; wakeUVBuf[uOff+1]=a.along; wakeUVBuf[uOff+2]=ageA; wakeUVBuf[uOff+3]=a.energy;
+        wakeUVBuf[uOff+4]= 1; wakeUVBuf[uOff+5]=a.along; wakeUVBuf[uOff+6]=ageA; wakeUVBuf[uOff+7]=a.energy;
+        wakeUVBuf[uOff+8]= 1; wakeUVBuf[uOff+9]=b.along; wakeUVBuf[uOff+10]=ageB; wakeUVBuf[uOff+11]=b.energy;
+        wakeUVBuf[uOff+12]=-1; wakeUVBuf[uOff+13]=a.along; wakeUVBuf[uOff+14]=ageA; wakeUVBuf[uOff+15]=a.energy;
+        wakeUVBuf[uOff+16]= 1; wakeUVBuf[uOff+17]=b.along; wakeUVBuf[uOff+18]=ageB; wakeUVBuf[uOff+19]=b.energy;
+        wakeUVBuf[uOff+20]=-1; wakeUVBuf[uOff+21]=b.along; wakeUVBuf[uOff+22]=ageB; wakeUVBuf[uOff+23]=b.energy;
+        wakeVertCount += 6;
+      }
+    }
+
+    // Render directional water wake + round soft sprites (air, lumpur, salju) in 2 batched draw calls!
     let spriteCount = 0;
-    let rippleCount = 0;
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       const fade = Math.min(1, p.life / Math.max(0.18, (p.maxLife || 0.5) * 0.42));
-      if (p.type === 'ripple') {
-        if (rippleCount < MAX_RIPPLES) {
-          const r4 = rippleCount * 4;
-          ripplePosBuf[r4 + 0] = p.x;
-          ripplePosBuf[r4 + 1] = p.y;
-          ripplePosBuf[r4 + 2] = p.z;
-          ripplePosBuf[r4 + 3] = p.scale;
-          rippleAlphaBuf[rippleCount] = fade;
-          rippleCount++;
-        }
-        continue;
-      }
       if (spriteCount >= MAX_SPRITES) continue;
       const s = p.scale * (0.65 + 0.45 * fade);
       if (s <= 0.025) continue;
@@ -6495,6 +8405,13 @@
         spriteColLifeBuf[i4 + 2] = 0.99;
         spriteColLifeBuf[i4 + 3] = fade;
         spriteKindBuf[spriteCount] = 0.0;
+      } else if (p.type === 'blood') {
+        spritePosSizeBuf[i4 + 3] = s * 1.55;
+        spriteColLifeBuf[i4 + 0] = 0.68;
+        spriteColLifeBuf[i4 + 1] = 0.04;
+        spriteColLifeBuf[i4 + 2] = 0.05;
+        spriteColLifeBuf[i4 + 3] = fade * 0.95;
+        spriteKindBuf[spriteCount] = 3.0;
       } else if (p.type === 'snow' || p.isSnow) {
         spritePosSizeBuf[i4 + 3] = s * 1.75;
         spriteColLifeBuf[i4 + 0] = 0.94;
@@ -6538,21 +8455,66 @@
       }
     }
 
-    if (rippleCount > 0 || spriteCount > 0) {
+    let splatVertCount = 0;
+    if (!state.garageOpen && bloodSplatters.length > 0) {
+      for (let i = 0; i < bloodSplatters.length && splatVertCount + 6 <= MAX_SPLAT_VERTS; i++) {
+        const sp = bloodSplatters[i];
+        const ca = Math.cos(sp.yaw) * sp.r, sa = Math.sin(sp.yaw) * sp.r;
+        const x0 = sp.x - ca - sa, z0 = sp.z - sa + ca;
+        const x1 = sp.x + ca - sa, z1 = sp.z + sa + ca;
+        const x2 = sp.x + ca + sa, z2 = sp.z + sa - ca;
+        const x3 = sp.x - ca + sa, z3 = sp.z - sa - ca;
+        const y0 = getTerrainHeight(x0, z0) + 0.032;
+        const y1 = getTerrainHeight(x1, z1) + 0.032;
+        const y2 = getTerrainHeight(x2, z2) + 0.032;
+        const y3 = getTerrainHeight(x3, z3) + 0.032;
+        const fade = sp.life < 4.0 ? Math.max(0, sp.life * 0.25) : 1.0;
+        const pOff = splatVertCount * 3, mOff = splatVertCount * 4;
+        splatPosBuf[pOff+0]=x0; splatPosBuf[pOff+1]=y0; splatPosBuf[pOff+2]=z0;
+        splatPosBuf[pOff+3]=x1; splatPosBuf[pOff+4]=y1; splatPosBuf[pOff+5]=z1;
+        splatPosBuf[pOff+6]=x2; splatPosBuf[pOff+7]=y2; splatPosBuf[pOff+8]=z2;
+        splatPosBuf[pOff+9]=x0; splatPosBuf[pOff+10]=y0; splatPosBuf[pOff+11]=z0;
+        splatPosBuf[pOff+12]=x2; splatPosBuf[pOff+13]=y2; splatPosBuf[pOff+14]=z2;
+        splatPosBuf[pOff+15]=x3; splatPosBuf[pOff+16]=y3; splatPosBuf[pOff+17]=z3;
+        splatMetaBuf[mOff+0]=-1; splatMetaBuf[mOff+1]=-1; splatMetaBuf[mOff+2]=sp.seed; splatMetaBuf[mOff+3]=fade;
+        splatMetaBuf[mOff+4]= 1; splatMetaBuf[mOff+5]=-1; splatMetaBuf[mOff+6]=sp.seed; splatMetaBuf[mOff+7]=fade;
+        splatMetaBuf[mOff+8]= 1; splatMetaBuf[mOff+9]= 1; splatMetaBuf[mOff+10]=sp.seed; splatMetaBuf[mOff+11]=fade;
+        splatMetaBuf[mOff+12]=-1; splatMetaBuf[mOff+13]=-1; splatMetaBuf[mOff+14]=sp.seed; splatMetaBuf[mOff+15]=fade;
+        splatMetaBuf[mOff+16]= 1; splatMetaBuf[mOff+17]= 1; splatMetaBuf[mOff+18]=sp.seed; splatMetaBuf[mOff+19]=fade;
+        splatMetaBuf[mOff+20]=-1; splatMetaBuf[mOff+21]= 1; splatMetaBuf[mOff+22]=sp.seed; splatMetaBuf[mOff+23]=fade;
+        splatVertCount += 6;
+      }
+    }
+
+    if (wakeVertCount > 0 || spriteCount > 0 || splatVertCount > 0) {
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.depthMask(false);
       gl.disable(gl.CULL_FACE);
 
-      if (rippleCount > 0) {
-        gl.useProgram(rippleProg);
-        gl.uniformMatrix4fv(uRippleLoc.viewProj, false, viewProj);
-        gl.bindVertexArray(rippleVAO);
-        gl.bindBuffer(gl.ARRAY_BUFFER, rPosGL);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, ripplePosBuf.subarray(0, rippleCount * 4));
-        gl.bindBuffer(gl.ARRAY_BUFFER, rAlphaGL);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, rippleAlphaBuf.subarray(0, rippleCount));
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, rippleCount);
+      if (splatVertCount > 0) {
+        gl.useProgram(splatProg);
+        gl.uniformMatrix4fv(uSplatLoc.viewProj, false, viewProj);
+        gl.bindVertexArray(splatVAO);
+        gl.bindBuffer(gl.ARRAY_BUFFER, splatPosGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, splatPosBuf.subarray(0, splatVertCount * 3));
+        gl.bindBuffer(gl.ARRAY_BUFFER, splatMetaGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, splatMetaBuf.subarray(0, splatVertCount * 4));
+        gl.drawArrays(gl.TRIANGLES, 0, splatVertCount);
+      }
+
+      if (wakeVertCount > 0) {
+        gl.useProgram(wakeProg);
+        gl.uniformMatrix4fv(uWakeLoc.viewProj, false, viewProj);
+        gl.uniform1f(uWakeLoc.time, nowMs * 0.001);
+        gl.uniform1f(uWakeLoc.dusk, dusk);
+        gl.uniform3fv(uWakeLoc.fogOrigin, fogOrigin);
+        gl.bindVertexArray(wakeVAO);
+        gl.bindBuffer(gl.ARRAY_BUFFER, wakePosGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, wakePosBuf.subarray(0, wakeVertCount * 3));
+        gl.bindBuffer(gl.ARRAY_BUFFER, wakeUVGL);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, wakeUVBuf.subarray(0, wakeVertCount * 4));
+        gl.drawArrays(gl.TRIANGLES, 0, wakeVertCount);
       }
 
       if (spriteCount > 0) {
