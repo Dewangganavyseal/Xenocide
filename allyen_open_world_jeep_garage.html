@@ -3269,10 +3269,11 @@
       seed = (seed * 16807) % 2147483647;
       return seed / 2147483647;
     };
+    // Garbage Country muted olive, sage, ochre, dusty moss & sun-baked rust canopies
     const leafColors = [
-      [0x436d47, 0x60924d, 0x8eb447], [0xad4c33, 0xd66e31, 0xf59845],
-      [0xa9752e, 0xe39b32, 0xf9c845], [0x28645a, 0x448760, 0x79a65d],
-      [0xa25357, 0xd77769, 0xf9a283]
+      [0x465432, 0x627041, 0x8a9353], [0x8c5636, 0xb06f42, 0xd1945c],
+      [0x8a7538, 0xb39a4b, 0xcfbc6c], [0x395443, 0x526e53, 0x788e66],
+      [0x7d5846, 0xa2745c, 0xc49576]
     ];
     function crown(x, y, z, r, h, color) {
       addFacetedBoulder(garden, x,y,z, r,h,r*0.92, Math.floor(random()*65000), color, 36);
@@ -3362,6 +3363,41 @@
         garden.addTriangle(a,b,tip,[1,0,0], flags[i%4],18);
         garden.addTriangle(b,a,tip,[-1,0,0], flags[i%4],18);
       }
+    }
+    // === GARBAGE COUNTRY RUINED-STRUCTURE PROPS (batched, 0 extra draw calls) ===
+    const ruinSites = [
+      [-34, 28, 0.35], [31, 24, -0.52], [-28, -32, 0.85], [36, -26, -0.25],
+      [44, 10, 1.15], [-46, -10, -0.78], [16, 42, 0.18], [-18, 44, -0.44]
+    ];
+    for (let ri = 0; ri < ruinSites.length; ri++) {
+      const [rx, rz, ryaw] = ruinSites[ri];
+      if (getRiverInfo(rx, rz).dist < RIVER_HALF_W + 4.5) continue;
+      const ry = getTerrainHeight(rx, rz);
+      const ca = Math.cos(ryaw), sa = Math.sin(ryaw);
+      const lx = (ox, oz) => rx + ox * ca - oz * sa;
+      const lz = (ox, oz) => rz + ox * sa + oz * ca;
+      // Broken weathered concrete wall (stepped jagged top)
+      const wColor = (ri % 2 === 0) ? 0x9b9282 : 0x8d8575;
+      garden.addBox(lx(0, 0), ry + 0.95, lz(0, 0), 3.6, 1.9, 0.48, wColor, 14);
+      garden.addBox(lx(-1.05, 0), ry + 2.15, lz(-1.05, 0), 1.35, 0.72, 0.48, 0x8f8778, 14);
+      garden.addBox(lx(1.15, 0.05), ry + 1.55, lz(1.15, 0.05), 0.95, 0.55, 0.44, 0x7d7668, 14);
+      // Exposed rusted rebar stubs on broken edge
+      garden.addBox(lx(0.15, 0), ry + 2.08, lz(0.15, 0), 0.07, 0.58, 0.07, 0x6f432c, 18);
+      garden.addBox(lx(0.45, -0.08), ry + 2.00, lz(0.45, -0.08), 0.06, 0.46, 0.06, 0x7a4a30, 18);
+      // Fallen pillar / concrete beam
+      garden.addBox(lx(1.8, 1.65), ry + 0.24, lz(1.8, 1.65), 2.3, 0.46, 0.46, 0xa39a88, 14);
+      // Angled rusted wreckage plate / scrap debris
+      garden.addBox(lx(-1.95, 1.25), ry + 0.36, lz(-1.95, 1.25), 1.45, 0.14, 1.12, (ri % 3 === 0) ? 0x8e5235 : 0x5c665a, 18);
+      // Scattered rubble chunks
+      for (let d = 0; d < 4; d++) {
+        const dx = (d - 1.5) * 1.15 + (random() - 0.5) * 0.4;
+        const dz = 1.0 + random() * 1.8;
+        const s = 0.28 + random() * 0.34;
+        garden.addBox(lx(dx, dz), ry + s * 0.42, lz(dx, dz), s * 1.2, s * 0.72, s, (d % 2 === 0) ? 0x8d8474 : 0x746d60, 14);
+      }
+      // Subtle scattered olive bush beside the ruin
+      const bx = lx(-2.4, -0.8), bz = lz(-2.4, -0.8);
+      crown(bx, getTerrainHeight(bx, bz) + 0.32, bz, 0.78, 0.58, (ri % 2 === 0) ? 0x5c6b3d : 0x6e7342);
     }
     return garden.upload(gl);
   }
@@ -5839,10 +5875,11 @@
       float crackRaw = abs(fbm2(wpp * 0.34 + vec2(23.1, 6.9)) - 0.5);
       float microCrack = (1.0 - smoothstep(0.010, 0.032, crackRaw)) * smoothstep(0.42, 0.72, nBlotch);
 
+      // Garbage Country muted olive-sage & warm ochre sand palette
       float meadowGrad = clamp(nBlotch * 0.65 + nPatch * 0.20 + clamp(vWorldPos.y * 0.18 + 0.28, 0.0, 1.0) * 0.15, 0.0, 1.0);
-      vec3 grassBase = mix(vec3(0.30, 0.49, 0.31), vec3(0.70, 0.73, 0.30), meadowGrad);
-      vec3 grassTint = mix(grassBase, vec3(0.42, 0.38, 0.24), smoothstep(0.68, 0.92, nPatch) * 0.36);
-      vec3 dirtTint  = mix(vec3(0.70, 0.62, 0.52), vec3(1.08, 0.98, 0.85), nBlotch * 0.68 + nPatch * 0.32);
+      vec3 grassBase = mix(vec3(0.35, 0.41, 0.25), vec3(0.63, 0.56, 0.36), meadowGrad);
+      vec3 grassTint = mix(grassBase, vec3(0.50, 0.42, 0.27), smoothstep(0.62, 0.92, nPatch) * 0.44);
+      vec3 dirtTint  = mix(vec3(0.68, 0.58, 0.44), vec3(0.96, 0.85, 0.67), nBlotch * 0.68 + nPatch * 0.32);
       vec2 gUvAlt = rotFlipUv(wpp * 0.19, hash21(floor(wpp * 0.09)));
 
       vec3 accCol = vec3(0.0), accN = vec3(0.0), accOrm = vec3(0.0);
@@ -5865,9 +5902,26 @@
         dCol *= (0.88 + nDetail * 0.18 + (pxSpeck - 0.5) * 0.12);
         dCol = mix(dCol, dCol * 0.55, microCrack * 0.52);
         dCol = mix(dCol, vec3(0.62, 0.59, 0.53), pxPebble * 0.65);
+        // Dusty dirt-road tire tracks (dual worn ruts along meandering path)
+        float rutAxis = abs(fract((wp.x + sin(wp.y * 0.07) * 2.4) * 0.24) - 0.5);
+        float tireRut = (1.0 - smoothstep(0.11, 0.19, rutAxis)) * smoothstep(0.32, 0.65, nBlotch) * (1.0 - uSnowMode);
+        dCol = mix(dCol, dCol * vec3(0.76, 0.71, 0.63), tireRut * 0.42);
+        dCol = mix(dCol, vec3(0.79, 0.71, 0.56), smoothstep(0.72, 0.94, nDetail) * 0.18);
         accCol += dCol * dirtW;
         accN   += (texture(uNormalArray, vec3(gUvAlt, 10.0)).xyz * 2.0 - 1.0) * dirtW;
         accOrm += texture(uPbrArray,    vec3(gUvAlt, 10.0)).rgb * dirtW;
+      }
+      // Soft sandy/muddy riverbank with wet-edge transition into the water
+      if (uSnowMode < 0.5 && vWorldPos.y < 0.72 && vWorldPos.y > -1.2) {
+        float bankT = smoothstep(0.72, 0.08, vWorldPos.y);
+        float mudT  = smoothstep(0.28, -0.06, vWorldPos.y);
+        float wetT  = smoothstep(0.08, -0.18, vWorldPos.y);
+        vec3 drySand = vec3(0.72, 0.61, 0.44) * (0.88 + nDetail * 0.18);
+        vec3 dampMud = vec3(0.39, 0.31, 0.22) * (0.90 + (pxSpeck - 0.5) * 0.14);
+        vec3 wetEdge = vec3(0.22, 0.19, 0.15);
+        vec3 bankCol = mix(mix(drySand, dampMud, mudT), wetEdge, wetT * 0.85);
+        accCol = mix(accCol, bankCol, bankT * 0.82);
+        accOrm.g = mix(accOrm.g, 0.28, wetT * 0.75); // glossy wet shoreline rim
       }
       if (rockW > 0.002) {
         float rLay = uSnowMode > 0.5 ? 17.0 : 14.0;
@@ -6062,7 +6116,7 @@
       float NdotH = max(dot(N, H), 0.0);
       float HdotV = max(dot(H, V), 0.0);
 
-      vec3 sunCol = mix(vec3(3.00, 2.48, 1.84), vec3(2.68, 1.04, 0.49), uDusk);
+      vec3 sunCol = mix(vec3(2.86, 2.38, 1.78), vec3(2.62, 1.08, 0.52), uDusk);
       vec3 F0 = mix(vec3(0.04), albedo, metallic);
       float D = distributionGGX(NdotH, roughness);
       float G = geometrySmith(NdotV, NdotL, roughness);
@@ -6098,8 +6152,8 @@
       }
 
       float fogDist = length(uFogOrigin - vWorldPos);
-      float fogF = smoothstep(48.0, ${IS_MOBILE ? '170.0' : '220.0'}, fogDist);
-      vec3 dayFog = mix(vec3(0.67, 0.80, 0.76), vec3(0.76, 0.85, 0.94), uSnowMode);
+      float fogF = smoothstep(42.0, ${IS_MOBILE ? '162.0' : '212.0'}, fogDist);
+      vec3 dayFog = mix(vec3(0.76, 0.77, 0.68), vec3(0.80, 0.86, 0.92), uSnowMode);
       vec3 fogCol = pow(mix(dayFog, vec3(0.57, 0.35, 0.49), uDusk), vec3(2.2));
       linearLit = mix(linearLit, fogCol, fogF);
 
@@ -6181,7 +6235,7 @@
   }
   vec3 skyColor(vec3 ray) {
     float high = smoothstep(0.0,0.38,ray.y);
-    vec3 blue = mix(vec3(1.0,0.92,0.73),vec3(0.38,0.75,0.87),high);
+    vec3 blue = mix(vec3(0.95,0.89,0.73),vec3(0.49,0.69,0.72),high);
     vec3 violet = mix(vec3(1.0,0.63,0.38),vec3(0.43,0.36,0.62),high);
     vec3 color = mix(blue,violet,uDusk);
     vec2 cloudUV = ray.xz*3.6 / (0.30+max(0.0,ray.y));
@@ -6191,8 +6245,8 @@
     vec2 horizon = normalize(ray.xz + vec2(0.0001));
     float distant = 0.048+skyNoise(horizon*6.0)*0.091+skyNoise(horizon*18.0)*0.032;
     float nearHill = 0.011+skyNoise(horizon*7.0+12.0)*0.076+skyNoise(horizon*72.0)*0.018;
-    if (ray.y < distant) color = mix(vec3(0.69,0.80,0.76),vec3(0.76,0.49,0.56),uDusk);
-    if (ray.y < nearHill) color = mix(vec3(0.49,0.69,0.64),vec3(0.48,0.34,0.48),uDusk);
+    if (ray.y < distant) color = mix(vec3(0.65,0.69,0.60),vec3(0.74,0.50,0.53),uDusk);
+    if (ray.y < nearHill) color = mix(vec3(0.45,0.51,0.40),vec3(0.48,0.35,0.44),uDusk);
     vec3 nightSky = mix(vec3(0.14,0.20,0.34),vec3(0.027,0.04,0.115),high);
     vec2 starGrid = floor(ray.xz/max(.28,ray.y+.46)*230.0);
     float star = step(.997,skyHash(starGrid))*smoothstep(.055,.20,ray.y);
@@ -6456,8 +6510,8 @@
       vec3 lit = albedo * (skyAmb * 0.95 + sunCol * (ndl * 0.68 + 0.22 + sss)) * rootAO;
 
       float fogDist = length(uFogOrigin - vWorldPos);
-      float fogF = smoothstep(48.0, ${IS_MOBILE ? '170.0' : '220.0'}, fogDist);
-      vec3 dayFog = mix(vec3(0.67, 0.80, 0.76), vec3(0.76, 0.85, 0.94), uSnowMode);
+      float fogF = smoothstep(42.0, ${IS_MOBILE ? '162.0' : '212.0'}, fogDist);
+      vec3 dayFog = mix(vec3(0.76, 0.77, 0.68), vec3(0.80, 0.86, 0.92), uSnowMode);
       vec3 fogCol = pow(mix(dayFog, vec3(0.57, 0.35, 0.49), uDusk), vec3(2.2));
       lit = mix(lit, fogCol, fogF);
 
@@ -6516,9 +6570,9 @@
     vec2 flowUV = pXZ - vFlowDir * (uTime * 0.72);
     vec2 flowUV2 = pXZ * 1.65 - vFlowDir * (uTime * 1.15) + vec2(2.3, -1.7);
     float n1 = vnoise(flowUV * 1.45), n2 = vnoise(flowUV2 * 2.1), ripple = n1 * 0.6 + n2 * 0.4;
-    vec3 shallowCol = mix(vec3(0.28, 0.85, 0.86), vec3(0.14, 0.34, 0.44), uDusk);
-    vec3 midCol = mix(vec3(0.11, 0.64, 0.76), vec3(0.07, 0.22, 0.34), uDusk);
-    vec3 deepCol = mix(vec3(0.06, 0.40, 0.60), vec3(0.04, 0.13, 0.24), uDusk);
+    vec3 shallowCol = mix(vec3(0.44, 0.66, 0.58), vec3(0.18, 0.32, 0.34), uDusk);
+    vec3 midCol = mix(vec3(0.22, 0.47, 0.46), vec3(0.10, 0.22, 0.26), uDusk);
+    vec3 deepCol = mix(vec3(0.12, 0.29, 0.32), vec3(0.06, 0.14, 0.20), uDusk);
     if (uSnowMode > 0.5) { shallowCol = mix(shallowCol, vec3(0.55, 0.88, 0.96), 0.5); midCol = mix(midCol, vec3(0.24, 0.64, 0.82), 0.45); }
     float dBand = vDepth + (ripple - 0.5) * 0.09;
     vec3 waterCol = dBand < 0.28 ? shallowCol : (dBand < 0.64 ? midCol : deepCol);
@@ -6532,11 +6586,11 @@
     float ringPhase = sin(shoreDist * 20.0 - uTime * 3.2 + n1 * 4.2);
     float foamSecondary = step(0.32, ringPhase) * (1.0 - step(0.42 + edgeWave, shoreDist)) * step(0.14, shoreDist) * step(0.42, n2);
     float foamMask = clamp(foamPrimary + foamSecondary * 0.85, 0.0, 1.0);
-    vec3 foamCol = mix(vec3(0.96, 0.99, 1.0), vec3(0.62, 0.76, 0.88), uDusk);
+    vec3 foamCol = mix(vec3(0.93, 0.91, 0.84), vec3(0.66, 0.72, 0.76), uDusk);
     vec3 finalCol = mix(waterCol, foamCol, foamMask);
     float alpha = mix(mix(0.68, 0.88, clamp(vDepth * 1.25, 0.0, 1.0)), 0.96, foamMask);
     float fogDist = length(vWorldPos - uFogOrigin), fogF = clamp((fogDist - 68.0) / ${IS_MOBILE ? '110.0' : '155.0'}, 0.0, 1.0);
-    vec3 dayFog = mix(vec3(.58,.76,.90),vec3(.76,.85,.94),uSnowMode);
+    vec3 dayFog = mix(vec3(0.76,0.77,0.68),vec3(0.80,0.86,0.92),uSnowMode);
     vec3 fogCol = mix(dayFog,vec3(.16,.20,.30),uDusk);
     finalCol = mix(finalCol, fogCol, fogF * 0.72);
     outColor = vec4(finalCol, alpha);
@@ -6848,8 +6902,8 @@
     if (uSnowMode > 0.5 && N.y > 0.35) base = mix(base, vec3(0.90, 0.95, 0.99), (N.y - 0.35) * 0.95);
     vec3 col = base * (amb + dir * ndl * sun);
     float fogDist = length(uFogOrigin - vWorldPos);
-    float fogF = smoothstep(48.0, ${IS_MOBILE ? '170.0' : '220.0'}, fogDist);
-    vec3 dayFog = mix(vec3(0.67, 0.80, 0.76), vec3(0.76, 0.85, 0.94), uSnowMode);
+    float fogF = smoothstep(42.0, ${IS_MOBILE ? '162.0' : '212.0'}, fogDist);
+    vec3 dayFog = mix(vec3(0.76, 0.77, 0.68), vec3(0.80, 0.86, 0.92), uSnowMode);
     vec3 fogCol = mix(dayFog, vec3(0.57, 0.35, 0.49), uDusk);
     col = mix(col, fogCol, fogF);
     outColor = vec4(col, 1.0);
@@ -6918,12 +6972,13 @@
         pushTri(P, N, C, I, b1, t0, t1, col);
       }
     }
-    // Tree LOD0: 3D trunk + 3 layered pine cones
+    // Tree LOD0: 3D trunk + 4 fuller lush low-poly canopy tiers (Garbage Country olive silhouettes)
     const t0P=[], t0N=[], t0C=[], t0I=[];
-    addCyl(t0P, t0N, t0C, t0I, 0.0, 1.8, 0.34, 0.22, 6, [0.46, 0.31, 0.20]);
-    addCone(t0P, t0N, t0C, t0I, 1.4, 4.1, 1.85, 7, [0.58, 0.62, 0.56]);
-    addCone(t0P, t0N, t0C, t0I, 2.8, 5.4, 1.42, 7, [0.64, 0.68, 0.62]);
-    addCone(t0P, t0N, t0C, t0I, 4.1, 6.5, 0.95, 6, [0.72, 0.76, 0.70]);
+    addCyl(t0P, t0N, t0C, t0I, 0.0, 1.9, 0.36, 0.22, 6, [0.43, 0.31, 0.22]);
+    addCone(t0P, t0N, t0C, t0I, 1.35, 3.8, 2.25, 8, [0.50, 0.56, 0.42]);
+    addCone(t0P, t0N, t0C, t0I, 2.45, 4.9, 1.95, 8, [0.58, 0.63, 0.47]);
+    addCone(t0P, t0N, t0C, t0I, 3.55, 5.9, 1.50, 7, [0.66, 0.70, 0.52]);
+    addCone(t0P, t0N, t0C, t0I, 4.55, 6.7, 0.98, 6, [0.73, 0.74, 0.56]);
 
     // Tree LOD1: lightweight cross-billboard silhouette (4 triangles!)
     const t1P=[], t1N=[], t1C=[], t1I=[];
@@ -13793,6 +13848,7 @@
       fireSegs: driftFireTrail.length
     })
   };
+  window.__allyen.visualStyle = 'garbage_country';
   window.__allyen.behemothCarApi = {
     getStats: () => {
       const a = VEHICLE_BY_NAME['Arachnid'];
@@ -14406,7 +14462,7 @@
 
     if (night > .5) gl.clearColor(0.07, 0.10, 0.18, 0.0);
     else if (state.snowMode) gl.clearColor(0.76, 0.85, 0.94, 0.0);
-    else gl.clearColor(0.56, 0.74, 0.90, 0.0);
+    else gl.clearColor(0.68, 0.72, 0.64, 0.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     gl.useProgram(sceneProg);
